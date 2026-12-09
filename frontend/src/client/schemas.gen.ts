@@ -2000,6 +2000,7 @@ export const Body_assets_import_project_assetsSchema = {
             anyOf: [
                 {
                     contentMediaType: 'application/octet-stream',
+                    format: 'binary',
                     type: 'string'
                 },
                 {
@@ -2019,6 +2020,7 @@ export const Body_imports_import_project_uploadSchema = {
             anyOf: [
                 {
                     contentMediaType: 'application/octet-stream',
+                    format: 'binary',
                     type: 'string'
                 },
                 {
@@ -2056,6 +2058,7 @@ export const Body_imports_import_project_uploadSchema = {
         },
         file: {
             contentMediaType: 'application/octet-stream',
+            format: 'binary',
             title: 'File',
             type: 'string'
         },
@@ -2114,6 +2117,7 @@ export const Body_imports_import_project_uploadSchema = {
             anyOf: [
                 {
                     contentMediaType: 'application/octet-stream',
+                    format: 'binary',
                     type: 'string'
                 },
                 {
