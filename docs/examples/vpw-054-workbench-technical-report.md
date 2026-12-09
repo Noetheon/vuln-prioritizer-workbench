@@ -18,6 +18,12 @@
 | High | 3 |
 | Medium | 0 |
 | Low | 0 |
+| Open / Actionable Findings | 2 |
+| Resolved / Fixed Findings | 2 |
+| Open Critical | 2 |
+| Open High | 0 |
+| Open Medium | 0 |
+| Open Low | 0 |
 
 ## Governance Rollups
 

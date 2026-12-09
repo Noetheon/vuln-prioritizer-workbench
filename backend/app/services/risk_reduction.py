@@ -186,6 +186,7 @@ def _risk_reduction_opportunities(
     ]
     opportunities.sort(
         key=lambda item: (
+            1 if _has_no_known_fix(item.recommended_action) else 0,
             -item.expected_reduction,
             0 if item.in_kev else 1,
             -float(item.max_epss or 0.0),
@@ -344,6 +345,10 @@ def _normalized_component_key(finding: DecisionFindingView) -> str:
         )
         or "unknown-component"
     )
+
+
+def _has_no_known_fix(action: str | None) -> bool:
+    return "no fixed version was captured" in (action or "").casefold()
 
 
 def _normalized_action_key(value: str | None) -> str:

@@ -7,13 +7,15 @@ import {
   TrendingDown,
 } from "lucide-react"
 import type { CSSProperties } from "react"
+import { useQuery } from "@tanstack/react-query"
 import { useEffect, useMemo, useRef, useState } from "react"
 
-import type {
-  ProjectDecisionSummaryPublic,
-  ProjectRiskKpisPublic,
-  ProjectRiskReductionPublic,
-  RiskReductionOpportunityPublic,
+import {
+  type ProjectDecisionSummaryPublic,
+  type ProjectRiskKpisPublic,
+  type ProjectRiskReductionPublic,
+  ProjectsService,
+  type RiskReductionOpportunityPublic,
 } from "@/api-client"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -62,6 +64,21 @@ export function DashboardRiskReductionPanel({
     () => buildRiskReductionSummary(riskReduction),
     [riskReduction],
   )
+  const [methodologyOpen, setMethodologyOpen] = useState(false)
+  const cvssComparisonQuery = useQuery({
+    enabled: methodologyOpen && Boolean(selectedProjectId),
+    queryKey: ["project-cvss-only-comparison", selectedProjectId],
+    queryFn: ({ signal }) =>
+      ProjectsService.compareProjectCvssOnly(
+        {
+          include_comparisons: false,
+          project_id: selectedProjectId,
+        },
+        { signal },
+      ),
+    staleTime: 60_000,
+  })
+  const cvssComparison = cvssComparisonQuery.data ?? null
   const [selectedOpportunityIds, setSelectedOpportunityIds] = useState<
     Set<string>
   >(() => selectedRiskPostureReducers(summary.opportunities))
@@ -157,11 +174,48 @@ export function DashboardRiskReductionPanel({
         )}
       </VpwSurfaceBody>
       {!isLoading ? (
-        <details className="mx-5 mb-4 text-xs text-[var(--vpw-text-secondary)]">
+        <details
+          className="mx-5 mb-4 text-xs text-[var(--vpw-text-secondary)]"
+          onToggle={(event) => setMethodologyOpen(event.currentTarget.open)}
+        >
           <summary className="cursor-pointer">
             How this metric and simulation work
           </summary>
           <p className="mt-2 max-w-4xl leading-5">{summary.methodology}</p>
+          {methodologyOpen && cvssComparisonQuery.isPending ? (
+            <p className="mt-2 text-xs text-[var(--vpw-text-muted)]">
+              Loading CVSS-only baseline comparison…
+            </p>
+          ) : null}
+          {cvssComparison ? (
+            <div className="mt-3 max-w-4xl rounded-[var(--vpw-radius-md)] border border-[var(--vpw-border-subtle)] bg-[var(--vpw-bg-panel)] p-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <strong className="text-[var(--vpw-text-primary)]">
+                  CVSS-only baseline vs. VPW risk-based prioritization
+                </strong>
+                <span className="font-mono text-[11px] text-[var(--vpw-text-muted)]">
+                  {`${cvssComparison.summary.down} of ${cvssComparison.summary.total} downgraded · ${cvssComparison.summary.up} elevated · ${cvssComparison.summary.unchanged} unchanged`}
+                </span>
+              </div>
+              <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {(["Critical", "High", "Medium", "Low"] as const).map(
+                  (band) => (
+                    <div
+                      className="rounded border border-[var(--vpw-border-subtle)] bg-[var(--vpw-bg-card)] px-2.5 py-1.5"
+                      key={band}
+                    >
+                      <div className="text-[11px] text-[var(--vpw-text-muted)]">
+                        {band}
+                      </div>
+                      <div className="mt-0.5 font-mono text-xs text-[var(--vpw-text-primary)]">
+                        {`${cvssComparison.counts.cvss_only[band] ?? 0} → ${cvssComparison.counts.enriched[band] ?? 0}`}
+                      </div>
+                    </div>
+                  ),
+                )}
+              </div>
+            </div>
+          ) : null}
         </details>
       ) : null}
     </VpwSurface>
@@ -853,6 +907,9 @@ function reducerTitle(opportunity: {
     return cleanAction
   }
   if (opportunity.component) {
+    if (cleanAction.toLowerCase().includes("no fixed version was captured")) {
+      return `Mitigate / review ${opportunity.component}`
+    }
     return `Patch ${opportunity.component}`
   }
   return opportunity.label || opportunity.cve_id

@@ -18,6 +18,7 @@ from app.decision_core.producer import (
     DecisionPersistencePlan,
     build_run_result,
 )
+from app.domain.engine.providers.nvd import nvd_progress_scope
 from app.importers import ImporterParseError, ImporterValidationError
 from app.models import (
     AnalysisRun,
@@ -470,18 +471,19 @@ async def execute_project_import_upload(
                 total_input=parsed_input.total_rows,
             )
             if not occurrences
-            else AnalysisService(session, settings).analyze_import(
+            else _analyze_import_with_progress(
+                session=session,
+                settings=settings,
+                context=context,
+                occurrence_count=len(occurrences),
                 input_path=artifacts.upload_path,
                 input_type=prepared.input_type,
-                asset_context_file=None,
-                provider_snapshot_file=prepared.provider_snapshot_path,
+                provider_snapshot_path=prepared.provider_snapshot_path,
                 locked_provider_data=prepared.locked_provider_data,
                 attack_source=prepared.attack_source,
-                attack_mapping_file=prepared.attack_mapping_path,
-                attack_technique_metadata_file=prepared.attack_metadata_path,
-                vex_files=[],
+                attack_mapping_path=prepared.attack_mapping_path,
+                attack_metadata_path=prepared.attack_metadata_path,
                 parsed_input=parsed_input,
-                persist_snapshot=False,
                 priority_policy=current_priority_policy(session, project_id),
             )
         )
@@ -729,3 +731,63 @@ def _workflow_status_for_run(status: AnalysisRunStatus | str) -> WorkflowRunStat
     if normalized == AnalysisRunStatus.RUNNING:
         return WorkflowRunStatus.RUNNING
     return WorkflowRunStatus.PENDING
+
+
+def _analyze_import_with_progress(
+    *,
+    session: Session,
+    settings: Settings,
+    context: Any,
+    occurrence_count: int,
+    input_path: Path,
+    input_type: str,
+    provider_snapshot_path: Path | None,
+    locked_provider_data: bool,
+    attack_source: str,
+    attack_mapping_path: Path | None,
+    attack_metadata_path: Path | None,
+    parsed_input: Any,
+    priority_policy: Any,
+) -> Any:
+    """Run import analysis while surfacing NVD batch progress on the workflow."""
+
+    def _emit_nvd_progress(done: int, total: int, has_api_key: bool) -> None:
+        if not has_api_key and total >= 10:
+            est_minutes = max(1, round(((total - done) * 6) / 60))
+            hint = (
+                f" (~{est_minutes} min remaining without NVD_API_KEY; "
+                "set NVD_API_KEY for 10x faster imports)"
+                if done < total
+                else ""
+            )
+            message = f"Enriching CVEs via NVD ({done}/{total}){hint}."
+        else:
+            message = f"Enriching CVEs via NVD ({done}/{total})."
+        context.stage(
+            "enrich_score_explain",
+            message,
+            progress_current=4,
+            progress_total=6,
+            details={
+                "occurrence_count": occurrence_count,
+                "nvd_fetched": done,
+                "nvd_total": total,
+                "nvd_api_key_configured": has_api_key,
+            },
+        )
+
+    with nvd_progress_scope(_emit_nvd_progress):
+        return AnalysisService(session, settings).analyze_import(
+            input_path=input_path,
+            input_type=input_type,
+            asset_context_file=None,
+            provider_snapshot_file=provider_snapshot_path,
+            locked_provider_data=locked_provider_data,
+            attack_source=attack_source,
+            attack_mapping_file=attack_mapping_path,
+            attack_technique_metadata_file=attack_metadata_path,
+            vex_files=[],
+            parsed_input=parsed_input,
+            persist_snapshot=False,
+            priority_policy=priority_policy,
+        )

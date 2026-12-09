@@ -129,6 +129,7 @@ export const mockWorkbenchCapabilities: WorkbenchCapabilitiesPublic = {
     reportCapability("zip", "Evidence ZIP", "Evidence ZIP Bundle", "Build evidence ZIP", "evidence-bundle.zip", "evidence-bundle", "application/zip"),
     reportCapability("attack-navigator", "ATT&CK Navigator", "ATT&CK Navigator Layer", "Export Navigator", "attack-navigator-layer.json", "attack-navigator", "application/json"),
     reportCapability("sarif", "SARIF", "SARIF Export", "Export SARIF", "results.sarif", "sarif-results", "application/sarif+json"),
+    reportCapability("openvex", "OpenVEX", "OpenVEX Export", "Export OpenVEX", "openvex.json", "openvex-json", "application/vnd.openvex+json; charset=utf-8"),
   ],
   upload_policy: {
     import_request_overhead_bytes: 65536,

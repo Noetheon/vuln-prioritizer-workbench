@@ -149,6 +149,7 @@ artifacts for the selected analysis run:
 - stable `analysis-result.v2.json`, optionally gzip compressed for large runs
 - findings CSV
 - SARIF 2.1.0
+- OpenVEX v0.2.0 exploitability statements (`openvex.json`)
 - ATT&CK Navigator layer
 - deterministic Evidence ZIP with manifest and verification metadata
 
@@ -164,6 +165,25 @@ Start with [Reports and Evidence](docs/reports-and-evidence.md),
 the evidence model and artifact contracts. Public examples live under
 [`docs/examples/`](docs/examples/) and small contract fixtures under
 [`docs/evidence/`](docs/evidence/).
+
+## Supply-Chain Security And Self-Audit
+
+VPW builds, scans, and audits its own releases with standard software supply-chain controls:
+
+- **SPDX SBOMs for every release artifact:** wheel, sdist, portable ZIP bundle,
+  and container images publish SPDX JSON SBOMs alongside SHA-256 checksums.
+- **GitHub build provenance and SBOM attestations:** release artifacts and OCI
+  images carry signed provenance and SBOM attestations via `actions/attest` and
+  Docker Buildx.
+- **SHA-256 pinned dependencies and workflows:** container base images, GitHub
+  Actions workflows, and pre-commit hooks are pinned to immutable digests/SHAs
+  and checked in CI.
+- **Automated vulnerability and scorecard checks:** CI runs Syft/Grype container
+  scans, `pip-audit`, `npm audit`, CodeQL, privacy checks, and weekly OpenSSF
+  Scorecard analysis.
+- **Dogfooding with VPW itself:** Syft SPDX SBOM and Grype CI outputs from VPW's
+  own container builds can be imported directly into VPW to prioritize fixes,
+  track remediated findings across runs, and export OpenVEX v0.2.0 statements.
 
 ## Status And Scope
 

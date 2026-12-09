@@ -317,7 +317,7 @@ export function runMetricTone(run: AnalysisRunPublic | null): VpwCompactTone {
 export function reportFormatTone(format: string): VpwBadgeTone {
   if (format === "zip") return "success"
   if (format === "html" || format === "markdown") return "info"
-  if (format === "attack-navigator" || format === "sarif") return "support"
+  if (format === "attack-navigator" || format === "sarif" || format === "openvex") return "support"
   return "neutral"
 }
 

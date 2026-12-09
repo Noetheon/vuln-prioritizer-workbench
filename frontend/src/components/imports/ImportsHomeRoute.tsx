@@ -192,7 +192,7 @@ export function ImportsHomeRoute(props: ImportsHomeRouteProps) {
                     {label}
                   </span>
                   <span className="block text-xs leading-5">
-                    {formatCount} supported format{formatCount === 1 ? "" : "s"}
+                    {`${formatCount} supported format${formatCount === 1 ? "" : "s"}`}
                   </span>
                 </span>
               </div>

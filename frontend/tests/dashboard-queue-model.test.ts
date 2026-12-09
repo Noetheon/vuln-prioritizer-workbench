@@ -124,3 +124,17 @@ test("remediation queue search matches CVE, owner, service, component, and text"
   )
   assert.deepEqual(rankedRemediationQueue(findings, "nothing"), [])
 })
+
+test("planned action avoids Patch label when no fixed version was captured", () => {
+  assert.equal(
+    findingPlannedAction(
+      finding({
+        component_name: "libc-bin",
+        component_version: "2.41-12+deb13u6",
+        recommended_action:
+          "Review available upgrade options in deb for libc-bin 2.41-12+deb13u6 (/var/lib/dpkg/status); no fixed version was captured in the input. Assess available mitigations or workarounds.",
+      }),
+    ),
+    "Mitigate / review libc-bin 2.41-12+deb13u6",
+  )
+})

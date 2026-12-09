@@ -24,7 +24,7 @@ def safe_inline(value: object | None) -> str:
     if not text:
         return "N/A"
     text = re.sub(r"\s+", " ", text)
-    escaped = html.escape(text, quote=True)
+    escaped = text.replace("<", "&lt;").replace(">", "&gt;")
     return "".join(
         f"\\{character}" if character in MARKDOWN_SPECIAL_CHARS else character
         for character in escaped

@@ -6,8 +6,10 @@ import os
 import random
 import time
 from collections import deque
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from concurrent.futures import Future, ThreadPoolExecutor
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from threading import Lock
 from typing import Final
@@ -34,6 +36,21 @@ NVD_REQUESTS_PER_WINDOW_WITHOUT_KEY: Final = 5
 # NVD answers rate-limited requests with 403 as well as 429.
 _RETRYABLE_STATUS_CODES: Final = frozenset({403, 429, 500, 502, 503, 504})
 _RATE_LIMIT_STATUS_CODES: Final = frozenset({403, 429})
+NvdProgressCallback = Callable[[int, int, bool], None]
+_NVD_PROGRESS_CALLBACK: ContextVar[NvdProgressCallback | None] = ContextVar(
+    "vpw_nvd_progress_callback",
+    default=None,
+)
+
+
+@contextmanager
+def nvd_progress_scope(callback: NvdProgressCallback | None) -> Iterator[None]:
+    """Bind a scoped progress callback for NVD batch fetches."""
+    token = _NVD_PROGRESS_CALLBACK.set(callback)
+    try:
+        yield
+    finally:
+        _NVD_PROGRESS_CALLBACK.reset(token)
 
 
 class RollingWindowRateLimiter:
@@ -171,12 +188,18 @@ class NvdProvider:
             pending_ids.append(cve_id)
 
         if pending_ids:
-            max_workers = min(self.max_concurrency, len(pending_ids))
+            progress_callback = _NVD_PROGRESS_CALLBACK.get()
+            total_pending = len(pending_ids)
+            has_api_key = bool(self.api_key)
+            if progress_callback is not None and total_pending > 0:
+                progress_callback(0, total_pending, has_api_key)
+            max_workers = min(self.max_concurrency, total_pending)
             with ThreadPoolExecutor(max_workers=max_workers) as executor:
                 futures: dict[str, Future[NvdData]] = {
                     cve_id: executor.submit(self._fetch_and_cache_cve, cve_id)
                     for cve_id in pending_ids
                 }
+                completed_pending = 0
                 for cve_id in pending_ids:
                     try:
                         resolved[cve_id] = futures[cve_id].result()
@@ -199,6 +222,11 @@ class NvdProvider:
                             )
                             resolved[cve_id] = NvdData(cve_id=cve_id)
                         failures += 1
+                    completed_pending += 1
+                    if progress_callback is not None and (
+                        completed_pending == total_pending or completed_pending % 5 == 0
+                    ):
+                        progress_callback(completed_pending, total_pending, has_api_key)
 
         results: dict[str, NvdData] = {}
         warnings: list[str] = []

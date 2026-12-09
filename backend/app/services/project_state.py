@@ -99,6 +99,9 @@ def record_project_state(session: Session, project: Project) -> AnalysisRun:
     state = current_project_state(session, project.id)
     if not state.records:
         raise ProjectStateError("This project has no findings to report on yet.")
+    existing_run = _reusable_project_state_run(session, project.id, state.fingerprint)
+    if existing_run is not None:
+        return existing_run
     now = get_datetime_utc()
     records = state.records
     run = RunRepository(session).create_analysis_run(
@@ -168,3 +171,30 @@ def recorded_state_fingerprint(run: AnalysisRunPublic) -> str | None:
     if evidence is None or evidence.evaluation is None:
         return None
     return evidence.evaluation.input_sha256
+
+
+def _reusable_project_state_run(
+    session: Session,
+    project_id: uuid.UUID,
+    fingerprint: str,
+) -> AnalysisRun | None:
+    """Return the latest completed project_state run if it matches the current fingerprint."""
+    runs, _count = RunRepository(session).list_analysis_runs_page(
+        project_id,
+        limit=10,
+        offset=0,
+        include_state_snapshots=True,
+    )
+    for candidate in runs:
+        if (
+            candidate.input_type != PROJECT_STATE_INPUT_TYPE
+            or candidate.status != AnalysisRunStatus.COMPLETED
+        ):
+            continue
+        evidence = EvidenceRepository(session).get_analysis_evidence(candidate.id)
+        if evidence is None or evidence.evaluation is None:
+            continue
+        if evidence.evaluation.input_sha256 == fingerprint:
+            return candidate
+        break
+    return None

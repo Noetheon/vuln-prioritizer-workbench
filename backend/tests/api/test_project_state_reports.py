@@ -253,3 +253,28 @@ def test_project_report_history_spans_every_run(
 
     missing = env.client.get(f"/api/v1/projects/{uuid.uuid4()}/reports", headers=headers)
     assert missing.status_code == 404
+
+
+def test_state_reports_reuse_unchanged_project_state_run(
+    workbench_api_env: WorkbenchApiEnv, tmp_path: Path
+) -> None:
+    env = workbench_api_env
+    project, _import_run, headers = _project_with_findings(env, tmp_path)
+    first = env.client.post(
+        f"/api/v1/projects/{project['id']}/state-report-jobs",
+        headers=headers,
+        json={"format": "markdown"},
+    )
+    second = env.client.post(
+        f"/api/v1/projects/{project['id']}/state-report-jobs",
+        headers=headers,
+        json={"format": "sarif"},
+    )
+    assert first.status_code == 200, first.text
+    assert second.status_code == 200, second.text
+    assert first.json()["analysis_run_id"] == second.json()["analysis_run_id"]
+    drain_workflow_queue(env)
+    formats = {
+        item["format"] for item in _reports_for_run(env, first.json()["analysis_run_id"], headers)
+    }
+    assert formats == {"markdown", "sarif"}

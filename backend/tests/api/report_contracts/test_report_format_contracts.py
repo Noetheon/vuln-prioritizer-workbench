@@ -65,6 +65,7 @@ from app.services.report_contracts import (
     REPORT_CONTENT_TYPE_HTML,
     REPORT_CONTENT_TYPE_JSON,
     REPORT_CONTENT_TYPE_MARKDOWN,
+    REPORT_CONTENT_TYPE_OPENVEX,
     REPORT_CONTENT_TYPE_SARIF,
     REPORT_CONTENT_TYPE_ZIP,
     REPORT_FILENAME_ANALYSIS_JSON,
@@ -72,6 +73,7 @@ from app.services.report_contracts import (
     REPORT_FILENAME_EVIDENCE_BUNDLE,
     REPORT_FILENAME_EXECUTIVE_HTML,
     REPORT_FILENAME_FINDINGS_CSV,
+    REPORT_FILENAME_OPENVEX,
     REPORT_FILENAME_SARIF_RESULTS,
     REPORT_FILENAME_TECHNICAL_MARKDOWN,
     REPORT_KIND_ANALYSIS_JSON,
@@ -79,6 +81,7 @@ from app.services.report_contracts import (
     REPORT_KIND_EVIDENCE_BUNDLE,
     REPORT_KIND_EXECUTIVE_HTML,
     REPORT_KIND_FINDINGS_CSV,
+    REPORT_KIND_OPENVEX,
     REPORT_KIND_SARIF_RESULTS,
     REPORT_KIND_TECHNICAL_MARKDOWN,
 )
@@ -124,6 +127,7 @@ def test_vpw049_openapi_exposes_report_format_contract() -> None:
         "zip",
         "attack-navigator",
         "sarif",
+        "openvex",
     ]
     assert report_create["attack_filter"]["enum"] == [
         "all",
@@ -166,6 +170,11 @@ def test_workbench_report_capabilities_match_report_create_and_artifact_contract
             REPORT_KIND_SARIF_RESULTS,
             REPORT_FILENAME_SARIF_RESULTS,
             REPORT_CONTENT_TYPE_SARIF,
+        ),
+        "openvex": (
+            REPORT_KIND_OPENVEX,
+            REPORT_FILENAME_OPENVEX,
+            REPORT_CONTENT_TYPE_OPENVEX,
         ),
     }
     capabilities = build_workbench_capabilities(Settings())

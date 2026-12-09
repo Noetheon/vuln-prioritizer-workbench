@@ -9798,7 +9798,8 @@ export const ReportCreateSchema = {
                 'csv',
                 'zip',
                 'attack-navigator',
-                'sarif'
+                'sarif',
+                'openvex'
             ],
             title: 'Format',
             type: 'string'

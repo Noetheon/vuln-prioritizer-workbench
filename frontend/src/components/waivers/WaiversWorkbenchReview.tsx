@@ -20,6 +20,7 @@ type ReviewQueueItem = {
   id: string
   owner: string
   reason: string
+  dateLabel: string
   reviewDate: string
   scope: string
   status: string
@@ -120,7 +121,7 @@ export function WaiverReviewSection({
                         <dd>{item.owner}</dd>
                       </div>
                       <div>
-                        <dt>Review</dt>
+                        <dt>{item.dateLabel}</dt>
                         <dd>{item.reviewDate}</dd>
                       </div>
                     </dl>

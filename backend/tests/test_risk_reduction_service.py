@@ -258,3 +258,29 @@ def _view(
         occurrences=[],
     )
     return DecisionFindingView(finding=finding, evidence=evidence)
+
+
+def test_risk_reduction_ranks_fixable_ahead_of_no_fix() -> None:
+    payload = build_project_risk_reduction_payload(
+        [
+            _view(
+                "CVE-2005-2541",
+                risk_score=53.0,
+                component_name="tar",
+                action=(
+                    "Review available upgrade options in deb for tar; "
+                    "no fixed version was captured in the input."
+                ),
+            ),
+            _view(
+                "CVE-2026-115557",
+                risk_score=40.0,
+                component_name="python",
+                action="Upgrade affected components with known fixes: python 3.14.7 -> 3.14.11.",
+            ),
+        ]
+    )
+    assert [item.cve_id for item in payload.top_opportunities] == [
+        "CVE-2026-115557",
+        "CVE-2005-2541",
+    ]

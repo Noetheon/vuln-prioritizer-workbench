@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from app.models import PROJECT_STATE_INPUT_TYPE
 from app.services.report_formatting import format_number as _format_number
 from app.services.report_formatting import iso_datetime as _iso_datetime
 from app.services.report_formatting import metadata_bool as _metadata_bool
@@ -56,6 +57,30 @@ def render_markdown_report(payload: MarkdownReportPayload) -> str:
         f"| Medium | {counts['Medium']} |",
         f"| Low | {counts['Low']} |",
     ]
+    resolved_statuses = {"resolved", "fixed"}
+    actionable_statuses = {"open", "in_review", "remediating"}
+    resolved_count = sum(
+        1 for item in payload.findings if str(item.status).lower() in resolved_statuses
+    )
+    if payload.input_type == PROJECT_STATE_INPUT_TYPE or resolved_count > 0:
+        actionable_findings = [
+            item
+            for item in payload.findings
+            if str(item.status).lower() in actionable_statuses
+            and not item.suppressed_by_vex
+            and not item.waived
+        ]
+        open_counts = _counts_by_priority(actionable_findings)
+        lines.extend(
+            [
+                f"| Open / Actionable Findings | {len(actionable_findings)} |",
+                f"| Resolved / Fixed Findings | {resolved_count} |",
+                f"| Open Critical | {open_counts['Critical']} |",
+                f"| Open High | {open_counts['High']} |",
+                f"| Open Medium | {open_counts['Medium']} |",
+                f"| Open Low | {open_counts['Low']} |",
+            ]
+        )
     if payload.project_context_source:
         # Directly after the analysis run row.
         lines.insert(

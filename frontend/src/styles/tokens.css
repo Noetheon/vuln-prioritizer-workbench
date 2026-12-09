@@ -201,6 +201,8 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
+    color-scheme: dark;
+    scrollbar-color: #3f3f3f #111111;
     --background: 0 0% 4%;
     --foreground: 0 0% 96%;
     --card: 0 0% 7%;
