@@ -68,10 +68,14 @@ export function DashboardRiskReductionPanel({
   const cvssComparisonQuery = useQuery({
     enabled: methodologyOpen && Boolean(selectedProjectId),
     queryKey: ["project-cvss-only-comparison", selectedProjectId],
-    queryFn: () =>
-      ProjectsService.compareProjectCvssOnly({
-        project_id: selectedProjectId,
-      }),
+    queryFn: ({ signal }) =>
+      ProjectsService.compareProjectCvssOnly(
+        {
+          include_comparisons: false,
+          project_id: selectedProjectId,
+        },
+        { signal },
+      ),
     staleTime: 60_000,
   })
   const cvssComparison = cvssComparisonQuery.data ?? null
@@ -178,6 +182,11 @@ export function DashboardRiskReductionPanel({
             How this metric and simulation work
           </summary>
           <p className="mt-2 max-w-4xl leading-5">{summary.methodology}</p>
+          {methodologyOpen && cvssComparisonQuery.isPending ? (
+            <p className="mt-2 text-xs text-[var(--vpw-text-muted)]">
+              Loading CVSS-only baseline comparison…
+            </p>
+          ) : null}
           {cvssComparison ? (
             <div className="mt-3 max-w-4xl rounded-[var(--vpw-radius-md)] border border-[var(--vpw-border-subtle)] bg-[var(--vpw-bg-panel)] p-3">
               <div className="flex flex-wrap items-baseline justify-between gap-2">

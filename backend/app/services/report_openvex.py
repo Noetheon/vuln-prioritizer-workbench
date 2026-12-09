@@ -76,9 +76,7 @@ def _build_statement(
 
     if normalized_status in {"resolved", "fixed"}:
         statement["status"] = "fixed"
-        statement["status_notes"] = (
-            summary_note or "Marked fixed/resolved in Vuln Prioritizer Workbench."
-        )
+        statement["status_notes"] = "Marked fixed/resolved in Vuln Prioritizer Workbench."
     elif normalized_status in {"false_positive", "suppressed"} or finding.suppressed_by_vex:
         statement["status"] = "not_affected"
         justification = _extract_vex_justification(finding)

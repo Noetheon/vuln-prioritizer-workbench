@@ -113,7 +113,10 @@ def test_render_openvex_report_maps_all_triage_statuses_deterministically() -> N
 
     by_cve = {s["vulnerability"]["name"]: s for s in doc["statements"]}
     assert by_cve["CVE-2026-0001"]["status"] == "fixed"
-    assert by_cve["CVE-2026-0001"]["status_notes"] == "Upgraded in PR 770."
+    assert (
+        by_cve["CVE-2026-0001"]["status_notes"]
+        == "Marked fixed/resolved in Vuln Prioritizer Workbench."
+    )
     assert by_cve["CVE-2026-0001"]["products"] == [
         {
             "@id": "urn:vpw:asset:service:vpw-api",
