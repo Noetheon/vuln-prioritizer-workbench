@@ -281,3 +281,20 @@ def test_remediation_uses_active_occurrences_and_surfaces_kev_action() -> None:
     action = render_recommended_action(remediation, priority_label="Critical")
     assert action.startswith("CISA KEV required action: Apply vendor update.")
     assert "KEV due date: 2026-05-01." in action
+
+
+def test_remediation_no_fix_avoids_patch_quickly_guidance() -> None:
+    remediation = RemediationService().derive(
+        [
+            _occurrence(
+                component_name="tar",
+                component_version="1.35+dfsg-3.1",
+                package_type="deb",
+                file_path="/var/lib/dpkg/status",
+            )
+        ]
+    )
+    action = render_recommended_action(remediation, priority_label="High")
+    assert "no fixed version was captured in the input." in action
+    assert "Patch quickly" not in action
+    assert "Assess available mitigations or workarounds" in action

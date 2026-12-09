@@ -66,6 +66,7 @@ export function reviewQueue(
         id: item.id,
         owner: item.owner,
         reason: `${statusLabel(item.status)} decision affecting ${item.matched_findings ?? 0} ${item.matched_findings === 1 ? "finding" : "findings"}.`,
+        dateLabel: item.review_at ? "Review" : "Expires",
         reviewDate: item.review_at
           ? formatDate(item.review_at)
           : formatDate(item.expires_at),
@@ -86,6 +87,7 @@ export function reviewQueue(
       id: waiver.id,
       owner: waiver.owner,
       reason: waiver.reason,
+      dateLabel: waiver.review_at ? "Review" : "Expires",
       reviewDate: waiver.review_at
         ? formatDate(waiver.review_at)
         : formatDate(waiver.expires_at),

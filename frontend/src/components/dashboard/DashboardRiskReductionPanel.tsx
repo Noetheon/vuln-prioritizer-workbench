@@ -853,6 +853,9 @@ function reducerTitle(opportunity: {
     return cleanAction
   }
   if (opportunity.component) {
+    if (cleanAction.toLowerCase().includes("no fixed version was captured")) {
+      return `Mitigate / review ${opportunity.component}`
+    }
     return `Patch ${opportunity.component}`
   }
   return opportunity.label || opportunity.cve_id

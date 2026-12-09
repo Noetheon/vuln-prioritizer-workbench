@@ -46,7 +46,7 @@ SECURITY_HEADERS = {
     "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
     "Content-Security-Policy": (
         "default-src 'self'; base-uri 'none'; object-src 'none'; "
-        "script-src 'self'; style-src 'self'; img-src 'self' data:; "
+        "script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
         "connect-src 'self'; frame-ancestors 'none'"
     ),
 }

@@ -404,7 +404,21 @@ def _render_review_action(remediation: RemediationPlan, generic_guidance: str) -
         intro += f" in {remediation.ecosystem}"
     intro += " for " + ", ".join(component_snippets)
     intro += "; no fixed version was captured in the input."
-    return intro + " " + generic_guidance
+    return intro + " " + _adapt_guidance_without_fix(generic_guidance)
+
+
+def _adapt_guidance_without_fix(generic_guidance: str) -> str:
+    """Avoid telling operators to patch immediately when no fixed version exists."""
+    text = generic_guidance.strip()
+    if text.lower().startswith("patch quickly, assess available "):
+        return "Assess available " + text[len("patch quickly, assess available ") :]
+    if text.lower().startswith("patch quickly, "):
+        rest = text[len("patch quickly, ") :]
+        return rest[:1].upper() + rest[1:]
+    if text.lower().startswith("patch immediately, "):
+        rest = text[len("patch immediately, ") :]
+        return "Assess mitigations or workarounds, " + rest
+    return text
 
 
 def _format_component_upgrade(component: RemediationComponent) -> str:

@@ -58,7 +58,11 @@ export function findingPlannedAction(finding: FindingPublic) {
   const component = finding.component_name?.trim()
   if (component) {
     const version = finding.component_version?.trim()
-    return `Patch ${component}${version ? ` ${version}` : ""}`
+    const suffix = version ? ` ${version}` : ""
+    if (action.toLowerCase().includes("no fixed version was captured")) {
+      return `Mitigate / review ${component}${suffix}`
+    }
+    return `Patch ${component}${suffix}`
   }
   return action || "Review with the asset owner and record the remediation path"
 }
