@@ -75,7 +75,7 @@ dev = [
   "beautifulsoup4>=4.12,<5.0",
   "build>=1.2,<2.0",
   # Security floors for transitive audit/release dependencies; preserve their scope.
-  "cryptography>=50.0,<51.0; platform_machine != 'ppc64le' and platform_machine != 's390x' and sys_platform == 'linux'",
+  "cryptography>=50.0,<52.0; platform_machine != 'ppc64le' and platform_machine != 's390x' and sys_platform == 'linux'",
   "hypothesis>=6.100,<7.0",
   "httpx>=0.27,<1.0",
   "mkdocs>=1.6,<2.0",
