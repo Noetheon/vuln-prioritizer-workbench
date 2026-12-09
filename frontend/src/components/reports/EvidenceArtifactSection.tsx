@@ -184,7 +184,7 @@ function AdditionalExports({
         title="Additional exports"
       />
       <div className="grid gap-2">
-        {additionalArtifactCards(artifactCards).map((card) => {
+        {additionalArtifactCards(artifactCards).filter((card) => card.reportFormat !== "openvex").map((card) => {
           const format = card.reportFormat
           const report = reportForFormat(reports, format)
           const disabledByContext =

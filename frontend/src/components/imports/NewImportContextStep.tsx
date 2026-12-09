@@ -1,4 +1,5 @@
-import { ChevronRight, Info, ShieldCheck, Table2 } from "lucide-react"
+import { ChevronRight, Download, Info, ShieldCheck, Table2 } from "lucide-react"
+import { Button } from "@/components/ui/button"
 import {
   VpwSectionHeader,
   VpwStatusBanner,
@@ -65,6 +66,31 @@ export function AddContextStep(
           selectedTone={vexReady ? "accepted" : "default"}
           showSelectedFileDescription={false}
         />
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--vpw-radius-lg)] border border-[var(--vpw-border-default)] bg-[var(--vpw-bg-panel)] px-4 py-3 text-xs text-[var(--vpw-text-secondary)]">
+        <div className="min-w-0 flex-1 leading-5">
+          <strong className="text-[var(--vpw-text-primary)]">
+            Asset context CSV columns:
+          </strong>{" "}
+          required{" "}
+          <code className="font-mono text-[var(--vpw-text-primary)]">
+            target_kind, target_ref, asset_id
+          </code>
+          ; optional{" "}
+          <code className="font-mono text-[var(--vpw-text-primary)]">
+            owner, business_service, environment, exposure, criticality
+          </code>
+          .
+        </div>
+        <Button
+          onClick={downloadAssetContextCsvTemplate}
+          size="sm"
+          type="button"
+          variant="outline"
+        >
+          <Download aria-hidden="true" className="size-3.5" />
+          Download CSV template
+        </Button>
       </div>
       {assetContextCheck?.status === "error" ? (
         <VpwStatusBanner title="Asset context file needs attention" tone="critical">
@@ -136,4 +162,25 @@ function optionalFileDescription(
   if (status === "pending") return "Checking file."
   if (status === "error") return "Needs attention."
   return undefined
+}
+
+
+const ASSET_CONTEXT_CSV_TEMPLATE = `${[
+  "target_kind,target_ref,asset_id,owner,business_service,environment,exposure,criticality",
+  "IMAGE,example-backend:latest,app-backend,Security Engineering,Core API,production,internal,high",
+  "IMAGE,example-frontend:latest,app-frontend,Platform Engineering,Web UI,production,internet,medium",
+].join("\n")}\n`
+
+function downloadAssetContextCsvTemplate() {
+  const blob = new Blob([ASSET_CONTEXT_CSV_TEMPLATE], {
+    type: "text/csv;charset=utf-8",
+  })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement("a")
+  link.href = url
+  link.download = "vpw-asset-context-template.csv"
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  URL.revokeObjectURL(url)
 }

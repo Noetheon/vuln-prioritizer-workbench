@@ -19,6 +19,7 @@ from app.services.report_contracts import (
     REPORT_CONTENT_TYPE_HTML,
     REPORT_CONTENT_TYPE_JSON,
     REPORT_CONTENT_TYPE_MARKDOWN,
+    REPORT_CONTENT_TYPE_OPENVEX,
     REPORT_CONTENT_TYPE_SARIF,
     REPORT_CONTENT_TYPE_ZIP,
     REPORT_FILENAME_ANALYSIS_JSON,
@@ -27,6 +28,7 @@ from app.services.report_contracts import (
     REPORT_FILENAME_EVIDENCE_BUNDLE,
     REPORT_FILENAME_EXECUTIVE_HTML,
     REPORT_FILENAME_FINDINGS_CSV,
+    REPORT_FILENAME_OPENVEX,
     REPORT_FILENAME_SARIF_RESULTS,
     REPORT_FILENAME_TECHNICAL_MARKDOWN,
     REPORT_KIND_ANALYSIS_JSON,
@@ -34,6 +36,7 @@ from app.services.report_contracts import (
     REPORT_KIND_EVIDENCE_BUNDLE,
     REPORT_KIND_EXECUTIVE_HTML,
     REPORT_KIND_FINDINGS_CSV,
+    REPORT_KIND_OPENVEX,
     REPORT_KIND_SARIF_RESULTS,
     REPORT_KIND_TECHNICAL_MARKDOWN,
 )
@@ -423,6 +426,20 @@ def _report_format_capability(report_format: ReportFormat) -> ReportFormatCapabi
             kind=REPORT_KIND_SARIF_RESULTS,
             filename=REPORT_FILENAME_SARIF_RESULTS,
             content_type=REPORT_CONTENT_TYPE_SARIF,
+        ),
+        "openvex": ReportFormatCapabilityPublic(
+            format="openvex",
+            label="OpenVEX",
+            title="OpenVEX Export",
+            action_label="Export OpenVEX",
+            detail=(
+                "OpenVEX v0.2.0 exploitability statements mapping triage status, "
+                "waivers, and resolutions for downstream SBOM consumers."
+            ),
+            audience="Supply chain",
+            kind=REPORT_KIND_OPENVEX,
+            filename=REPORT_FILENAME_OPENVEX,
+            content_type=REPORT_CONTENT_TYPE_OPENVEX,
         ),
     }
     return report_formats[report_format].model_copy(deep=True)

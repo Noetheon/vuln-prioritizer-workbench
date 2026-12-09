@@ -69,6 +69,7 @@ boundaries, but Workbench uploads must use one of the explicit values below.
 | SARIF | `sarif` | SARIF 2.1.0 results with stable CVE-addressable rules and fingerprints. |
 | Evidence ZIP | `zip` | Deterministic evidence bundle with `manifest.json`, analysis JSON, reports, provider snapshot, optional ATT&CK layer, and optional governance artifacts. |
 | ATT&CK Navigator | `attack-navigator` | Navigator layer for mapped findings. |
+| OpenVEX | `openvex` | OpenVEX v0.2.0 exploitability statements mapping triage status, waivers, and resolutions for downstream SBOM/VEX consumers. |
 
 ## Operational Notes
 

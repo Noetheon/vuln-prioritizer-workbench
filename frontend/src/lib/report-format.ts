@@ -16,6 +16,7 @@ const reportFormatDisplayOrder: readonly string[] = [
   "json-gzip",
   "attack-navigator",
   "sarif",
+  "openvex",
 ]
 
 const reportableRunStatuses = new Set<AnalysisRunStatus>([
@@ -34,6 +35,7 @@ export function reportFormatLabel(format: string): string {
   if (format === "zip") return "Evidence ZIP"
   if (format === "attack-navigator") return "ATT&CK Navigator"
   if (format === "sarif") return "SARIF"
+  if (format === "openvex") return "OpenVEX"
   return format.toUpperCase()
 }
 
