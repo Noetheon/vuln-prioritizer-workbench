@@ -270,3 +270,20 @@ make demo-screenshot
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## GitHub Action (CI Triage & VEX Export)
+
+Run explainable CVE prioritization directly inside GitHub Actions with step summaries, OpenVEX/CycloneDX VEX/SARIF exports, and optional priority gates:
+
+```yaml
+- name: Prioritize findings with Vuln Prioritizer Workbench
+  uses: Noetheon/vuln-prioritizer-workbench@v1.6.0
+  with:
+    input-file: grype-results.json
+    input-type: grype-json
+    vex-format: both
+    sarif: "true"
+    fail-on-priority: critical
+```
+
+See [docs/github-action.md](docs/github-action.md) for all inputs, outputs, and local `vpw ci-triage` usage.

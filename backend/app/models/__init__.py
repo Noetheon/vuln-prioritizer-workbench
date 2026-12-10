@@ -175,8 +175,13 @@ from app.models.runs import (
     FindingOccurrence,
     FindingOccurrenceBase,
     ImportParseErrorPublic,
+    ProjectRunDiffPublic,
     ProviderSnapshot,
     ProviderSnapshotBase,
+    RunDiffChangeKind,
+    RunDiffFindingPublic,
+    RunDiffRunRefPublic,
+    RunDiffSummaryPublic,
 )
 from app.models.runtime import RateLimitBucket, RuntimeServiceHeartbeat
 from app.models.vulnerabilities import Vulnerability, VulnerabilityBase
@@ -347,7 +352,12 @@ __all__ = [
     "ProjectsPublic",
     "ProjectUpdate",
     "ProviderSnapshot",
+    "ProjectRunDiffPublic",
     "ProviderSnapshotBase",
+    "RunDiffChangeKind",
+    "RunDiffFindingPublic",
+    "RunDiffRunRefPublic",
+    "RunDiffSummaryPublic",
     "ProviderSnapshotStatusPublic",
     "ProviderSourceStatusPublic",
     "ProviderStatusPublic",

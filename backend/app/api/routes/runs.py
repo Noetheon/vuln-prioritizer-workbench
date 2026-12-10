@@ -13,6 +13,7 @@ from app.models import (
     AnalysisRunPublic,
     AnalysisRunsPublic,
     AnalysisRunSummaryPublic,
+    ProjectRunDiffPublic,
     WorkflowRunKind,
 )
 from app.repositories import RunRepository
@@ -21,6 +22,7 @@ from app.services.project_state import (
     is_project_state_run,
     recorded_state_fingerprint,
 )
+from app.services.run_diff import build_project_run_diff
 from app.services.run_workflow_projection import (
     analysis_run_public,
     analysis_run_summary_public,
@@ -83,6 +85,35 @@ def read_project_runs(
             for item in data
         ]
     return AnalysisRunsPublic(data=data, count=count)
+
+
+@router.get(
+    "/projects/{project_id}/runs/diff",
+    response_model=ProjectRunDiffPublic,
+    operation_id="runs-diff_project_runs",
+)
+def diff_project_runs(
+    project_id: uuid.UUID,
+    session: SessionDep,
+    local_actor: LocalActor,
+    base_run_id: uuid.UUID = Query(description="Baseline analysis run ID to compare from."),
+    target_run_id: uuid.UUID = Query(description="Target analysis run ID to compare to."),
+) -> ProjectRunDiffPublic:
+    """Compare findings and priorities between two analysis runs in one project."""
+    require_project(session, project_id)
+    if base_run_id == target_run_id:
+        raise HTTPException(
+            status_code=400,
+            detail="base_run_id and target_run_id must refer to different runs.",
+        )
+    repo = RunRepository(session)
+    base_run = repo.get_analysis_run(base_run_id)
+    target_run = repo.get_analysis_run(target_run_id)
+    if base_run is None or base_run.project_id != project_id:
+        raise HTTPException(status_code=404, detail="Baseline analysis run not found")
+    if target_run is None or target_run.project_id != project_id:
+        raise HTTPException(status_code=404, detail="Target analysis run not found")
+    return build_project_run_diff(session, base_run=base_run, target_run=target_run)
 
 
 @router.get("/runs/{run_id}", response_model=AnalysisRunPublic)

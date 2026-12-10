@@ -36,6 +36,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _restore(args)
     if args.command == "import":
         return _import(args)
+    if args.command == "ci-triage":
+        return _ci_triage(args)
     parser.print_help()
     return 2
 
@@ -147,6 +149,75 @@ def _parser() -> argparse.ArgumentParser:
         "--json",
         action="store_true",
         help="Print the finished run summary as JSON.",
+    )
+
+    ci_triage = commands.add_parser(
+        "ci-triage",
+        help="Run ephemeral one-shot CI triage, VEX/SARIF export, and optional priority gating.",
+    )
+    ci_triage.add_argument(
+        "--input-file",
+        type=Path,
+        required=True,
+        help="Scanner, SBOM, or CVE list input file.",
+    )
+    ci_triage.add_argument(
+        "--input-type",
+        default="grype-json",
+        help="Input format (default: grype-json, e.g. trivy-json, cyclonedx-json, cve-list).",
+    )
+    ci_triage.add_argument(
+        "--project-name",
+        default="CI Triage",
+        help="Project label shown in exported reports and step summaries.",
+    )
+    ci_triage.add_argument("--asset-context-file", type=Path, default=None)
+    ci_triage.add_argument("--vex-file", type=Path, default=None)
+    ci_triage.add_argument("--provider-snapshot-file", type=Path, default=None)
+    ci_triage.add_argument(
+        "--output-dir",
+        type=Path,
+        default=Path("vpw-ci-output"),
+        help="Directory for exported Markdown, VEX, SARIF, and JSON summary files.",
+    )
+    ci_triage.add_argument(
+        "--vex-format",
+        choices=("none", "openvex", "cyclonedx-vex", "both"),
+        default="both",
+        help="VEX document format(s) to generate (default: both).",
+    )
+    ci_triage.add_argument(
+        "--sarif",
+        action="store_true",
+        help="Also emit a SARIF 2.1.0 results file for GitHub Code Scanning.",
+    )
+    ci_triage.add_argument(
+        "--enrich-network",
+        action="store_true",
+        help="Fetch live NVD/EPSS/KEV metadata when no provider snapshot file is given.",
+    )
+    ci_triage.add_argument(
+        "--fail-on-priority",
+        choices=("none", "critical", "high", "kev"),
+        default="none",
+        help="Exit with code 2 if open findings violate this policy gate (default: none).",
+    )
+    ci_triage.add_argument(
+        "--step-summary-file",
+        type=Path,
+        default=None,
+        help="Append a Markdown triage table to this path (for example $GITHUB_STEP_SUMMARY).",
+    )
+    ci_triage.add_argument(
+        "--github-output-file",
+        type=Path,
+        default=None,
+        help="Append GitHub Actions key=value outputs to this path (for example $GITHUB_OUTPUT).",
+    )
+    ci_triage.add_argument(
+        "--json",
+        action="store_true",
+        help="Print the structured CI triage summary as JSON.",
     )
     return parser
 
@@ -729,3 +800,42 @@ def _package_version() -> str:
 
 if __name__ == "__main__":  # pragma: no cover
     raise SystemExit(main())
+
+
+def _ci_triage(args: argparse.Namespace) -> int:
+    import json
+
+    from app.services.ci_triage import CiTriageOptions, run_ci_triage
+
+    try:
+        result = run_ci_triage(
+            CiTriageOptions(
+                input_file=args.input_file,
+                input_type=args.input_type,
+                project_name=args.project_name,
+                asset_context_file=args.asset_context_file,
+                vex_file=args.vex_file,
+                provider_snapshot_file=args.provider_snapshot_file,
+                output_dir=args.output_dir,
+                vex_format=args.vex_format,
+                sarif=bool(args.sarif),
+                enrich_network=bool(args.enrich_network),
+                fail_on_priority=args.fail_on_priority,
+                step_summary_file=args.step_summary_file,
+                github_output_file=args.github_output_file,
+            )
+        )
+    except (FileNotFoundError, ValueError, RuntimeError) as exc:
+        raise SystemExit(str(exc)) from exc
+
+    if args.json:
+        print(json.dumps(result.to_dict(), indent=2, sort_keys=True))
+    else:
+        print(
+            f"CI triage complete for {result.project_name}: "
+            f"{result.open_findings} open / {result.total_findings} total "
+            f"(critical={result.open_critical}, high={result.open_high}, "
+            f"medium={result.open_medium}, low={result.open_low}, kev={result.open_kev}). "
+            f"{result.gate_reason}"
+        )
+    return 0 if result.gate_passed else 2

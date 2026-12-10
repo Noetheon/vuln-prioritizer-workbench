@@ -246,3 +246,68 @@ def test_fuzz_all_offline_importers_handle_arbitrary_bytes_safely(
     ):
         # Expected typed parse/validation failure for arbitrary malformed fuzz input.
         return
+
+
+@given(
+    base_items=st.lists(
+        st.tuples(
+            st.integers(min_value=1, max_value=30),
+            st.sampled_from(["critical", "high", "medium", "low"]),
+            st.sampled_from(["open", "resolved", "accepted"]),
+            st.floats(min_value=0.0, max_value=100.0, allow_nan=False, allow_infinity=False),
+            st.booleans(),
+        ),
+        max_size=25,
+    ),
+    target_items=st.lists(
+        st.tuples(
+            st.integers(min_value=1, max_value=30),
+            st.sampled_from(["critical", "high", "medium", "low"]),
+            st.sampled_from(["open", "resolved", "accepted"]),
+            st.floats(min_value=0.0, max_value=100.0, allow_nan=False, allow_infinity=False),
+            st.booleans(),
+        ),
+        max_size=25,
+    ),
+)
+@settings(max_examples=80, deadline=None)
+def test_fuzz_run_diff_conservation_invariants(
+    base_items: list[tuple[int, str, str, float, bool]],
+    target_items: list[tuple[int, str, str, float, bool]],
+) -> None:
+    """Run-to-run diff satisfies exact count conservation laws for any snapshot pair."""
+    import uuid as _uuid
+
+    from app.services.run_diff import RunFindingSnapshot, compute_run_diff_items
+
+    def _to_map(
+        items: list[tuple[int, str, str, float, bool]],
+    ) -> dict[_uuid.UUID, RunFindingSnapshot]:
+        out: dict[_uuid.UUID, RunFindingSnapshot] = {}
+        for idx, prio, status, score, in_kev in items:
+            fid = _uuid.uuid5(_uuid.NAMESPACE_OID, f"finding-{idx}")
+            out[fid] = RunFindingSnapshot(
+                finding_id=fid,
+                cve_id=f"CVE-2026-{idx:04d}",
+                dedup_key=f"pkg-{idx}",
+                priority=prio,
+                status=status,
+                risk_score=score,
+                in_kev=in_kev,
+                recommended_action=None,
+            )
+        return out
+
+    diff = compute_run_diff_items(
+        base_snapshots=_to_map(base_items),
+        target_snapshots=_to_map(target_items),
+    )
+    s = diff.summary
+    assert s.base_finding_count == (
+        s.resolved_count + s.escalated_count + s.downgraded_count + s.unchanged_count
+    )
+    assert s.target_finding_count == (
+        s.added_count + s.escalated_count + s.downgraded_count + s.unchanged_count
+    )
+    assert s.finding_count_delta == s.target_finding_count - s.base_finding_count
+    assert s.finding_count_delta == s.added_count - s.resolved_count

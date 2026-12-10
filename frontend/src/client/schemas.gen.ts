@@ -8935,6 +8935,62 @@ export const ProjectRiskReductionPublicSchema = {
     type: 'object'
 } as const;
 
+export const ProjectRunDiffPublicSchema = {
+    description: 'Structured finding and priority diff between two analysis runs in one project.',
+    properties: {
+        added: {
+            items: {
+                $ref: '#/components/schemas/RunDiffFindingPublic'
+            },
+            title: 'Added',
+            type: 'array'
+        },
+        base_run: {
+            $ref: '#/components/schemas/RunDiffRunRefPublic'
+        },
+        downgraded: {
+            items: {
+                $ref: '#/components/schemas/RunDiffFindingPublic'
+            },
+            title: 'Downgraded',
+            type: 'array'
+        },
+        escalated: {
+            items: {
+                $ref: '#/components/schemas/RunDiffFindingPublic'
+            },
+            title: 'Escalated',
+            type: 'array'
+        },
+        project_id: {
+            format: 'uuid',
+            title: 'Project Id',
+            type: 'string'
+        },
+        resolved: {
+            items: {
+                $ref: '#/components/schemas/RunDiffFindingPublic'
+            },
+            title: 'Resolved',
+            type: 'array'
+        },
+        summary: {
+            $ref: '#/components/schemas/RunDiffSummaryPublic'
+        },
+        target_run: {
+            $ref: '#/components/schemas/RunDiffRunRefPublic'
+        }
+    },
+    required: [
+        'project_id',
+        'base_run',
+        'target_run',
+        'summary'
+    ],
+    title: 'ProjectRunDiffPublic',
+    type: 'object'
+} as const;
+
 export const ProjectUpdateSchema = {
     description: 'Project update payload reserved for the next domain slice.',
     properties: {
@@ -10515,6 +10571,317 @@ export const RunDiagnosticsV2Schema = {
         }
     },
     title: 'RunDiagnosticsV2',
+    type: 'object'
+} as const;
+
+export const RunDiffFindingPublicSchema = {
+    description: 'Single finding change between a base run and a target run.',
+    properties: {
+        base_in_kev: {
+            default: false,
+            title: 'Base In Kev',
+            type: 'boolean'
+        },
+        base_priority: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Base Priority'
+        },
+        base_risk_score: {
+            anyOf: [
+                {
+                    type: 'number'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Base Risk Score'
+        },
+        base_status: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Base Status'
+        },
+        change: {
+            enum: [
+                'added',
+                'resolved',
+                'escalated',
+                'downgraded',
+                'unchanged'
+            ],
+            title: 'Change',
+            type: 'string'
+        },
+        cve_id: {
+            title: 'Cve Id',
+            type: 'string'
+        },
+        dedup_key: {
+            title: 'Dedup Key',
+            type: 'string'
+        },
+        finding_id: {
+            format: 'uuid',
+            title: 'Finding Id',
+            type: 'string'
+        },
+        recommended_action: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Recommended Action'
+        },
+        risk_score_delta: {
+            anyOf: [
+                {
+                    type: 'number'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Risk Score Delta'
+        },
+        target_in_kev: {
+            default: false,
+            title: 'Target In Kev',
+            type: 'boolean'
+        },
+        target_priority: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Target Priority'
+        },
+        target_risk_score: {
+            anyOf: [
+                {
+                    type: 'number'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Target Risk Score'
+        },
+        target_status: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Target Status'
+        }
+    },
+    required: [
+        'finding_id',
+        'cve_id',
+        'dedup_key',
+        'change'
+    ],
+    title: 'RunDiffFindingPublic',
+    type: 'object'
+} as const;
+
+export const RunDiffRunRefPublicSchema = {
+    description: 'Compact metadata for one run participating in a run-to-run diff.',
+    properties: {
+        filename: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Filename'
+        },
+        finished_at: {
+            anyOf: [
+                {
+                    format: 'date-time',
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Finished At'
+        },
+        id: {
+            format: 'uuid',
+            title: 'Id',
+            type: 'string'
+        },
+        input_type: {
+            title: 'Input Type',
+            type: 'string'
+        },
+        risk_index: {
+            anyOf: [
+                {
+                    type: 'number'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Risk Index'
+        },
+        started_at: {
+            format: 'date-time',
+            title: 'Started At',
+            type: 'string'
+        },
+        status: {
+            $ref: '#/components/schemas/AnalysisRunStatus'
+        }
+    },
+    required: [
+        'id',
+        'input_type',
+        'status',
+        'started_at'
+    ],
+    title: 'RunDiffRunRefPublic',
+    type: 'object'
+} as const;
+
+export const RunDiffSummaryPublicSchema = {
+    description: 'Aggregate counters and risk deltas between two runs.',
+    properties: {
+        added_count: {
+            default: 0,
+            title: 'Added Count',
+            type: 'integer'
+        },
+        base_counts_by_priority: {
+            additionalProperties: {
+                type: 'integer'
+            },
+            title: 'Base Counts By Priority',
+            type: 'object'
+        },
+        base_finding_count: {
+            default: 0,
+            title: 'Base Finding Count',
+            type: 'integer'
+        },
+        base_kev_count: {
+            default: 0,
+            title: 'Base Kev Count',
+            type: 'integer'
+        },
+        base_risk_index: {
+            anyOf: [
+                {
+                    type: 'number'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Base Risk Index'
+        },
+        downgraded_count: {
+            default: 0,
+            title: 'Downgraded Count',
+            type: 'integer'
+        },
+        escalated_count: {
+            default: 0,
+            title: 'Escalated Count',
+            type: 'integer'
+        },
+        finding_count_delta: {
+            default: 0,
+            title: 'Finding Count Delta',
+            type: 'integer'
+        },
+        kev_count_delta: {
+            default: 0,
+            title: 'Kev Count Delta',
+            type: 'integer'
+        },
+        resolved_count: {
+            default: 0,
+            title: 'Resolved Count',
+            type: 'integer'
+        },
+        risk_index_delta: {
+            anyOf: [
+                {
+                    type: 'number'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Risk Index Delta'
+        },
+        target_counts_by_priority: {
+            additionalProperties: {
+                type: 'integer'
+            },
+            title: 'Target Counts By Priority',
+            type: 'object'
+        },
+        target_finding_count: {
+            default: 0,
+            title: 'Target Finding Count',
+            type: 'integer'
+        },
+        target_kev_count: {
+            default: 0,
+            title: 'Target Kev Count',
+            type: 'integer'
+        },
+        target_risk_index: {
+            anyOf: [
+                {
+                    type: 'number'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Target Risk Index'
+        },
+        unchanged_count: {
+            default: 0,
+            title: 'Unchanged Count',
+            type: 'integer'
+        }
+    },
+    title: 'RunDiffSummaryPublic',
     type: 'object'
 } as const;
 

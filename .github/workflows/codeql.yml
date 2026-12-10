@@ -79,7 +79,7 @@ jobs:
               frontend/src/*|frontend/package.json|frontend/package-lock.json)
                 run_codeql=true
                 ;;
-              frontend/vite.config.*|frontend/tsconfig*.json|.github/workflows/codeql.yml)
+              frontend/vite.config.*|frontend/tsconfig*.json|.github/workflows/codeql.yml|.github/codeql/*)
                 run_codeql=true
                 ;;
             esac
@@ -113,6 +113,7 @@ jobs:
         with:
           languages: ${{ matrix.language }}
           queries: security-and-quality
+          config-file: ./.github/codeql/codeql-config.yml
 
       - name: Install project and dev dependencies
         if: steps.codeql-scope.outputs.run-codeql == 'true' && matrix.language == 'python'

@@ -4694,6 +4694,37 @@ export type ProjectRiskReductionPublic = {
 };
 
 /**
+ * ProjectRunDiffPublic
+ *
+ * Structured finding and priority diff between two analysis runs in one project.
+ */
+export type ProjectRunDiffPublic = {
+    /**
+     * Added
+     */
+    added?: Array<RunDiffFindingPublic>;
+    base_run: RunDiffRunRefPublic;
+    /**
+     * Downgraded
+     */
+    downgraded?: Array<RunDiffFindingPublic>;
+    /**
+     * Escalated
+     */
+    escalated?: Array<RunDiffFindingPublic>;
+    /**
+     * Project Id
+     */
+    project_id: string;
+    /**
+     * Resolved
+     */
+    resolved?: Array<RunDiffFindingPublic>;
+    summary: RunDiffSummaryPublic;
+    target_run: RunDiffRunRefPublic;
+};
+
+/**
  * ProjectUpdate
  *
  * Project update payload reserved for the next domain slice.
@@ -5628,6 +5659,179 @@ export type RunDiagnosticsV2 = {
      * Warnings
      */
     warnings?: Array<string>;
+};
+
+/**
+ * RunDiffFindingPublic
+ *
+ * Single finding change between a base run and a target run.
+ */
+export type RunDiffFindingPublic = {
+    /**
+     * Base In Kev
+     */
+    base_in_kev?: boolean;
+    /**
+     * Base Priority
+     */
+    base_priority?: string | null;
+    /**
+     * Base Risk Score
+     */
+    base_risk_score?: number | null;
+    /**
+     * Base Status
+     */
+    base_status?: string | null;
+    /**
+     * Change
+     */
+    change: 'added' | 'resolved' | 'escalated' | 'downgraded' | 'unchanged';
+    /**
+     * Cve Id
+     */
+    cve_id: string;
+    /**
+     * Dedup Key
+     */
+    dedup_key: string;
+    /**
+     * Finding Id
+     */
+    finding_id: string;
+    /**
+     * Recommended Action
+     */
+    recommended_action?: string | null;
+    /**
+     * Risk Score Delta
+     */
+    risk_score_delta?: number | null;
+    /**
+     * Target In Kev
+     */
+    target_in_kev?: boolean;
+    /**
+     * Target Priority
+     */
+    target_priority?: string | null;
+    /**
+     * Target Risk Score
+     */
+    target_risk_score?: number | null;
+    /**
+     * Target Status
+     */
+    target_status?: string | null;
+};
+
+/**
+ * RunDiffRunRefPublic
+ *
+ * Compact metadata for one run participating in a run-to-run diff.
+ */
+export type RunDiffRunRefPublic = {
+    /**
+     * Filename
+     */
+    filename?: string | null;
+    /**
+     * Finished At
+     */
+    finished_at?: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Input Type
+     */
+    input_type: string;
+    /**
+     * Risk Index
+     */
+    risk_index?: number | null;
+    /**
+     * Started At
+     */
+    started_at: string;
+    status: AnalysisRunStatus;
+};
+
+/**
+ * RunDiffSummaryPublic
+ *
+ * Aggregate counters and risk deltas between two runs.
+ */
+export type RunDiffSummaryPublic = {
+    /**
+     * Added Count
+     */
+    added_count?: number;
+    /**
+     * Base Counts By Priority
+     */
+    base_counts_by_priority?: {
+        [key: string]: number;
+    };
+    /**
+     * Base Finding Count
+     */
+    base_finding_count?: number;
+    /**
+     * Base Kev Count
+     */
+    base_kev_count?: number;
+    /**
+     * Base Risk Index
+     */
+    base_risk_index?: number | null;
+    /**
+     * Downgraded Count
+     */
+    downgraded_count?: number;
+    /**
+     * Escalated Count
+     */
+    escalated_count?: number;
+    /**
+     * Finding Count Delta
+     */
+    finding_count_delta?: number;
+    /**
+     * Kev Count Delta
+     */
+    kev_count_delta?: number;
+    /**
+     * Resolved Count
+     */
+    resolved_count?: number;
+    /**
+     * Risk Index Delta
+     */
+    risk_index_delta?: number | null;
+    /**
+     * Target Counts By Priority
+     */
+    target_counts_by_priority?: {
+        [key: string]: number;
+    };
+    /**
+     * Target Finding Count
+     */
+    target_finding_count?: number;
+    /**
+     * Target Kev Count
+     */
+    target_kev_count?: number;
+    /**
+     * Target Risk Index
+     */
+    target_risk_index?: number | null;
+    /**
+     * Unchanged Count
+     */
+    unchanged_count?: number;
 };
 
 /**
@@ -7850,6 +8054,49 @@ export type GetApiV1ProjectsByProjectIdRunsResponses = {
 };
 
 export type GetApiV1ProjectsByProjectIdRunsResponse = GetApiV1ProjectsByProjectIdRunsResponses[keyof GetApiV1ProjectsByProjectIdRunsResponses];
+
+export type GetApiV1ProjectsByProjectIdRunsDiffData = {
+    body?: never;
+    path: {
+        /**
+         * Project Id
+         */
+        project_id: string;
+    };
+    query: {
+        /**
+         * Base Run Id
+         *
+         * Baseline analysis run ID to compare from.
+         */
+        base_run_id: string;
+        /**
+         * Target Run Id
+         *
+         * Target analysis run ID to compare to.
+         */
+        target_run_id: string;
+    };
+    url: '/api/v1/projects/{project_id}/runs/diff';
+};
+
+export type GetApiV1ProjectsByProjectIdRunsDiffErrors = {
+    /**
+     * Validation Error
+     */
+    422: ApiErrorEnvelope;
+};
+
+export type GetApiV1ProjectsByProjectIdRunsDiffError = GetApiV1ProjectsByProjectIdRunsDiffErrors[keyof GetApiV1ProjectsByProjectIdRunsDiffErrors];
+
+export type GetApiV1ProjectsByProjectIdRunsDiffResponses = {
+    /**
+     * Successful Response
+     */
+    200: ProjectRunDiffPublic;
+};
+
+export type GetApiV1ProjectsByProjectIdRunsDiffResponse = GetApiV1ProjectsByProjectIdRunsDiffResponses[keyof GetApiV1ProjectsByProjectIdRunsDiffResponses];
 
 export type PostApiV1ProjectsByProjectIdStateReportJobsData = {
     body: ReportCreate;
