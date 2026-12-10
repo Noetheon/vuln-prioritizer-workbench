@@ -86,17 +86,16 @@ export function buildFindingOccurrenceColumns(): readonly VpwDataTableColumn<Fin
             ? occurrence.fix_versions.join(", ")
             : stringValue(occurrence.fix_version)
 
+        const vexLabel = optionalText(
+          stringValue(occurrence.vex_status)
+            ? labelize(stringValue(occurrence.vex_status))
+            : stringValue(occurrence.vex_justification),
+        )
         return (
-          <>
-            <span className="font-medium">{optionalText(fixVersions)}</span>
-            <small className="vpw-table-subtext">
-              {optionalText(
-                stringValue(occurrence.vex_status)
-                  ? labelize(stringValue(occurrence.vex_status))
-                  : stringValue(occurrence.vex_justification),
-              )}
-            </small>
-          </>
+          <div className="flex flex-col gap-0.5">
+            <span className="font-medium">{`Fix: ${optionalText(fixVersions)}`}</span>
+            <small className="vpw-table-subtext">{`VEX: ${vexLabel}`}</small>
+          </div>
         )
       },
       header: "Fix / VEX",
@@ -104,7 +103,7 @@ export function buildFindingOccurrenceColumns(): readonly VpwDataTableColumn<Fin
     },
     {
       cell: (occurrence) => (
-        <>
+        <div className="flex flex-col gap-0.5">
           <span className="font-medium">
             {optionalText(
               stringValue(occurrence.source_format) ??
@@ -118,7 +117,7 @@ export function buildFindingOccurrenceColumns(): readonly VpwDataTableColumn<Fin
                 stringValue(occurrence.raw_reference),
             )}
           </small>
-        </>
+        </div>
       ),
       header: "Source",
       id: "source",

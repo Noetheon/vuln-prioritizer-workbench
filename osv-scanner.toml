@@ -1,0 +1,65 @@
+# OSV-Scanner configuration for OpenSSF Scorecard Vulnerabilities check.
+# docs/examples/sbom-vulnerable.cdx.json and docs/examples/sbom-vulnerable.spdx.json
+# are intentionally vulnerable synthetic example SBOMs used to demonstrate VPW
+# prioritization of known CVEs (Log4Shell / Lodash). Neither Maven/log4j-core nor
+# npm/lodash is present in VPW's runtime, backend, or frontend dependencies.
+
+[[PackageOverrides]]
+name = "org.apache.logging.log4j:log4j-core"
+ecosystem = "Maven"
+ignore = true
+reason = "Synthetic example SBOM fixture in docs/examples/sbom-vulnerable.{cdx,spdx}.json; VPW has no Java/Maven dependencies."
+
+[[PackageOverrides]]
+name = "lodash"
+ecosystem = "npm"
+ignore = true
+reason = "Synthetic example SBOM fixture in docs/examples/sbom-vulnerable.{cdx,spdx}.json; lodash is not a dependency in frontend/package-lock.json."
+
+[[IgnoredVulns]]
+id = "GHSA-29mw-wpgm-hmr9"
+reason = "Synthetic example SBOM fixture in docs/examples/sbom-vulnerable.{cdx,spdx}.json (lodash is not a project dependency)."
+
+[[IgnoredVulns]]
+id = "GHSA-35jh-r3h4-6jhm"
+reason = "Synthetic example SBOM fixture in docs/examples/sbom-vulnerable.{cdx,spdx}.json (lodash is not a project dependency)."
+
+[[IgnoredVulns]]
+id = "GHSA-r5fr-rjxr-66jc"
+reason = "Synthetic example SBOM fixture in docs/examples/sbom-vulnerable.{cdx,spdx}.json (lodash is not a project dependency)."
+
+[[IgnoredVulns]]
+id = "GHSA-xxjr-mmjv-4gpg"
+reason = "Synthetic example SBOM fixture in docs/examples/sbom-vulnerable.{cdx,spdx}.json (lodash is not a project dependency)."
+
+[[IgnoredVulns]]
+id = "GHSA-3pxv-7cmr-fjr4"
+reason = "Synthetic example SBOM fixture in docs/examples/sbom-vulnerable.{cdx,spdx}.json (Maven log4j-core is not a project dependency)."
+
+[[IgnoredVulns]]
+id = "GHSA-6hg6-v5c8-fphq"
+reason = "Synthetic example SBOM fixture in docs/examples/sbom-vulnerable.{cdx,spdx}.json (Maven log4j-core is not a project dependency)."
+
+[[IgnoredVulns]]
+id = "GHSA-7rjr-3q55-vv33"
+reason = "Synthetic example SBOM fixture in docs/examples/sbom-vulnerable.{cdx,spdx}.json (Maven log4j-core is not a project dependency)."
+
+[[IgnoredVulns]]
+id = "GHSA-8489-44mv-ggj8"
+reason = "Synthetic example SBOM fixture in docs/examples/sbom-vulnerable.{cdx,spdx}.json (Maven log4j-core is not a project dependency)."
+
+[[IgnoredVulns]]
+id = "GHSA-h383-gmxw-35v2"
+reason = "Synthetic example SBOM fixture in docs/examples/sbom-vulnerable.{cdx,spdx}.json (Maven log4j-core is not a project dependency)."
+
+[[IgnoredVulns]]
+id = "GHSA-jfh8-c2jp-5v3q"
+reason = "Synthetic example SBOM fixture in docs/examples/sbom-vulnerable.{cdx,spdx}.json (Maven log4j-core is not a project dependency)."
+
+[[IgnoredVulns]]
+id = "GHSA-p6xc-xr62-6r2g"
+reason = "Synthetic example SBOM fixture in docs/examples/sbom-vulnerable.{cdx,spdx}.json (Maven log4j-core is not a project dependency)."
+
+[[IgnoredVulns]]
+id = "GHSA-vc5p-v9hr-52mj"
+reason = "Synthetic example SBOM fixture in docs/examples/sbom-vulnerable.{cdx,spdx}.json (Maven log4j-core is not a project dependency)."

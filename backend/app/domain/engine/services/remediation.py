@@ -410,14 +410,21 @@ def _render_review_action(remediation: RemediationPlan, generic_guidance: str) -
 def _adapt_guidance_without_fix(generic_guidance: str) -> str:
     """Avoid telling operators to patch immediately when no fixed version exists."""
     text = generic_guidance.strip()
-    if text.lower().startswith("patch quickly, assess available "):
+    lowered = text.lower()
+    if lowered.startswith("patch quickly, assess available "):
         return "Assess available " + text[len("patch quickly, assess available ") :]
-    if text.lower().startswith("patch quickly, "):
+    if lowered.startswith("patch quickly, "):
         rest = text[len("patch quickly, ") :]
         return rest[:1].upper() + rest[1:]
-    if text.lower().startswith("patch immediately, "):
+    if lowered.startswith("patch immediately, "):
         rest = text[len("patch immediately, ") :]
         return "Assess mitigations or workarounds, " + rest
+    if lowered.startswith("patch quickly "):
+        rest = text[len("patch quickly ") :]
+        return "Assess mitigations or workarounds " + rest
+    if lowered.startswith("patch immediately "):
+        rest = text[len("patch immediately ") :]
+        return "Assess mitigations or workarounds " + rest
     return text
 
 

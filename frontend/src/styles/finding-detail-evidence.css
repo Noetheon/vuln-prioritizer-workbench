@@ -126,6 +126,8 @@
 .finding-occurrences-tab-layout,
 .finding-governance-tab {
   display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 
@@ -140,9 +142,14 @@
   gap: 0.55rem;
 }
 
+.finding-evidence-tab-layout {
+  min-width: 0;
+}
+
 .finding-evidence-detail-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.58fr) minmax(340px, 0.72fr);
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: 14px;
 }
@@ -213,6 +220,8 @@
 
 .finding-occurrences-card {
   min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 .finding-data-quality-card {

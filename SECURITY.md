@@ -22,8 +22,11 @@ If you discover a security issue in this repository, do not open a public bug re
 
 Preferred disclosure path:
 
-1. Use GitHub private vulnerability reporting for this public repository.
-2. If that GitHub flow is temporarily unavailable, contact the repository owner privately through the GitHub profile or repository security contact path before any public disclosure.
+1. Use GitHub private vulnerability reporting for this public repository:
+   https://github.com/Noetheon/vuln-prioritizer-workbench/security/advisories/new
+2. Review published advisories and policy details at:
+   https://github.com/Noetheon/vuln-prioritizer-workbench/security
+3. If that GitHub flow is temporarily unavailable, contact the repository maintainer privately through https://github.com/Noetheon before any public disclosure.
 
 Avoid posting proof-of-concept exploit details, weaponized payloads, or sensitive reproduction steps in public issues.
 
@@ -59,7 +62,9 @@ Include, when possible:
 
 ## Maintainer Response Expectations
 
-- Initial acknowledgement should happen as soon as practical.
+- Initial acknowledgement target: within 7 days of receiving a complete report.
+- Triage and severity assessment target: within 14 days.
+- Coordinated disclosure window: up to 90 days from initial report to allow users a safe update path before public advisory details are published.
 - Public discussion should wait until impact and mitigation are understood.
 - Fix publication should avoid revealing unnecessary exploit detail before users have a reasonable update path.
 

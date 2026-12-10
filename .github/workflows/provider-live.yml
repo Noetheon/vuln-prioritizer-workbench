@@ -29,7 +29,9 @@ jobs:
             backend/pyproject.toml
 
       - name: Install project and dev dependencies
-        run: python -m pip install -e "backend[dev]"
+        run: |
+          python -m pip install --require-hashes -r backend/requirements.lock.txt
+          python -m pip install --no-deps --no-build-isolation -e backend
 
       - name: Run live provider contract checks
         env:

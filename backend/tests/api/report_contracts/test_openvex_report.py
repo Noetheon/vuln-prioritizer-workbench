@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 
 from utils.import_contracts import completed_run_payload, configure_upload_dir, drain_workflow_queue
@@ -190,3 +190,119 @@ def test_openvex_state_report_job_creates_and_downloads_valid_document(
     assert doc["@context"] == OPENVEX_CONTEXT
     assert any(s["vulnerability"]["name"] == "CVE-2024-3094" for s in doc["statements"])
     assert uuid.UUID(report["analysis_run_id"])
+
+
+def test_render_openvex_report_covers_product_fallbacks_and_naive_timestamps() -> None:
+    naive_ts = datetime(2026, 12, 9, 12, 0, 0)
+    payload = MarkdownReportPayload(
+        generated_at=naive_ts,
+        project_id="proj-fallback",
+        project_name="Fallback Project",
+        run_id="run-fallback",
+        run_status="completed",
+        input_type="project_state",
+        filename="project-state",
+        summary={"total_findings": 5},
+        provider_snapshot=None,
+        findings=(
+            _sample_finding(
+                cve_id="CVE-2026-1001",
+                status="open",
+                asset=None,
+                asset_key=None,
+                component="pkg-a@1.0",
+                component_purl="pkg:pypi/pkg-a@1.0",
+            ),
+            _sample_finding(
+                cve_id="CVE-2026-1002",
+                status="open",
+                asset="api",
+                asset_key="service:api",
+                component="pkg-b@1.0",
+                component_purl=None,
+            ),
+            _sample_finding(
+                cve_id="CVE-2026-1003",
+                status="open",
+                asset=None,
+                asset_key=None,
+                component="pkg-c@1.0",
+                component_purl=None,
+            ),
+            _sample_finding(
+                cve_id="CVE-2026-1004",
+                status="open",
+                asset="api",
+                asset_key="service:api",
+                component=None,
+                component_purl=None,
+            ),
+            _sample_finding(
+                cve_id="GHSA-xxxx-yyyy-zzzz",
+                status="suppressed",
+                asset=None,
+                asset_key=None,
+                component=None,
+                component_purl=None,
+                evidence={"vex_justification": "invalid_value"},
+                rationale=None,
+                recommended_action=None,
+            ),
+        ),
+    )
+
+    doc = render_openvex_report(payload)
+    assert doc["timestamp"] == "2026-12-09T12:00:00Z"
+    by_id = {s["vulnerability"]["name"]: s for s in doc["statements"]}
+    assert by_id["CVE-2026-1001"]["products"] == [{"@id": "pkg:pypi/pkg-a@1.0"}]
+    assert by_id["CVE-2026-1002"]["products"] == [
+        {
+            "@id": "urn:vpw:asset:service:api",
+            "subcomponents": [{"@id": "pkg:generic/pkg-b@1.0"}],
+        }
+    ]
+    assert by_id["CVE-2026-1003"]["products"] == [{"@id": "pkg:generic/pkg-c@1.0"}]
+    assert by_id["CVE-2026-1004"]["products"] == [{"@id": "urn:vpw:asset:service:api"}]
+    assert by_id["GHSA-xxxx-yyyy-zzzz"]["products"] == [{"@id": "urn:vpw:project:proj-fallback"}]
+    assert "@id" not in by_id["GHSA-xxxx-yyyy-zzzz"]["vulnerability"]
+    assert "justification" not in by_id["GHSA-xxxx-yyyy-zzzz"]
+    assert by_id["GHSA-xxxx-yyyy-zzzz"]["status"] == "not_affected"
+
+
+def test_render_openvex_report_waiver_or_status_and_timezone_conversion() -> None:
+    plus_two = timezone(timedelta(hours=2))
+    generated_at = datetime(2026, 12, 10, 14, 0, 0, tzinfo=plus_two)
+    updated_at = datetime(2026, 12, 10, 15, 30, 0, tzinfo=plus_two)
+    payload = MarkdownReportPayload(
+        generated_at=generated_at,
+        project_id="proj-tz",
+        project_name="TZ Project",
+        run_id="run-tz",
+        run_status="completed",
+        input_type="project_state",
+        filename="project-state",
+        summary={"total_findings": 2},
+        provider_snapshot=None,
+        findings=(
+            _sample_finding(
+                cve_id="CVE-2026-2001",
+                status="open",
+                waived=True,
+                decision_statement="Waiver active.",
+            ).model_copy(update={"updated_at": updated_at}),
+            _sample_finding(
+                cve_id="CVE-2026-2002",
+                status="accepted",
+                waived=False,
+                decision_statement="Accepted without flag.",
+            ),
+        ),
+    )
+
+    doc = render_openvex_report(payload)
+    assert doc["timestamp"] == "2026-12-10T12:00:00Z"
+    by_id = {s["vulnerability"]["name"]: s for s in doc["statements"]}
+    assert by_id["CVE-2026-2001"]["timestamp"] == "2026-12-10T13:30:00Z"
+    assert "Risk accepted" in by_id["CVE-2026-2001"]["action_statement"]
+    assert by_id["CVE-2026-2002"]["timestamp"] == "2026-12-10T12:00:00Z"
+    assert "Risk accepted" in by_id["CVE-2026-2002"]["action_statement"]

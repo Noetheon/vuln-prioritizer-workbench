@@ -120,6 +120,22 @@ export function reportRunOptionLabel(run: AnalysisRunPublic) {
   return `${kind} · ${formatReportDateTime(run.started_at)} · ${status}`
 }
 
+/**
+ * Format a run dropdown label, appending a short run id only when another run
+ * in the list would otherwise produce an identical label.
+ */
+export function reportRunOptionLabelForRuns(
+  run: AnalysisRunPublic,
+  runs: readonly AnalysisRunPublic[],
+) {
+  const base = reportRunOptionLabel(run)
+  const duplicateCount = runs.reduce(
+    (count, candidate) => count + (reportRunOptionLabel(candidate) === base ? 1 : 0),
+    0,
+  )
+  return duplicateCount > 1 ? `${base} · ${run.id.slice(0, 8)}` : base
+}
+
 export function currentProjectStateScope(
   findingCount: number | null | undefined,
 ): ReportRunScope {

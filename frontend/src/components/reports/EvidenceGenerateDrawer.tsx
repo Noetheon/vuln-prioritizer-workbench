@@ -26,7 +26,7 @@ import { runStatusLabel } from "@/lib/risk-format"
 import {
   attackNavigatorAvailable,
   generatedActionLabel,
-  providerSnapshotShortId,
+  providerSnapshotLabel,
   reportForFormat,
   runShortId,
   summaryOpenFindings,
@@ -159,7 +159,7 @@ export function EvidenceGenerateDrawer({
               },
               {
                 label: "Provider snapshot",
-                value: providerSnapshotShortId(
+                value: providerSnapshotLabel(
                   selectedReportRun,
                   providerStatus,
                 ),
@@ -258,10 +258,12 @@ export function EvidenceGenerateDrawer({
               },
               {
                 label: "Provider snapshot",
-                tone: selectedReportRun?.provider_snapshot_id
-                  ? "success"
-                  : "warning",
-                value: providerSnapshotShortId(
+                tone:
+                  providerSnapshotLabel(selectedReportRun, providerStatus) !==
+                  "Not recorded"
+                    ? "success"
+                    : "warning",
+                value: providerSnapshotLabel(
                   selectedReportRun,
                   providerStatus,
                 ),

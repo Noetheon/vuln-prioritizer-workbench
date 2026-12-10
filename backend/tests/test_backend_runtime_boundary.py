@@ -330,7 +330,8 @@ def test_codeql_installs_python_dependencies_only_for_python_analysis() -> None:
     assert "steps.codeql-scope.outputs.run-codeql == 'true' && matrix.language == 'python'" in (
         workflow
     )
-    assert 'python -m pip install -e "backend[dev]"' in workflow
+    assert "python -m pip install --require-hashes -r backend/requirements.lock.txt" in workflow
+    assert "python -m pip install --no-deps --no-build-isolation -e backend" in workflow
     assert "language: javascript-typescript" in workflow
 
 

@@ -58,9 +58,7 @@ def _build_statement(
     payload: MarkdownReportPayload,
     fallback_ts: str,
 ) -> dict[str, Any]:
-    timestamp = (
-        _iso_utc(finding.updated_at or payload.generated_at) if finding.updated_at else fallback_ts
-    )
+    timestamp = _iso_utc(finding.updated_at) if finding.updated_at is not None else fallback_ts
     vulnerability: dict[str, Any] = {"name": finding.cve_id}
     if finding.cve_id.upper().startswith("CVE-"):
         vulnerability["@id"] = f"https://nvd.nist.gov/vuln/detail/{finding.cve_id}"

@@ -10,6 +10,7 @@ import {
   isReportableRun,
   latestImportRunId,
   reportRunOptionLabel,
+  reportRunOptionLabelForRuns,
   reportRunOptions,
   reportRunName,
   reportRunScope,
@@ -175,4 +176,31 @@ test("the current state banner counts the project's findings", () => {
   assert.match(currentProjectStateScope(1).message, /^Reports cover all 1 finding of/)
   assert.match(currentProjectStateScope(null).message, /^Reports cover all findings/)
   assert.equal(currentProjectStateScope(null).title, "Current project state")
+})
+
+test("run picker labels only append short run ids when duplicate labels exist", () => {
+  const uniqueLabel = reportRunOptionLabelForRuns(latestImport, runs)
+  assert.equal(uniqueLabel, reportRunOptionLabel(latestImport))
+
+  const duplicateA = {
+    ...projectState,
+    id: "aaaa1111-2222-3333-4444-555566667777",
+  }
+  const duplicateB = {
+    ...projectState,
+    id: "bbbb9999-2222-3333-4444-555566667777",
+  }
+  const duplicateRuns = [duplicateA, duplicateB, latestImport]
+  assert.equal(
+    reportRunOptionLabelForRuns(duplicateA, duplicateRuns),
+    `${reportRunOptionLabel(duplicateA)} · aaaa1111`,
+  )
+  assert.equal(
+    reportRunOptionLabelForRuns(duplicateB, duplicateRuns),
+    `${reportRunOptionLabel(duplicateB)} · bbbb9999`,
+  )
+  assert.equal(
+    reportRunOptionLabelForRuns(latestImport, duplicateRuns),
+    reportRunOptionLabel(latestImport),
+  )
 })
