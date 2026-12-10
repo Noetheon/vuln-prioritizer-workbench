@@ -7,6 +7,10 @@ import sys
 from datetime import UTC, datetime
 
 import atheris
+from app.services.report_cyclonedx_vex import (
+    CYCLONEDX_VEX_SPEC_VERSION,
+    render_cyclonedx_vex_report,
+)
 from app.services.report_formatting import safe_inline
 from app.services.report_markdown import render_markdown_report
 from app.services.report_models import MarkdownReportFinding, MarkdownReportPayload
@@ -68,6 +72,10 @@ def TestOneInput(data: bytes) -> None:
     vex = render_openvex_report(payload)
     assert vex["@context"] == OPENVEX_CONTEXT
     assert len(vex["statements"]) == 1
+
+    cdx = render_cyclonedx_vex_report(payload)
+    assert cdx["specVersion"] == CYCLONEDX_VEX_SPEC_VERSION
+    assert len(cdx["vulnerabilities"]) == 1
 
 
 def main() -> None:

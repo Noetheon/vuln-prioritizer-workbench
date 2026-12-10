@@ -13,7 +13,16 @@ from app.models.base import get_datetime_utc
 from app.models.workflows import WorkflowRunPublic
 
 ReportFormat = Literal[
-    "markdown", "html", "json", "json-gzip", "csv", "zip", "attack-navigator", "sarif", "openvex"
+    "markdown",
+    "html",
+    "json",
+    "json-gzip",
+    "csv",
+    "zip",
+    "attack-navigator",
+    "sarif",
+    "openvex",
+    "cyclonedx-vex",
 ]
 REPORT_FORMAT_VALUES: tuple[ReportFormat, ...] = (
     "markdown",
@@ -25,6 +34,7 @@ REPORT_FORMAT_VALUES: tuple[ReportFormat, ...] = (
     "attack-navigator",
     "sarif",
     "openvex",
+    "cyclonedx-vex",
 )
 ReportAttackFilter = Literal["all", "critical-high", "kev", "no-coverage"]
 

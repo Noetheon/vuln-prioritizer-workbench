@@ -34,6 +34,7 @@ test("report format labels cover every backend-supported format", () => {
     "attack-navigator": "ATT&CK Navigator",
     sarif: "SARIF",
     openvex: "OpenVEX",
+    "cyclonedx-vex": "CycloneDX VEX",
   }
   const backendFormats = [...ReportCreateSchema.properties.format.enum]
 

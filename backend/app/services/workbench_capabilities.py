@@ -15,6 +15,7 @@ from app.models.workbench import (
 )
 from app.services.report_contracts import (
     REPORT_CONTENT_TYPE_CSV,
+    REPORT_CONTENT_TYPE_CYCLONEDX_VEX,
     REPORT_CONTENT_TYPE_GZIP,
     REPORT_CONTENT_TYPE_HTML,
     REPORT_CONTENT_TYPE_JSON,
@@ -25,6 +26,7 @@ from app.services.report_contracts import (
     REPORT_FILENAME_ANALYSIS_JSON,
     REPORT_FILENAME_ANALYSIS_JSON_GZIP,
     REPORT_FILENAME_ATTACK_NAVIGATOR,
+    REPORT_FILENAME_CYCLONEDX_VEX,
     REPORT_FILENAME_EVIDENCE_BUNDLE,
     REPORT_FILENAME_EXECUTIVE_HTML,
     REPORT_FILENAME_FINDINGS_CSV,
@@ -33,6 +35,7 @@ from app.services.report_contracts import (
     REPORT_FILENAME_TECHNICAL_MARKDOWN,
     REPORT_KIND_ANALYSIS_JSON,
     REPORT_KIND_ATTACK_NAVIGATOR,
+    REPORT_KIND_CYCLONEDX_VEX,
     REPORT_KIND_EVIDENCE_BUNDLE,
     REPORT_KIND_EXECUTIVE_HTML,
     REPORT_KIND_FINDINGS_CSV,
@@ -440,6 +443,20 @@ def _report_format_capability(report_format: ReportFormat) -> ReportFormatCapabi
             kind=REPORT_KIND_OPENVEX,
             filename=REPORT_FILENAME_OPENVEX,
             content_type=REPORT_CONTENT_TYPE_OPENVEX,
+        ),
+        "cyclonedx-vex": ReportFormatCapabilityPublic(
+            format="cyclonedx-vex",
+            label="CycloneDX VEX",
+            title="CycloneDX VEX Export",
+            action_label="Export CycloneDX VEX",
+            detail=(
+                "CycloneDX 1.6 VEX exploitability document mapping triage status, "
+                "waivers, and resolutions for SBOM/VEX toolchains."
+            ),
+            audience="Supply chain",
+            kind=REPORT_KIND_CYCLONEDX_VEX,
+            filename=REPORT_FILENAME_CYCLONEDX_VEX,
+            content_type=REPORT_CONTENT_TYPE_CYCLONEDX_VEX,
         ),
     }
     return report_formats[report_format].model_copy(deep=True)

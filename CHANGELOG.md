@@ -11,13 +11,30 @@ This changelog records the VPW product release line and milestone history. The
 repository also contains inherited historical/template-line `0.x` git tags from
 earlier repository history, including tags whose commit dates predate the VPW
 Workbench project. Do not use those old `0.x` tags as evidence for current
-Workbench behavior. Use `v1.4.0` as the current VPW package release tag and use
+Workbench behavior. Use `v1.5.0` as the current VPW package release tag and use
 the [documentation evidence matrix](docs/documentation-evidence-matrix.md) plus
 exact git tag output when release wording needs to be verified.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-10
+
 ### Added
+
+- **OpenVEX v0.2.0 and CycloneDX 1.6 VEX exports (`openvex` / `openvex.json` and `cyclonedx-vex` / `vex.cdx.json`)**:
+  deterministic vulnerability exploitability documents mapping VPW triage states
+  (`fixed`/`resolved`, `not_affected`/`false_positive`, `under_investigation`/`in_triage`,
+  `accepted`/`waived`, and `affected`/`exploitable`) and component PURLs for downstream
+  SBOM/VEX toolchains, available via API, Capabilities, and the Evidence Center Generate drawer.
+- **CVSS-only baseline vs. VPW prioritization comparison** inside Overview's
+  *"How this metric and simulation work"* disclosure, backed by batched decision-view loading
+  (`~3x` faster cold response on `/api/v1/projects/{project_id}/compare/cvss-only`).
+- **Live NVD enrichment progress events** (`done/total` and estimated time remaining without
+  `NVD_API_KEY`) plus an **Asset Context CSV column guide and 1-click template download**
+  on New Import Step 3.
+- **OpenSSF Scorecard workflow, Atheris fuzz harnesses (`fuzz/`), Hypothesis property-based fuzzing**,
+  permanent security-posture regression tests, and `scripts/vps-ci.sh` for repeatable local/VPS
+  pre-push verification.
 
 - Accept risk where the decision is made (audit H5): **Accept risk…** on a
   finding and in the Triage bulk bar opens the acceptance form for exactly

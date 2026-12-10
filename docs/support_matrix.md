@@ -70,6 +70,7 @@ boundaries, but Workbench uploads must use one of the explicit values below.
 | Evidence ZIP | `zip` | Deterministic evidence bundle with `manifest.json`, analysis JSON, reports, provider snapshot, optional ATT&CK layer, and optional governance artifacts. |
 | ATT&CK Navigator | `attack-navigator` | Navigator layer for mapped findings. |
 | OpenVEX | `openvex` | OpenVEX v0.2.0 exploitability statements mapping triage status, waivers, and resolutions for downstream SBOM/VEX consumers. |
+| CycloneDX VEX | `cyclonedx-vex` | CycloneDX 1.6 VEX exploitability document (`vex.cdx.json`) mapping triage status, waivers, and resolutions for SBOM/VEX toolchains. |
 
 ## Operational Notes
 

@@ -29,6 +29,7 @@ const REPORT_FORMAT_ICONS: Partial<Record<string, LucideIcon>> = {
   json: FileJson,
   "json-gzip": FileArchive,
   markdown: FileText,
+  "cyclonedx-vex": FileJson,
   openvex: FileJson,
   sarif: FileJson,
   zip: FileArchive,
