@@ -30,7 +30,7 @@ import {
   artifactVerificationLabel,
   contextCoverageFacts,
   evidenceBundleReport,
-  providerSnapshotShortId,
+  providerSnapshotLabel,
   reportForFormat,
 } from "./evidence-center-model"
 import { executiveDecisionFacts } from "./executive-decision-model"
@@ -62,7 +62,7 @@ export function ExecutiveDecision({
   const htmlCard = artifactCardForFormat(artifactCards, "html")
   const zipCard = artifactCardForFormat(artifactCards, "zip")
   const runId = selectedReportRun?.id.slice(0, 8) ?? "not selected"
-  const providerSnapshotId = providerSnapshotShortId(selectedReportRun, null)
+  const providerSnapshotId = providerSnapshotLabel(selectedReportRun, null)
 
   return (
     <VpwPanel className="flex flex-col gap-5 p-5">

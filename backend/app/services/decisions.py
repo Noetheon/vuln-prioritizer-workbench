@@ -151,8 +151,9 @@ def build_cvss_only_comparison_payload(
     include_comparisons: bool = True,
 ) -> ProjectCvssOnlyComparisonPublic:
     """Build a typed CVSS-only comparison response for Workbench API clients."""
+    views = decision_views_for_findings(list(findings))
     payload = build_cvss_baseline_comparison_payload(
-        [prioritized_finding_from_workbench(finding) for finding in findings],
+        [prioritized_finding_from_workbench(view.finding, view=view) for view in views],
         project_id=str(project_id),
         top_change_limit=top_change_limit,
         include_comparisons=include_comparisons,
@@ -160,9 +161,13 @@ def build_cvss_only_comparison_payload(
     return ProjectCvssOnlyComparisonPublic.model_validate(payload)
 
 
-def prioritized_finding_from_workbench(finding: Finding) -> PrioritizedFinding:
+def prioritized_finding_from_workbench(
+    finding: Finding,
+    *,
+    view: DecisionFindingView | None = None,
+) -> PrioritizedFinding:
     """Convert a stored Workbench finding back to the core decision model."""
-    view = latest_finding_decision_view(finding)
+    view = view if view is not None else latest_finding_decision_view(finding)
     evidence = view.evidence
     explanation_json = evidence.priority_evidence.raw if evidence is not None else {}
     if explanation_json.get("cve_id") == view.cve_id:

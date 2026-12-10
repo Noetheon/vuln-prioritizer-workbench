@@ -42,7 +42,8 @@ if [[ -s "$HOME/.nvm/nvm.sh" ]]; then
   nvm use "$required_node_major" >/dev/null
   current_npm="$(npm -v)"
   if [[ "$(npm_major)" != "$required_npm_major" ]]; then
-    npm install -g "npm@$required_npm_version" >/dev/null
+    echo "Expected npm ${required_npm_major}.x with Node ${required_node_major}.x, found npm ${current_npm}." >&2
+    exit 1
   fi
   cd "$repo_root"
   run_npm npm "$@"

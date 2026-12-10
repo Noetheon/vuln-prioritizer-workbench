@@ -114,7 +114,9 @@ jobs:
 
       - name: Install project and dev dependencies
         if: steps.python-scope.outputs.gate != 'skip' && steps.python-scope.outputs.gate != ''
-        run: python -m pip install -e "backend[dev]"
+        run: |
+          python -m pip install --require-hashes -r backend/requirements.lock.txt
+          python -m pip install --no-deps --no-build-isolation -e backend
 
       - name: Run local Workbench gate
         if: steps.python-scope.outputs.gate == 'full'
@@ -223,7 +225,9 @@ jobs:
 
       - name: Install audit tooling
         if: steps.dependency-scope.outputs.run-dependency-audit == 'true'
-        run: python -m pip install -e "backend[dev]"
+        run: |
+          python -m pip install --require-hashes -r backend/requirements.lock.txt
+          python -m pip install --no-deps --no-build-isolation -e backend
 
       - name: Run dependency audit
         if: steps.dependency-scope.outputs.run-dependency-audit == 'true'
@@ -386,7 +390,9 @@ jobs:
 
       - name: Install backend package
         if: steps.frontend-scope.outputs.run-frontend == 'true'
-        run: python -m pip install -e "backend[dev]"
+        run: |
+          python -m pip install --require-hashes -r backend/requirements.lock.txt
+          python -m pip install --no-deps --no-build-isolation -e backend
 
       - name: Install frontend dependencies
         if: steps.frontend-scope.outputs.run-frontend == 'true'

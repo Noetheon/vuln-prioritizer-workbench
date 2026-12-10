@@ -10,7 +10,7 @@ import {
 import {
   CURRENT_PROJECT_STATE,
   isReportableRun,
-  reportRunOptionLabel,
+  reportRunOptionLabelForRuns,
 } from "./report-run-scope-model"
 
 type ReportRunSelectProps = {
@@ -55,7 +55,7 @@ export function ReportRunSelect({
               key={run.id}
               value={run.id}
             >
-              {reportRunOptionLabel(run)}
+              {reportRunOptionLabelForRuns(run, runs)}
             </SelectItem>
           ))}
         </SelectGroup>
