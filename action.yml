@@ -1,0 +1,157 @@
+name: "Vuln Prioritizer Workbench CI Triage"
+description: "Prioritize scanner/SBOM findings, publish a GitHub Step Summary, export OpenVEX/CycloneDX VEX/SARIF, and gate on risk."
+author: "Noetheon"
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  input-file:
+    description: "Path to scanner, SBOM, or CVE list file to analyze."
+    required: true
+  input-type:
+    description: "VPW input format (e.g. grype-json, trivy-json, cyclonedx-json, spdx-json, cve-list)."
+    required: false
+    default: "grype-json"
+  project-name:
+    description: "Project label shown in exported reports and the GitHub Step Summary."
+    required: false
+    default: "${{ github.repository }}"
+  asset-context-file:
+    description: "Optional path to an asset-context CSV/JSON overlay file."
+    required: false
+    default: ""
+  vex-file:
+    description: "Optional path to an input OpenVEX or CycloneDX VEX document."
+    required: false
+    default: ""
+  provider-snapshot-file:
+    description: "Optional path to a locked provider snapshot JSON for deterministic offline scoring."
+    required: false
+    default: ""
+  output-dir:
+    description: "Directory where Markdown, VEX, SARIF, and JSON summary artifacts are written."
+    required: false
+    default: "vpw-ci-output"
+  vex-format:
+    description: "VEX export format: none, openvex, cyclonedx-vex, or both."
+    required: false
+    default: "both"
+  sarif:
+    description: "Set to 'true' to also emit a SARIF 2.1.0 results file."
+    required: false
+    default: "false"
+  enrich-network:
+    description: "Set to 'true' to fetch live NVD/EPSS/KEV enrichment instead of offline mode."
+    required: false
+    default: "false"
+  fail-on-priority:
+    description: "Optional CI policy gate: none, critical, high, or kev."
+    required: false
+    default: "none"
+  python-version:
+    description: "Python version used to run Vuln Prioritizer Workbench."
+    required: false
+    default: "3.14"
+
+outputs:
+  total-findings:
+    description: "Total findings recorded by the triage run."
+    value: ${{ steps.triage.outputs.total_findings }}
+  open-findings:
+    description: "Open findings recorded by the triage run."
+    value: ${{ steps.triage.outputs.open_findings }}
+  open-critical:
+    description: "Open Critical priority findings."
+    value: ${{ steps.triage.outputs.open_critical }}
+  open-high:
+    description: "Open High priority findings."
+    value: ${{ steps.triage.outputs.open_high }}
+  open-kev:
+    description: "Open CISA KEV findings."
+    value: ${{ steps.triage.outputs.open_kev }}
+  risk-index:
+    description: "Overall run risk index (0-100)."
+    value: ${{ steps.triage.outputs.risk_index }}
+  markdown-path:
+    description: "Path to the generated technical Markdown report."
+    value: ${{ steps.triage.outputs.markdown_path }}
+  openvex-path:
+    description: "Path to the generated OpenVEX v0.2.0 JSON document (when enabled)."
+    value: ${{ steps.triage.outputs.openvex_path }}
+  cyclonedx-vex-path:
+    description: "Path to the generated CycloneDX 1.6 VEX JSON document (when enabled)."
+    value: ${{ steps.triage.outputs.cyclonedx_vex_path }}
+  sarif-path:
+    description: "Path to the generated SARIF 2.1.0 file (when enabled)."
+    value: ${{ steps.triage.outputs.sarif_path }}
+  summary-json-path:
+    description: "Path to the machine-readable CI summary JSON file."
+    value: ${{ steps.triage.outputs.summary_json_path }}
+  gate-passed:
+    description: "'true' if the configured fail-on-priority policy gate passed, otherwise 'false'."
+    value: ${{ steps.triage.outputs.gate_passed }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python for Vuln Prioritizer Workbench
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install Vuln Prioritizer Workbench runtime
+      shell: bash
+      env:
+        VPW_ACTION_PATH: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        VENV_DIR="${RUNNER_TEMP}/vpw-action-venv"
+        python -m venv "${VENV_DIR}"
+        "${VENV_DIR}/bin/python" -m pip install --disable-pip-version-check --require-hashes -r "${VPW_ACTION_PATH}/backend/requirements.runtime.lock.txt"
+        "${VENV_DIR}/bin/python" -m pip install --disable-pip-version-check --no-deps --no-build-isolation "${VPW_ACTION_PATH}/backend"
+
+    - name: Run Vuln Prioritizer Workbench CI triage
+      id: triage
+      shell: bash
+      env:
+        VPW_INPUT_FILE: ${{ inputs.input-file }}
+        VPW_INPUT_TYPE: ${{ inputs.input-type }}
+        VPW_PROJECT_NAME: ${{ inputs.project-name }}
+        VPW_ASSET_CONTEXT_FILE: ${{ inputs.asset-context-file }}
+        VPW_VEX_FILE: ${{ inputs.vex-file }}
+        VPW_PROVIDER_SNAPSHOT_FILE: ${{ inputs.provider-snapshot-file }}
+        VPW_OUTPUT_DIR: ${{ inputs.output-dir }}
+        VPW_VEX_FORMAT: ${{ inputs.vex-format }}
+        VPW_SARIF: ${{ inputs.sarif }}
+        VPW_ENRICH_NETWORK: ${{ inputs.enrich-network }}
+        VPW_FAIL_ON_PRIORITY: ${{ inputs.fail-on-priority }}
+      run: |
+        set -euo pipefail
+        ARGS=(
+          ci-triage
+          --input-file "${VPW_INPUT_FILE}"
+          --input-type "${VPW_INPUT_TYPE}"
+          --project-name "${VPW_PROJECT_NAME}"
+          --output-dir "${VPW_OUTPUT_DIR}"
+          --vex-format "${VPW_VEX_FORMAT}"
+          --fail-on-priority "${VPW_FAIL_ON_PRIORITY}"
+          --step-summary-file "${GITHUB_STEP_SUMMARY}"
+          --github-output-file "${GITHUB_OUTPUT}"
+        )
+        if [[ -n "${VPW_ASSET_CONTEXT_FILE}" ]]; then
+          ARGS+=(--asset-context-file "${VPW_ASSET_CONTEXT_FILE}")
+        fi
+        if [[ -n "${VPW_VEX_FILE}" ]]; then
+          ARGS+=(--vex-file "${VPW_VEX_FILE}")
+        fi
+        if [[ -n "${VPW_PROVIDER_SNAPSHOT_FILE}" ]]; then
+          ARGS+=(--provider-snapshot-file "${VPW_PROVIDER_SNAPSHOT_FILE}")
+        fi
+        if [[ "${VPW_SARIF}" == "true" ]]; then
+          ARGS+=(--sarif)
+        fi
+        if [[ "${VPW_ENRICH_NETWORK}" == "true" ]]; then
+          ARGS+=(--enrich-network)
+        fi
+        "${RUNNER_TEMP}/vpw-action-venv/bin/vpw" "${ARGS[@]}"

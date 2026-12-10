@@ -11,11 +11,22 @@ This changelog records the VPW product release line and milestone history. The
 repository also contains inherited historical/template-line `0.x` git tags from
 earlier repository history, including tags whose commit dates predate the VPW
 Workbench project. Do not use those old `0.x` tags as evidence for current
-Workbench behavior. Use `v1.5.0` as the current VPW package release tag and use
+Workbench behavior. Use `v1.6.0` as the current VPW package release tag and use
 the [documentation evidence matrix](docs/documentation-evidence-matrix.md) plus
 exact git tag output when release wording needs to be verified.
 
 ## [Unreleased]
+
+## [1.6.0] - 2026-12-10
+
+### Added
+- Reusable composite GitHub Action (`action.yml`) and `vpw ci-triage` CLI subcommand for ephemeral CI triage, `$GITHUB_STEP_SUMMARY` tables, OpenVEX v0.2.0 / CycloneDX 1.6 VEX / SARIF 2.1.0 export, and optional `fail-on-priority` gating (`none | critical | high | kev`).
+- Run-to-Run Diff API (`GET /api/v1/projects/{project_id}/runs/diff`) and interactive baseline comparison panel in the Import Run **Review findings** tab showing added, resolved, escalated, and downgraded CVEs with risk deltas.
+- Dedicated GitHub Action documentation (`docs/github-action.md`), API/CLI regression tests, and Hypothesis property tests for run-diff count conservation invariants.
+
+### Security & Maintenance
+- Added `.github/codeql/codeql-config.yml` ignoring generated minified static bundles (`backend/app/static/assets/**`) in `.github/workflows/codeql.yml`.
+- Added OpenSSF Best Practices Passing badge (`projects/17945`, 100%) and OpenSSF Scorecard badge to `README.md`.
 
 ## [1.5.0] - 2026-12-10
 

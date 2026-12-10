@@ -2,7 +2,7 @@
 
 import uuid
 from datetime import datetime
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 
 from sqlalchemy import JSON, Column, DateTime, Index, String, Text
 from sqlmodel import Field, Relationship, SQLModel
@@ -284,3 +284,71 @@ Index(
     _occurrence_table.c.finding_id,
     *occurrence_identity_expressions(_occurrence_table.c.evidence_json),
 )
+
+
+RunDiffChangeKind = Literal["added", "resolved", "escalated", "downgraded", "unchanged"]
+
+
+class RunDiffRunRefPublic(SQLModel):
+    """Compact metadata for one run participating in a run-to-run diff."""
+
+    id: uuid.UUID
+    input_type: str
+    filename: str | None = None
+    status: AnalysisRunStatus
+    started_at: datetime
+    finished_at: datetime | None = None
+    risk_index: float | None = None
+
+
+class RunDiffFindingPublic(SQLModel):
+    """Single finding change between a base run and a target run."""
+
+    finding_id: uuid.UUID
+    cve_id: str
+    dedup_key: str
+    change: RunDiffChangeKind
+    base_priority: str | None = None
+    target_priority: str | None = None
+    base_status: str | None = None
+    target_status: str | None = None
+    base_risk_score: float | None = None
+    target_risk_score: float | None = None
+    risk_score_delta: float | None = None
+    base_in_kev: bool = False
+    target_in_kev: bool = False
+    recommended_action: str | None = None
+
+
+class RunDiffSummaryPublic(SQLModel):
+    """Aggregate counters and risk deltas between two runs."""
+
+    base_finding_count: int = 0
+    target_finding_count: int = 0
+    finding_count_delta: int = 0
+    added_count: int = 0
+    resolved_count: int = 0
+    escalated_count: int = 0
+    downgraded_count: int = 0
+    unchanged_count: int = 0
+    base_risk_index: float | None = None
+    target_risk_index: float | None = None
+    risk_index_delta: float | None = None
+    base_kev_count: int = 0
+    target_kev_count: int = 0
+    kev_count_delta: int = 0
+    base_counts_by_priority: dict[str, int] = Field(default_factory=dict)
+    target_counts_by_priority: dict[str, int] = Field(default_factory=dict)
+
+
+class ProjectRunDiffPublic(SQLModel):
+    """Structured finding and priority diff between two analysis runs in one project."""
+
+    project_id: uuid.UUID
+    base_run: RunDiffRunRefPublic
+    target_run: RunDiffRunRefPublic
+    summary: RunDiffSummaryPublic
+    added: list[RunDiffFindingPublic] = Field(default_factory=list)
+    resolved: list[RunDiffFindingPublic] = Field(default_factory=list)
+    escalated: list[RunDiffFindingPublic] = Field(default_factory=list)
+    downgraded: list[RunDiffFindingPublic] = Field(default_factory=list)

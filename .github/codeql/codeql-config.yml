@@ -1,0 +1,3 @@
+name: "VPW CodeQL Configuration"
+paths-ignore:
+  - "backend/app/static/assets/**"

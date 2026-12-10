@@ -41,6 +41,7 @@ export function ImportRunDetailRoute({
   selectedRun,
   selectedRunId,
   selectedRunSummary,
+  projectRuns,
   selectedProject,
   onSbomRescan,
   sbomRescanError,
@@ -186,7 +187,7 @@ export function ImportRunDetailRoute({
           />
         </TabsContent>
         <TabsContent value="findings">
-          <FindingsTab summary={selectedRunSummary} />
+          <FindingsTab projectRuns={projectRuns} summary={selectedRunSummary} />
         </TabsContent>
         <TabsContent value="diagnostics">
           <DiagnosticsTab run={selectedRun} summary={selectedRunSummary} />

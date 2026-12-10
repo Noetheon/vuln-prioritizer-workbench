@@ -27,6 +27,7 @@ nav:
       - Workbench ATT&CK Methodology: workbench-attack-methodology.md
       - Reports and Evidence: reports-and-evidence.md
       - Local SBOM Assessment: sbom-assessment.md
+      - GitHub Action and CI Triage: github-action.md
       - Demo Readiness: demo-readiness.md
       - Demo Walkthrough: demo-walkthrough.md
       - Offline Demo Runbook: workbench-offline-demo.md
@@ -109,6 +110,7 @@ nav:
       - VPW-054 Report Snapshots: evidence/vpw-054-report-snapshots.md
   - Releases:
       - Workbench v1.0.0: releases/workbench-v1.0.0.md
+      - v1.6.0: releases/v1.6.0.md
       - v1.5.0: releases/v1.5.0.md
       - v1.4.0: releases/v1.4.0.md
       - v1.3.0: releases/v1.3.0.md

@@ -23,7 +23,7 @@ const screenshotDiffOptionsByFileName = {
   "imports-02.png": { maxDiffPixelRatio: 0.02 },
   "imports-03.png": { maxDiffPixelRatio: 0.02 },
   "imports-run-02.png": { maxDiffPixelRatio: 0.04 },
-  // Version bump 1.4.0 -> 1.5.0 changes only the version digit in Settings.
+  // Version bump 1.4.0 -> 1.6.0 changes only the version digit in Settings.
   "settings-01.png": { maxDiffPixelRatio: 0.005 },
   "settings-02.png": { maxDiffPixelRatio: 0.005 },
 }
