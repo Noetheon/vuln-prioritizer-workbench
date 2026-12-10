@@ -29,7 +29,8 @@ def TestOneInput(data: bytes) -> None:
         json.JSONDecodeError,
         ET.ParseError,
     ):
-        pass
+        # Expected typed parse/validation failure for arbitrary malformed fuzz input.
+        return
 
 
 def main() -> None:

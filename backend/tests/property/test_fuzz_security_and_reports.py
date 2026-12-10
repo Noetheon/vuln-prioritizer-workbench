@@ -226,4 +226,5 @@ def test_fuzz_all_offline_importers_handle_arbitrary_bytes_safely(
         json.JSONDecodeError,
         ET.ParseError,
     ):
-        pass
+        # Expected typed parse/validation failure for arbitrary malformed fuzz input.
+        return
