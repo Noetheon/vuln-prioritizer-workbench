@@ -4,6 +4,8 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Status: Beta](https://img.shields.io/badge/status-beta-orange)](#status-and-scope)
 [![Local first](https://img.shields.io/badge/runtime-local--first-informational)](#quickstart)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17945/badge)](https://www.bestpractices.dev/projects/17945)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Noetheon/vuln-prioritizer-workbench/badge)](https://scorecard.dev/viewer/?uri=github.com/Noetheon/vuln-prioritizer-workbench)
 
 Vuln Prioritizer Workbench turns existing vulnerability evidence into an
 explainable local remediation queue. It imports CVE lists, scanner exports, SBOM
@@ -22,7 +24,7 @@ auditable from source data, policy, and generated local artifacts.
 | Best fit | Local security teams or maintainers who already have CVEs from scanners, SBOMs, advisories, or GitHub alerts and need a defensible triage queue. |
 | Inputs | CVE lists, Trivy, Grype, CycloneDX, SPDX, Dependency-Check, GitHub alerts, Nessus, OpenVAS, VEX, and asset context CSV. |
 | Decision signals | CVSS, EPSS, CISA KEV, provider freshness, asset exposure, lifecycle state, waivers, and reviewed defensive ATT&CK/TTP context. |
-| Outputs | Technical Markdown, executive HTML, JSON/gzip, CSV, SARIF, ATT&CK Navigator, and deterministic Evidence ZIP artifacts. |
+| Outputs | Technical Markdown, executive HTML, JSON/gzip, CSV, SARIF, OpenVEX, CycloneDX VEX, ATT&CK Navigator, and deterministic Evidence ZIP artifacts. |
 | Boundary | Local-first and single-user by default, with an optional team mode behind your own login proxy. Defensive prioritization only. No scanner, exploit runner, PoC generator, autopatcher, or AI CVE-to-ATT&CK mapper. |
 
 ## What It Does
