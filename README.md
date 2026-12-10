@@ -150,6 +150,7 @@ artifacts for the selected analysis run:
 - findings CSV
 - SARIF 2.1.0
 - OpenVEX v0.2.0 exploitability statements (`openvex.json`)
+- CycloneDX 1.6 VEX exploitability documents (`vex.cdx.json`)
 - ATT&CK Navigator layer
 - deterministic Evidence ZIP with manifest and verification metadata
 
@@ -182,8 +183,13 @@ VPW builds, scans, and audits its own releases with standard software supply-cha
   scans, `pip-audit`, `npm audit`, CodeQL, privacy checks, and weekly OpenSSF
   Scorecard analysis.
 - **Dogfooding with VPW itself:** Syft SPDX SBOM and Grype CI outputs from VPW's
-  own container builds can be imported directly into VPW to prioritize fixes,
-  track remediated findings across runs, and export OpenVEX v0.2.0 statements.
+  own container builds are imported directly into VPW to compare CVSS-only
+  baselines against context-enriched prioritization, track remediated findings
+  across runs, and export OpenVEX v0.2.0 and CycloneDX 1.6 VEX statements.
+- **Continuous fuzzing and mutation-tested regressions:** Atheris fuzz targets
+  under `fuzz/`, Hypothesis property-based fuzzing across all offline importers
+  and report renderers, and `scripts/vps-ci.sh` for repeatable local pre-push
+  verification.
 
 ## Status And Scope
 

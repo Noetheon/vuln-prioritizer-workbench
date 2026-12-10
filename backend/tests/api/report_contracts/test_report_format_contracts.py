@@ -62,6 +62,7 @@ from app.services import (
 from app.services.report_contracts import (
     CSV_FINDINGS_COLUMNS,
     REPORT_CONTENT_TYPE_CSV,
+    REPORT_CONTENT_TYPE_CYCLONEDX_VEX,
     REPORT_CONTENT_TYPE_HTML,
     REPORT_CONTENT_TYPE_JSON,
     REPORT_CONTENT_TYPE_MARKDOWN,
@@ -70,6 +71,7 @@ from app.services.report_contracts import (
     REPORT_CONTENT_TYPE_ZIP,
     REPORT_FILENAME_ANALYSIS_JSON,
     REPORT_FILENAME_ATTACK_NAVIGATOR,
+    REPORT_FILENAME_CYCLONEDX_VEX,
     REPORT_FILENAME_EVIDENCE_BUNDLE,
     REPORT_FILENAME_EXECUTIVE_HTML,
     REPORT_FILENAME_FINDINGS_CSV,
@@ -78,6 +80,7 @@ from app.services.report_contracts import (
     REPORT_FILENAME_TECHNICAL_MARKDOWN,
     REPORT_KIND_ANALYSIS_JSON,
     REPORT_KIND_ATTACK_NAVIGATOR,
+    REPORT_KIND_CYCLONEDX_VEX,
     REPORT_KIND_EVIDENCE_BUNDLE,
     REPORT_KIND_EXECUTIVE_HTML,
     REPORT_KIND_FINDINGS_CSV,
@@ -128,6 +131,7 @@ def test_vpw049_openapi_exposes_report_format_contract() -> None:
         "attack-navigator",
         "sarif",
         "openvex",
+        "cyclonedx-vex",
     ]
     assert report_create["attack_filter"]["enum"] == [
         "all",
@@ -175,6 +179,11 @@ def test_workbench_report_capabilities_match_report_create_and_artifact_contract
             REPORT_KIND_OPENVEX,
             REPORT_FILENAME_OPENVEX,
             REPORT_CONTENT_TYPE_OPENVEX,
+        ),
+        "cyclonedx-vex": (
+            REPORT_KIND_CYCLONEDX_VEX,
+            REPORT_FILENAME_CYCLONEDX_VEX,
+            REPORT_CONTENT_TYPE_CYCLONEDX_VEX,
         ),
     }
     capabilities = build_workbench_capabilities(Settings())

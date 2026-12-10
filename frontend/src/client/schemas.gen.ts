@@ -9799,7 +9799,8 @@ export const ReportCreateSchema = {
                 'zip',
                 'attack-navigator',
                 'sarif',
-                'openvex'
+                'openvex',
+                'cyclonedx-vex'
             ],
             title: 'Format',
             type: 'string'

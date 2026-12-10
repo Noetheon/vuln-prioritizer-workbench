@@ -5162,7 +5162,7 @@ export type ReportCreate = {
     /**
      * Format
      */
-    format?: 'markdown' | 'html' | 'json' | 'json-gzip' | 'csv' | 'zip' | 'attack-navigator' | 'sarif' | 'openvex';
+    format?: 'markdown' | 'html' | 'json' | 'json-gzip' | 'csv' | 'zip' | 'attack-navigator' | 'sarif' | 'openvex' | 'cyclonedx-vex';
 };
 
 /**

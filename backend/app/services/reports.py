@@ -16,6 +16,7 @@ from app.repositories.workflows import WorkflowLeaseLostError
 from app.services.report_contracts import (
     EVIDENCE_BUNDLE_MANIFEST_SCHEMA_VERSION,
     REPORT_CONTENT_TYPE_CSV,
+    REPORT_CONTENT_TYPE_CYCLONEDX_VEX,
     REPORT_CONTENT_TYPE_GZIP,
     REPORT_CONTENT_TYPE_HTML,
     REPORT_CONTENT_TYPE_JSON,
@@ -26,6 +27,7 @@ from app.services.report_contracts import (
     REPORT_FILENAME_ANALYSIS_JSON,
     REPORT_FILENAME_ANALYSIS_JSON_GZIP,
     REPORT_FILENAME_ATTACK_NAVIGATOR,
+    REPORT_FILENAME_CYCLONEDX_VEX,
     REPORT_FILENAME_EVIDENCE_BUNDLE,
     REPORT_FILENAME_EXECUTIVE_HTML,
     REPORT_FILENAME_FINDINGS_CSV,
@@ -34,6 +36,7 @@ from app.services.report_contracts import (
     REPORT_FILENAME_TECHNICAL_MARKDOWN,
     REPORT_KIND_ANALYSIS_JSON,
     REPORT_KIND_ATTACK_NAVIGATOR,
+    REPORT_KIND_CYCLONEDX_VEX,
     REPORT_KIND_EVIDENCE_BUNDLE,
     REPORT_KIND_EXECUTIVE_HTML,
     REPORT_KIND_FINDINGS_CSV,
@@ -41,6 +44,7 @@ from app.services.report_contracts import (
     REPORT_KIND_SARIF_RESULTS,
     REPORT_KIND_TECHNICAL_MARKDOWN,
 )
+from app.services.report_cyclonedx_vex import render_cyclonedx_vex_report
 from app.services.report_models import (
     MarkdownProviderSnapshot,
     MarkdownReportFinding,
@@ -84,6 +88,7 @@ __all__ = [
     "ReportVerificationError",
     "REPORT_SUPPORTED_RUN_STATUSES",
     "render_analysis_result_json",
+    "render_cyclonedx_vex_report",
     "render_evidence_bundle_zip",
     "render_findings_csv",
     "render_html_executive_report",
@@ -406,6 +411,46 @@ class ReportService:
             },
         )
 
+    def create_cyclonedx_vex_report(self, *, run: AnalysisRun, project: Project) -> Report:
+        """Generate a CycloneDX 1.6 VEX document and persist its metadata."""
+        return self._create_report_with_workflow(
+            run=run,
+            project=project,
+            report_format="cyclonedx-vex",
+            report_kind=REPORT_KIND_CYCLONEDX_VEX,
+            create_report=lambda: self._create_cyclonedx_vex_report(run=run, project=project),
+        )
+
+    def _create_cyclonedx_vex_report(self, *, run: AnalysisRun, project: Project) -> Report:
+        """Generate a CycloneDX VEX report without workflow bookkeeping."""
+        payload, findings, generated_at = build_report_payload(
+            self.session,
+            run=run,
+            project=project,
+            max_input_bytes=self.settings.max_report_bytes,
+        )
+        vex_payload = render_cyclonedx_vex_report(payload)
+        content = json.dumps(vex_payload, indent=2, sort_keys=True) + "\n"
+        return persist_text_report(
+            self.session,
+            self.settings,
+            before_publication=self._before_publication,
+            run=run,
+            project=project,
+            generated_at=generated_at,
+            finding_count=len(findings),
+            provider_snapshot_id=_report_provider_snapshot_id(payload),
+            content=content,
+            kind=REPORT_KIND_CYCLONEDX_VEX,
+            report_format="cyclonedx-vex",
+            filename=REPORT_FILENAME_CYCLONEDX_VEX,
+            content_type=REPORT_CONTENT_TYPE_CYCLONEDX_VEX,
+            extra_metadata={
+                "cyclonedx_spec_version": vex_payload["specVersion"],
+                "vulnerability_count": len(vex_payload["vulnerabilities"]),
+            },
+        )
+
     def create_evidence_bundle(self, *, run: AnalysisRun, project: Project) -> Report:
         """Generate a verifiable evidence ZIP bundle and persist its metadata."""
         return self._create_report_with_workflow(
@@ -675,6 +720,11 @@ class ReportService:
             )
         if report_format == "openvex":
             return REPORT_KIND_OPENVEX, lambda: self._create_openvex_report(
+                run=run,
+                project=project,
+            )
+        if report_format == "cyclonedx-vex":
+            return REPORT_KIND_CYCLONEDX_VEX, lambda: self._create_cyclonedx_vex_report(
                 run=run,
                 project=project,
             )

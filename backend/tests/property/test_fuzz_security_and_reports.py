@@ -12,6 +12,10 @@ from hypothesis import strategies as st
 
 from app.domain.engine.services.remediation import _adapt_guidance_without_fix
 from app.importers import ImporterError, build_importer_registry
+from app.services.report_cyclonedx_vex import (
+    CYCLONEDX_VEX_SPEC_VERSION,
+    render_cyclonedx_vex_report,
+)
 from app.services.report_formatting import safe_inline
 from app.services.report_markdown import render_markdown_report
 from app.services.report_models import MarkdownReportFinding, MarkdownReportPayload
@@ -132,6 +136,20 @@ def test_fuzz_openvex_renderer_enforces_spec_invariants(
         assert isinstance(stmt.get("impact_statement"), str) and stmt["impact_statement"].strip()
     elif stmt["status"] == "fixed":
         assert "Review decision:" not in str(stmt.get("status_notes", ""))
+
+    cdx = render_cyclonedx_vex_report(payload)
+    assert cdx["bomFormat"] == "CycloneDX"
+    assert cdx["specVersion"] == CYCLONEDX_VEX_SPEC_VERSION
+    assert len(cdx["vulnerabilities"]) == 1
+    cdx_vuln = cdx["vulnerabilities"][0]
+    assert cdx_vuln["analysis"]["state"] in {
+        "resolved",
+        "false_positive",
+        "not_affected",
+        "in_triage",
+        "exploitable",
+    }
+    assert cdx_vuln["affects"] and cdx_vuln["affects"][0]["ref"]
 
 
 @pytest.mark.property

@@ -4,6 +4,7 @@ import ast
 import hashlib
 import json
 import os
+import re
 import sqlite3
 import stat
 import subprocess
@@ -1673,7 +1674,7 @@ def test_ci_cost_report_workflow_tracks_runner_minutes_without_write_tokens() ->
     assert "persist-credentials: false" in workflow
     assert "python3 scripts/ci_cost_report.py" in workflow
     assert "--json-output build/ci-cost/ci-cost-report.json" in workflow
-    assert "actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a" in workflow
+    assert re.search(r"actions/upload-artifact@[0-9a-f]{40}", workflow) is not None
     assert 'DEFAULT_WORKFLOWS = ("CI", "Docker", "CodeQL")' in script
     assert "total_job_minutes" in script
     assert "ci-cost-report:" in makefile

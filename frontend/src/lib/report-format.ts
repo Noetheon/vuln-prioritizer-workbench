@@ -17,6 +17,7 @@ const reportFormatDisplayOrder: readonly string[] = [
   "attack-navigator",
   "sarif",
   "openvex",
+  "cyclonedx-vex",
 ]
 
 const reportableRunStatuses = new Set<AnalysisRunStatus>([
@@ -36,6 +37,7 @@ export function reportFormatLabel(format: string): string {
   if (format === "attack-navigator") return "ATT&CK Navigator"
   if (format === "sarif") return "SARIF"
   if (format === "openvex") return "OpenVEX"
+  if (format === "cyclonedx-vex") return "CycloneDX VEX"
   return format.toUpperCase()
 }
 
