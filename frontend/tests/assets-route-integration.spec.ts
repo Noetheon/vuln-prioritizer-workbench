@@ -249,3 +249,83 @@ test("counts stay stable and failed requests never masquerade as empty findings"
   await first.click()
   await expect(drawer).toContainText(mockFinding.cve_id)
 })
+
+test("inventory read failure offers refresh without zero totals or import advice", async ({
+  page,
+}) => {
+  await routeWorkbenchShell(page, {
+    assets: [mockAsset],
+    projects: [mockProject],
+  })
+  let offline = true
+  await page.route("**/api/v1/projects/*/assets/?*", (route) =>
+    offline
+      ? route.fulfill({ status: 503, json: { detail: "Test unavailable" } })
+      : route.fallback(),
+  )
+  await page.goto("/assets")
+  await expect(page.getByText("Could not load inventory")).toBeVisible()
+  await expect(page.getByText("No asset context yet")).toHaveCount(0)
+  await expect(page.getByText("0 of 0 assets")).toHaveCount(0)
+  offline = false
+  await page.getByRole("button", { name: "Refresh assets" }).click()
+  await expect(page.getByRole("table", { name: "Assets table" })).toContainText(
+    mockAsset.name,
+  )
+  await expect(page.getByText("Could not load inventory")).toHaveCount(0)
+})
+
+test("narrow service cards pair values with labels and support keyboard drill-down", async ({
+  page,
+}) => {
+  const longName = "payments-" + "gateway".repeat(12)
+  await routeWorkbenchShell(page, {
+    assets: [
+      {
+        ...mockAsset,
+        business_service: longName,
+        owner: "Team A",
+        finding_count: 7,
+      },
+      {
+        ...mockAsset,
+        id: "missing",
+        name: "unassigned",
+        business_service: null,
+        finding_count: 2,
+      },
+    ],
+    projects: [mockProject],
+  })
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto("/assets")
+  await page.getByRole("button", { name: "By service" }).press("Enter")
+  const groups = page.getByRole("region", { name: "Assets by service cards" })
+  const card = groups.getByRole("article").filter({ hasText: longName })
+  for (const label of [
+    "Owners",
+    "Exposure",
+    "High or critical assets",
+    "Linked findings",
+    "Team A",
+  ]) {
+    await expect(card.getByText(label, { exact: true })).toBeVisible()
+  }
+  await expect(
+    groups.getByRole("button", { name: "Filter assets without a service" }),
+  ).toHaveCount(1)
+  const service = card.getByRole("button", {
+    name: "Filter by service " + longName,
+    exact: true,
+  })
+  await service.focus()
+  await expect(service).toBeFocused()
+  expect(
+    await card.evaluate((el) => el.scrollWidth - el.clientWidth),
+  ).toBeLessThanOrEqual(1)
+  await service.press("Enter")
+  await expect(page.getByText("1 of 2 assets", { exact: true })).toBeVisible()
+  await expect(
+    page.getByText("7 linked findings", { exact: true }),
+  ).toBeVisible()
+})

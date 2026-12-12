@@ -41,6 +41,7 @@ import {
 export function useAssetsRouteState(): AssetsWorkbenchProps {
   const queryClient = useQueryClient()
   const {
+    importInProgress,
     projectListLoading,
     projects,
     providerStatus,
@@ -335,8 +336,11 @@ export function useAssetsRouteState(): AssetsWorkbenchProps {
     assetRescoreFilter: assetFilterState.assetRescoreFilter,
     assetSearchFilter: assetFilterState.assetSearchFilter,
     assets: inventoryView.assets,
-    assetsError: assetsError || assetQueryError,
-    assetsLoading: queryBusy(assetsQuery.isLoading, assetsQuery.isFetching),
+    assetsError: assetQueryError || assetsError,
+    assetsUnavailable: assetsQuery.isError && !assetsQuery.data,
+    assetsLoading:
+      queryBusy(assetsQuery.isLoading, assetsQuery.isFetching) ||
+      (importInProgress && !assetsQuery.isError && !allAssets.length),
     serviceGroup: assetFilterState.serviceGroup,
     setServiceGroup: assetFilterState.setServiceGroup,
     assetServiceFilter: assetFilterState.assetServiceFilter,

@@ -1,6 +1,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useLocation, useNavigate, useParams } from "@/lib/router"
-import { type FormEvent, useCallback, useEffect, useMemo, useState } from "react"
+import {
+  type FormEvent,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react"
 import {
   type AnalysisRunPublic,
   type AnalysisRunSummaryPublic,
@@ -31,6 +37,8 @@ import {
   selectedImportRunIdFromSearch,
 } from "../import-route-search"
 import { selectedProjectRouteSearch } from "../selected-project-search"
+import { RUN_DETAIL_POLL_STATUSES } from "../workbench-query-model"
+import { workflowNeedsPolling } from "../workflow-model"
 import { useWorkbenchContext } from "../WorkbenchContext"
 import { useProjectChangeReset } from "../useProjectChangeReset"
 import { useProjectRunsQuery, useRunDetailQuery } from "../useWorkbenchQueries"
@@ -68,6 +76,7 @@ export function ImportsRouteContainer() {
     selectedProject,
     selectedProjectId,
     setSelectedProjectId,
+    trackImport,
   } = useWorkbenchContext()
   const supportedFormats = useMemo(
     () => supportedImportFormats(capabilities),
@@ -225,7 +234,12 @@ export function ImportsRouteContainer() {
         ? state.sbomScanner
         : "none",
     }))
-  }, [importWizard.inputType, importsView, location.searchStr, supportedFormats])
+  }, [
+    importWizard.inputType,
+    importsView,
+    location.searchStr,
+    supportedFormats,
+  ])
 
   useEffect(() => {
     if (
@@ -350,6 +364,12 @@ export function ImportsRouteContainer() {
         body: uploadFormData,
         projectId: importProjectId,
       })
+      if (
+        RUN_DETAIL_POLL_STATUSES.has(run.status) ||
+        workflowNeedsPolling(run.workflow)
+      ) {
+        trackImport(run.id, importProjectId)
+      }
       setImportRun(run)
       const summary = await RunsService.readRunSummary({ run_id: run.id })
       setImportRunSummary(summary)

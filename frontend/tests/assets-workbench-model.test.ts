@@ -207,10 +207,10 @@ test("service drill-down preserves exact IDs, missing assignments and stable own
   assert.deepEqual(view([...rows].reverse()).serviceRollups, all.serviceRollups)
   const api = all.serviceRollups.find((s) => s.id === "API")
   assert.equal(api?.owner, "Team A, Team B")
-  for (const [serviceGroup, ids] of [
-    ["", ["web", "app"]],
-    ["API", ["foo", "db"]],
-    ["API Gateway", ["bar"]],
+  for (const [serviceGroup, ids, findings] of [
+    ["", ["web", "app"], 10],
+    ["API", ["foo", "db"], 5],
+    ["API Gateway", ["bar"], 7],
   ] as const) {
     const filtered = assetInventoryView(rows, {
       ...defaultAssetFilters,
@@ -221,6 +221,8 @@ test("service drill-down preserves exact IDs, missing assignments and stable own
       ids,
     )
     assert.equal(filtered.assetSummary.total, ids.length)
+    assert.equal(filtered.assetSummary.linkedFindings, findings)
+    assert.equal(filtered.serviceRollups[0]?.findings, findings)
     assert.equal(filtered.serviceRollups.length, 1)
     assert.equal(filtered.assetRecordsTotal, 5)
     assert.equal(filtered.hasAssetFilters, true)

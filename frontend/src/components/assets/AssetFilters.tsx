@@ -69,6 +69,7 @@ export function AssetInventoryShell({
   assetSearchFilter,
   assetServiceFilter,
   assetsLoading,
+  assetsUnavailable,
   children,
   clearAssetFilters,
   hasAssets,
@@ -99,6 +100,7 @@ export function AssetInventoryShell({
   assetSearchFilter: string
   assetServiceFilter: string
   assetsLoading: boolean
+  assetsUnavailable: boolean
   children: ReactNode
   clearAssetFilters: () => void
   hasAssets: boolean
@@ -315,7 +317,11 @@ export function AssetInventoryShell({
         />
       ) : null}
 
-      {!assetsLoading && selectedProject && assetRecordsTotal === 0 ? (
+      {!assetsUnavailable &&
+      !projectLoading &&
+      !assetsLoading &&
+      selectedProject &&
+      assetRecordsTotal === 0 ? (
         <VpwEmptyState
           action={
             <Button onClick={openImportAssets} type="button" variant="outline">

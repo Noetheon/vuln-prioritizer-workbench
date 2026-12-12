@@ -60,6 +60,7 @@ export type AssetsWorkbenchProps = {
   assetSearchFilter: string
   assets: AssetPublic[]
   assetsError: string
+  assetsUnavailable: boolean
   assetsLoading: boolean
   serviceGroup: string | null
   setServiceGroup: (value: string | null) => void
@@ -112,11 +113,13 @@ export function AssetsWorkbench(state: AssetsWorkbenchProps) {
     <VpwPageContainer className="assets-workbench vpw-page-stack px-0 py-0">
       <VpwSection>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <AssetSummaryCards
-            assetSummary={state.assetSummary}
-            total={state.assetRecordsTotal}
-            loading={state.assetsLoading || state.projectLoading}
-          />
+          {!state.assetsUnavailable && (
+            <AssetSummaryCards
+              assetSummary={state.assetSummary}
+              total={state.assetRecordsTotal}
+              loading={state.assetsLoading || state.projectLoading}
+            />
+          )}
           <VpwToolbar label="Asset actions" variant="plain">
             <VpwToolbarGroup>
               <Button
@@ -158,8 +161,16 @@ export function AssetsWorkbench(state: AssetsWorkbenchProps) {
       </VpwSection>
 
       {state.assetsError ? (
-        <VpwStatusBanner title="Asset action failed" tone="critical">
+        <VpwStatusBanner
+          title={
+            state.assetsUnavailable
+              ? "Could not load inventory"
+              : "Asset action failed"
+          }
+          tone="critical"
+        >
           {state.assetsError}
+          {state.assetsUnavailable ? " Use Refresh to try again." : null}
         </VpwStatusBanner>
       ) : null}
       {state.assetMessage ? (
@@ -189,6 +200,7 @@ export function AssetsWorkbench(state: AssetsWorkbenchProps) {
         assetSearchFilter={state.assetSearchFilter}
         assetServiceFilter={state.assetServiceFilter}
         assetsLoading={state.assetsLoading}
+        assetsUnavailable={state.assetsUnavailable}
         clearAssetFilters={state.clearAssetFilters}
         hasAssets={state.assets.length > 0}
         openImportAssets={() => state.openAssetDrawer("import")}

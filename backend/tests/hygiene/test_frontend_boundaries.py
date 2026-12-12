@@ -466,7 +466,10 @@ def test_findings_queue_uses_vpw_product_surfaces() -> None:
     )
 
     assert "@/components/vpw" in source
-    _assert_metric_strip_adapter(source, "findings queue metric strip")
+    # Queue totals are interactive filters. Their behavior is covered in review-shortcuts.spec.ts.
+    assert "VpwToolbarGroup" in source
+    assert "onFilterChange" in source
+    assert "RemediationQueueSummary" in source
     assert "VpwEmptyState" in source
     assert "VpwStatusBanner" in source
     assert "@/components/ui/card" not in source
@@ -1106,9 +1109,11 @@ def test_workbench_frontend_feature_containers_delegate_to_sections() -> None:
     assert "./ProjectMetrics" in projects_overview_source
     assert "ProjectContext" in projects_context_source
     assert "VpwToolbar" in projects_context_source
-    assert "VpwCommandPanel" in projects_context_source
+    assert "VpwSection" in projects_context_source
+    assert "ProjectMetrics" in projects_context_source
     assert "ProjectMetrics" in projects_metrics_source
-    _assert_metric_strip_adapter(projects_metrics_source, "projects metric strip")
+    assert "totalOpenFindings" in projects_metrics_source
+    assert 'role="status"' in projects_metrics_source
     assert "VpwMetricCard" not in projects_overview_source
     assert "ProjectsWorkbenchSetup" in projects_sections_source
     assert "ProjectsWorkbenchDirectory" in projects_sections_source
@@ -1120,7 +1125,9 @@ def test_workbench_frontend_feature_containers_delegate_to_sections() -> None:
     assert "selectedProjectRouteSearch" not in projects_active_source
     assert "WaiversContext" in waivers_sections_source
     assert "VpwCommandPanel" in waivers_context_source
-    _assert_metric_strip_adapter(waivers_context_source, "waivers metric strip")
+    assert "VpwToolbarGroup" in waivers_context_source
+    assert "aria-pressed" in waivers_context_source
+    assert "setView" in waivers_context_source
     assert "WaiversWorkbenchCreate" in waivers_sections_source
     assert "WaiversWorkbenchRegister" in waivers_sections_source
     assert "WaiversWorkbenchReview" in waivers_sections_source

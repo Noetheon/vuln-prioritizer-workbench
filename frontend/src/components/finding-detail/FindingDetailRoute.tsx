@@ -159,7 +159,7 @@ export function FindingDetailRoute({
           <FindingDetailContext explanation={explanation} finding={finding} />
 
           <div className="finding-detail-workspace-grid">
-            <main className="finding-detail-workspace-main">
+            <div className="finding-detail-workspace-main">
               <Tabs
                 className="finding-detail-tabs-shell"
                 value={tab}
@@ -264,7 +264,7 @@ export function FindingDetailRoute({
                   />
                 </TabsContent>
               </Tabs>
-            </main>
+            </div>
 
             <FindingDetailActionRail
               finding={finding}
