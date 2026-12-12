@@ -8,7 +8,6 @@ import { formatNullableNumber } from "@/lib/risk-format"
 import type { FindingDecisionReason } from "./finding-detail-model"
 import { FindingRationaleLedger } from "./FindingRationaleLedger"
 import {
-  compactFindingText,
   findingGovernanceActionNote,
   findingGovernanceStatus,
   findingRecommendedAction,
@@ -112,12 +111,9 @@ export function WhyPriorityPanel({
     >
       <div className="finding-decision-section__header">
         <div>
-          <span>Decision</span>
           <h3>Why this priority?</h3>
           <p>
-            The ranking is explained from stored scanner, provider, asset, and
-            governance evidence before any raw audit details. Priority
-            thresholds and SLA targets come from the project's{" "}
+            Thresholds and deadlines follow the project’s{" "}
             <PriorityPolicyLink projectId={finding.project_id}>
               priority policy
             </PriorityPolicyLink>
@@ -129,7 +125,7 @@ export function WhyPriorityPanel({
       <div className="finding-decision-brief">
         <div className="finding-decision-brief__primary">
           <span>Decision summary</span>
-          <p title={whyText}>{compactFindingText(whyText, 360)}</p>
+          <p className="break-words">{whyText}</p>
         </div>
         <dl className="finding-decision-brief__facts">
           <div>

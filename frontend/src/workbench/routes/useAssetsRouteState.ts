@@ -71,7 +71,10 @@ export function useAssetsRouteState(): AssetsWorkbenchProps {
     [inventoryView.assets, selectedAssetId],
   )
   const assetFindingsQuery = useAssetFindingsQuery({
-    asset: selectedAsset,
+    asset:
+      assetDrawerMode === "detail" || assetDrawerMode === "linked-findings"
+        ? selectedAsset
+        : null,
     projectId: selectedProjectId,
   })
   const createAssetMutation = useMutation({
@@ -259,7 +262,7 @@ export function useAssetsRouteState(): AssetsWorkbenchProps {
     try {
       const result = await recalculateAssetMutation.mutateAsync(asset.id)
       setAssetMessage(
-        `Recalculated ${result.recalculated_findings} finding(s) for ${asset.name}.${result.rescore_needed ? ` ${result.unreplayable_findings ?? "Some"} finding(s) still require a new import because replay inputs are unavailable.` : ""}`,
+        `Recalculated ${result.recalculated_findings} ${result.recalculated_findings === 1 ? "finding" : "findings"} for ${asset.name}.${result.rescore_needed ? ` ${result.unreplayable_findings ?? "Some"} ${result.unreplayable_findings === 1 ? "finding still requires" : "findings still require"} a new import because replay inputs are unavailable.` : ""}`,
       )
       await refreshAssets(asset.id)
     } catch (caught) {
@@ -287,7 +290,7 @@ export function useAssetsRouteState(): AssetsWorkbenchProps {
       })
       setAssetContextFile(null)
       setAssetMessage(
-        `Imported ${result.imported_assets} asset(s); ${result.rescore_needed_findings} finding(s) need recalculation.`,
+        `Imported ${result.imported_assets} ${result.imported_assets === 1 ? "asset" : "assets"}. ${result.rescore_needed_findings} ${result.rescore_needed_findings === 1 ? "finding needs" : "findings need"} recalculation.`,
       )
       setAssetDrawerMode(null)
       await refreshAssets(selectedAssetId)
@@ -334,6 +337,8 @@ export function useAssetsRouteState(): AssetsWorkbenchProps {
     assets: inventoryView.assets,
     assetsError: assetsError || assetQueryError,
     assetsLoading: queryBusy(assetsQuery.isLoading, assetsQuery.isFetching),
+    serviceGroup: assetFilterState.serviceGroup,
+    setServiceGroup: assetFilterState.setServiceGroup,
     assetServiceFilter: assetFilterState.assetServiceFilter,
     assetSummary: inventoryView.assetSummary,
     clearAssetFilters,
@@ -354,7 +359,15 @@ export function useAssetsRouteState(): AssetsWorkbenchProps {
     saveAsset,
     selectedAsset,
     selectedAssetId,
-    selectedHighestPriority: selectedHighestPriority(assetFindings),
+    selectedHighestPriority: assetFindingsError
+      ? assetFindings.length
+        ? "Refresh failed"
+        : "Unavailable"
+      : assetFindingsQuery.isLoading
+        ? "Loading…"
+        : assetFindings.length === 0 && selectedAsset?.finding_count
+          ? "Count mismatch"
+          : selectedHighestPriority(assetFindings),
     selectedProject,
     selectedProjectId,
     serviceRollups: inventoryView.serviceRollups,

@@ -43,7 +43,7 @@ export function RecentImports({
   const refreshDescription = runsLoading
     ? "Import runs are refreshing."
     : selectedProject
-      ? selectedProject.name
+      ? undefined
       : "Select a project before refreshing imports."
 
   return (

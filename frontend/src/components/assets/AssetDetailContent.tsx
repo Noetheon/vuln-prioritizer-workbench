@@ -37,7 +37,7 @@ export function AssetDetailContent({
   selectedAsset: AssetPublic
   selectedHighestPriority: string
 }) {
-  const findingCount = selectedAsset.finding_count ?? 0
+  const findingCount = selectedAsset.finding_count
   const scoreIsCurrent = !selectedAsset.rescore_needed
 
   return (
@@ -106,9 +106,12 @@ export function AssetDetailContent({
             value: labelize(selectedAsset.exposure),
           },
           {
-            description: `${findingCount} linked finding${
-              findingCount === 1 ? "" : "s"
-            }`,
+            description:
+              findingCount == null
+                ? "Linked count unavailable"
+                : `${findingCount} linked finding${
+                    findingCount === 1 ? "" : "s"
+                  }`,
             label: "Highest priority",
             value: highestPriorityBadge(selectedHighestPriority),
           },
@@ -127,7 +130,7 @@ export function AssetDetailContent({
         action={
           <Button
             aria-busy={assetActionLoading}
-            disabled={assetActionLoading || findingCount === 0}
+            disabled={assetActionLoading || !findingCount}
             onClick={() => void recalculateAsset(selectedAsset)}
             type="button"
             variant="outline"
@@ -143,7 +146,7 @@ export function AssetDetailContent({
         findings in this project.
       </VpwStatusBanner>
 
-      {findingCount === 0 ? (
+      {findingCount === 0 && selectedHighestPriority === "No findings" ? (
         <VpwStatusBanner title="No linked findings yet" tone="info">
           Import occurrence data or open Triage after this asset is referenced
           by findings.

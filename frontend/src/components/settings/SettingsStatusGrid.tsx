@@ -1,15 +1,6 @@
 import type { ProviderStatusPublic, WorkbenchStatus } from "@/api-client"
-import { Cpu, Database, Laptop, ShieldCheck } from "lucide-react"
-import {
-  MetricStrip,
-  type MetricStripMetric,
-  type VpwCompactTone,
-} from "@/components/vpw"
 import { formatCacheAge } from "@/lib/provider-format"
-import {
-  evidenceReadiness,
-  providerHealth,
-} from "./settings-workbench-model"
+import { evidenceReadiness, providerHealth } from "./settings-workbench-model"
 
 type SettingsStatusGridProps = {
   providerStatus: ProviderStatusPublic | null
@@ -30,80 +21,26 @@ export function SettingsStatusGrid({
     providerStatusError,
     statusError,
   )
-  const backendTone: VpwCompactTone = statusError ? "critical" : "success"
-  const providerTone: VpwCompactTone =
-    provider.tone === "success" || provider.tone === "info"
-      ? provider.tone
-      : "warning"
-  const evidenceTone: VpwCompactTone =
-    evidence.tone === "critical"
-      ? "critical"
-      : evidence.tone === "success"
-        ? "success"
-        : "warning"
-  const metrics: MetricStripMetric[] = [
-    {
-      description: "Single-user scope",
-      icon: <Laptop aria-hidden="true" />,
-      label: "Workspace Mode",
-      tone: "info",
-      value: "Local workspace",
-    },
-    {
-      description: statusError
-        ? "Check server logs"
-        : `Version ${status?.core_version || "not reported"}`,
-      icon: <Cpu aria-hidden="true" />,
-      label: "Backend API",
-      tone: backendTone,
-      value: (
-        <span className="inline-flex min-w-0 items-center gap-2">
-          <span className="truncate">
-            {statusError ? "Offline" : "API Connected"}
+  return (
+    <div role="status" className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+      <span>
+        {statusError
+          ? "Backend unavailable"
+          : status
+            ? "Backend connected"
+            : "Checking backend…"}
+      </span>
+      {providerStatusError ? (
+        <span>Provider status unavailable</span>
+      ) : (
+        provider.tone !== "success" && (
+          <span>
+            Provider data · {provider.label} ·{" "}
+            {formatCacheAge(providerStatus?.cache_age_seconds)}
           </span>
-          <StatusPulse tone={statusError ? "red" : "green"} />
-        </span>
-      ),
-    },
-    {
-      description: `Data age: ${formatCacheAge(providerStatus?.cache_age_seconds)}`,
-      icon: <Database aria-hidden="true" />,
-      label: "Provider data",
-      tone: providerTone,
-      value: provider.label,
-    },
-    {
-      description:
-        evidence.tone === "success"
-          ? "Ready for generation"
-          : "Review provider and backend status",
-      icon: <ShieldCheck aria-hidden="true" />,
-      label: "Evidence Center",
-      tone: evidenceTone,
-      value: evidence.label,
-    },
-  ]
-
-  return (
-    <MetricStrip
-      aria-label="Workspace runtime status"
-      className="settings-context-strip"
-      metrics={metrics}
-      minCardWidth="12rem"
-    />
-  )
-}
-
-function StatusPulse({ tone }: { tone: "green" | "red" }) {
-  const className =
-    tone === "green" ? "bg-[var(--vpw-green)]" : "bg-[var(--vpw-red)]"
-
-  return (
-    <span className="relative flex h-2 w-2">
-      <span
-        className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 ${className}`}
-      />
-      <span className={`relative inline-flex h-2 w-2 rounded-full ${className}`} />
-    </span>
+        )
+      )}
+      {evidence.tone !== "success" && <span>Evidence · {evidence.label}</span>}
+    </div>
   )
 }

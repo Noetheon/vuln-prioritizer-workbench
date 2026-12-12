@@ -86,7 +86,6 @@ export function WaiverReviewSection({
         <div className="waivers-governance-header">
           <VpwSectionHeader
             description="Review queue and owner accountability for current accepted-risk decisions."
-            eyebrow="Governance"
             title="Governance overview"
           />
         </div>
@@ -94,7 +93,6 @@ export function WaiverReviewSection({
           <div className="waivers-governance-column">
             <VpwSectionHeader
               description="Decision lifecycle debt that needs owner follow-up."
-              eyebrow="Review queue"
               title="Review queue"
             />
             {queue.length === 0 ? (
@@ -134,7 +132,6 @@ export function WaiverReviewSection({
           <div className="waivers-governance-column">
             <VpwSectionHeader
               description="Owners ranked by review pressure and accepted finding exposure."
-              eyebrow="Owner rollup"
               title="Owner rollup"
             />
             <VpwDataTable

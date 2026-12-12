@@ -1,73 +1,36 @@
-import { Globe2, Link2, RefreshCw, Server, ShieldCheck } from "lucide-react"
-import type { ReactNode } from "react"
-
-import { MetricStrip, type MetricStripMetric } from "../vpw"
 import type { AssetSummary } from "./asset-model"
 
 export function AssetSummaryCards({
-  assetSummary,
+  assetSummary: summary,
+  total,
+  loading,
 }: {
   assetSummary: AssetSummary
+  total: number
+  loading: boolean
 }) {
-  const metrics: MetricStripMetric[] = [
-    assetKpi({
-      description: "Assets and target references in scope",
-      icon: <Server aria-hidden="true" />,
-      label: "Total assets",
-      value: assetSummary.total,
-    }),
-    assetKpi({
-      description: "External exposure",
-      icon: <Globe2 aria-hidden="true" />,
-      label: "Internet-facing",
-      tone: "warning",
-      value: assetSummary.internetFacing,
-    }),
-    assetKpi({
-      description: "Critical or high context",
-      icon: <ShieldCheck aria-hidden="true" />,
-      label: "Critical services",
-      tone: "critical",
-      value: assetSummary.criticalServices,
-    }),
-    assetKpi({
-      description: "Associated findings",
-      icon: <Link2 aria-hidden="true" />,
-      label: "Linked findings",
-      tone: "info",
-      value: assetSummary.linkedFindings,
-    }),
-    assetKpi({
-      description: `${assetSummary.ownerCoverage}% owner coverage; ${assetSummary.production} production assets`,
-      icon: <RefreshCw aria-hidden="true" />,
-      label: "Rescore needed",
-      tone: assetSummary.rescoreNeeded > 0 ? "warning" : "success",
-      value: assetSummary.rescoreNeeded,
-    }),
-  ]
-
+  if (loading) return <span role="status">Loading assets…</span>
   return (
-    <MetricStrip
-      aria-label="Asset summary"
-      className="assets-summary-strip"
-      metrics={metrics}
-      minCardWidth="11.75rem"
-    />
+    <div
+      role="status"
+      className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm tabular-nums"
+    >
+      <strong>
+        {summary.total} of {total} {total === 1 ? "asset" : "assets"}
+      </strong>
+      <span>{summary.internetFacing} internet-facing</span>
+      <span>{summary.highOrCritical} high or critical</span>
+      {summary.linkedFindings == null ? (
+        <span>Linked count unavailable</span>
+      ) : (
+        <span>
+          {summary.linkedFindings} linked{" "}
+          {summary.linkedFindings === 1 ? "finding" : "findings"}
+        </span>
+      )}
+      {summary.rescoreNeeded > 0 && (
+        <strong>{summary.rescoreNeeded} pending recalculation</strong>
+      )}
+    </div>
   )
-}
-
-function assetKpi({
-  description,
-  icon,
-  label,
-  tone = "info",
-  value,
-}: {
-  description: string
-  icon: ReactNode
-  label: string
-  tone?: "success" | "warning" | "critical" | "info"
-  value: ReactNode
-}): MetricStripMetric {
-  return { description, icon, label, tone, value }
 }

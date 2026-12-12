@@ -10,6 +10,7 @@ import {
 } from "./assets-route-model.ts"
 
 export function useAssetFilterState() {
+  const [serviceGroup, setServiceGroup] = useState<string | null>(null)
   const [assetOwnerFilter, setAssetOwnerFilter] = useState("")
   const [assetServiceFilter, setAssetServiceFilter] = useState("")
   const [assetSearchFilter, setAssetSearchFilter] = useState("")
@@ -37,6 +38,7 @@ export function useAssetFilterState() {
         owner: assetOwnerFilter,
         query: assetSearchFilter,
         rescore: assetRescoreFilter,
+        serviceGroup,
         service: assetServiceFilter,
       }),
     [
@@ -47,11 +49,13 @@ export function useAssetFilterState() {
       assetOwnerFilter,
       assetRescoreFilter,
       assetSearchFilter,
+      serviceGroup,
       assetServiceFilter,
     ],
   )
 
   const clearAssetFilters = useCallback(() => {
+    setServiceGroup(null)
     setAssetOwnerFilter("")
     setAssetServiceFilter("")
     setAssetSearchFilter("")
@@ -67,6 +71,8 @@ export function useAssetFilterState() {
     assetEnvironmentFilter,
     assetExposureFilter,
     assetFilters,
+    serviceGroup,
+    setServiceGroup,
     assetFindingFilter,
     assetOwnerFilter,
     assetRescoreFilter,

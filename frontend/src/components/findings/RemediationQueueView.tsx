@@ -61,6 +61,7 @@ export function RemediationQueueView({
   findingCount,
   findingDirection,
   findingFilters,
+  findingsSummary,
   findingOffset,
   findingPageSize,
   findingSearch,
@@ -134,6 +135,8 @@ export function RemediationQueueView({
         className="findings-remediation-layout vpw-page-stack"
       >
         <RemediationQueueSummary
+          available={Boolean(findingsSummary) && !hasError && !isLoading}
+          onFilterChange={onFilterChange}
           criticalCount={criticalCount}
           displayProject={displayProject}
           highCount={highCount}

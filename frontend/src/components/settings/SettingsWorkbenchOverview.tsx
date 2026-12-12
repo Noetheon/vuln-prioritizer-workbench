@@ -93,8 +93,6 @@ export function SettingsWorkspaceHealth({
 
   return (
     <VpwTableCard
-      description="Operational settings expressed as rows, so runtime facts, provider readiness, and support diagnostics scan like one console."
-      eyebrow="Console"
       title="Workspace state"
     >
       {providerStatusLoading ? (

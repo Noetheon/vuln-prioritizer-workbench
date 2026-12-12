@@ -65,27 +65,7 @@ export function latestRunStatus(summary: ProjectDecisionSummaryPublic | null) {
     : "No runs yet"
 }
 
-export function openFindings(summary: ProjectDecisionSummaryPublic | null) {
-  return summary?.open_finding_count ?? summary?.finding_count ?? null
-}
-
-export function totalOpenFindings(
-  projects: ProjectPublic[],
-  summaryById: Record<string, ProjectDecisionSummaryPublic>,
-) {
-  let total = 0
-  let hasKnownValue = false
-
-  for (const project of projects) {
-    const count = openFindings(summaryById[project.id] ?? null)
-    if (typeof count === "number") {
-      total += count
-      hasKnownValue = true
-    }
-  }
-
-  return hasKnownValue ? total : null
-}
+export { openFindings, totalOpenFindings } from "./project-counts"
 
 export function evidenceState(summary: ProjectDecisionSummaryPublic | null) {
   if (!summary) {

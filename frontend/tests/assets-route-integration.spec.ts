@@ -1,6 +1,9 @@
 import { expect, test } from "@playwright/test"
 
-import { selectRadixOptionByLabel, validAssetContextCsv } from "./workbench-e2e-helpers"
+import {
+  selectRadixOptionByLabel,
+  validAssetContextCsv,
+} from "./workbench-e2e-helpers"
 import {
   mockAsset,
   mockFinding,
@@ -8,7 +11,9 @@ import {
   routeWorkbenchShell,
 } from "./workbench-route-mocks"
 
-test("assets route uses inventory table with drawer modes", async ({ page }) => {
+test("assets route uses inventory table with drawer modes", async ({
+  page,
+}) => {
   await routeWorkbenchShell(page, {
     assets: [mockAsset],
     findings: [mockFinding],
@@ -17,13 +22,13 @@ test("assets route uses inventory table with drawer modes", async ({ page }) => 
 
   await page.goto("/assets")
   await expect(
-    page.getByRole("heading", { level: 2, name: "Asset context" }),
+    page.getByRole("heading", { level: 2, name: "Asset register" }),
   ).toBeVisible()
   const assetsTable = page.getByRole("table", { name: "Assets table" })
   await expect(assetsTable).toContainText("build-host-1")
   await expect(
     assetsTable.getByRole("button", {
-      name: "Select asset build-host-1, target host:build-host-1",
+      name: "View details for build-host-1, target host:build-host-1",
     }),
   ).toBeVisible()
   await expect(
@@ -94,13 +99,13 @@ test("assets route uses inventory table with drawer modes", async ({ page }) => 
   })
   await importDrawer.getByRole("button", { name: "Upload context" }).click()
   await expect(
-    page.getByText("Imported 1 asset(s); 0 finding(s) need recalculation."),
+    page.getByText("Imported 1 asset. 0 findings need recalculation."),
   ).toBeVisible()
   await expect(assetsTable).toContainText("imported-host-1")
 
   await buildHostRow.getByRole("button", { name: "Recalculate" }).click()
   await expect(
-    page.getByText("Recalculated 1 finding(s) for build-host-1."),
+    page.getByText("Recalculated 1 finding for build-host-1."),
   ).toBeVisible()
   await expect(buildHostRow).toContainText("Current")
 })
@@ -114,9 +119,7 @@ test("assets drawer remains usable on mobile", async ({ page }) => {
   await page.setViewportSize({ height: 844, width: 390 })
   await page.goto("/assets")
 
-  await expect(
-    page.getByRole("table", { name: "Assets table" }),
-  ).toBeHidden()
+  await expect(page.getByRole("table", { name: "Assets table" })).toBeHidden()
   const assetsCards = page.getByRole("region", { name: "Assets table cards" })
   await expect(assetsCards).toBeVisible()
   await assetsCards
@@ -125,11 +128,114 @@ test("assets drawer remains usable on mobile", async ({ page }) => {
     .getByRole("button", { name: "View" })
     .click()
 
-  await expect(
-    page.getByRole("dialog", { name: "build-host-1" }),
-  ).toBeVisible()
+  await expect(page.getByRole("dialog", { name: "build-host-1" })).toBeVisible()
   const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
   )
   expect(overflow).toBeLessThanOrEqual(1)
+})
+
+test("inventory controls retain group membership and reset without hidden filters", async ({
+  page,
+}) => {
+  const assets = ["API", "API Gateway", "API", null, null].map(
+    (business_service, i) => ({
+      ...mockAsset,
+      id: "asset-" + i,
+      name: "host-" + i,
+      asset_key: "key-" + i,
+      business_service,
+      owner: i === 0 ? "Team A" : "Team B",
+    }),
+  )
+  await routeWorkbenchShell(page, { assets, projects: [mockProject] })
+  await page.goto("/assets")
+  const table = page.getByRole("table", { name: "Assets table" })
+  const rows = table.locator("tbody tr")
+  await expect(rows).toHaveCount(5)
+  await page.getByRole("button", { name: "By service" }).click()
+  await page
+    .getByRole("button", { name: "Filter by service API", exact: true })
+    .press("Enter")
+  await expect(rows).toHaveCount(2)
+  await expect(table).toContainText("host-0")
+  await expect(table).toContainText("host-2")
+  await page.getByRole("button", { name: "More filters" }).click()
+  await page.getByLabel("Asset owner filter").fill("Team A")
+  await page.getByLabel("Asset owner filter").press("Escape")
+  await expect(page.getByRole("button", { name: "More filters" })).toBeFocused()
+  await expect(rows).toHaveCount(1)
+  await page.getByRole("button", { name: /Remove Owner/ }).click()
+  await expect(rows).toHaveCount(2)
+  await page.getByRole("button", { name: "Reset asset filters" }).click()
+  await expect(rows).toHaveCount(5)
+  await page.getByRole("button", { name: "By service" }).click()
+  await page
+    .getByRole("button", { name: "Filter assets without a service" })
+    .click()
+  await expect(rows).toHaveCount(2)
+  await expect(table).toContainText("host-3")
+  await expect(table).toContainText("host-4")
+  for (const width of [375, 768, 900, 901, 1024, 1280, 1920]) {
+    await page.setViewportSize({ width, height: 800 })
+    const bar = page.getByRole("region", { name: "Filters", exact: true })
+    expect(
+      await bar.evaluate((el) => el.scrollWidth - el.clientWidth),
+    ).toBeLessThanOrEqual(1)
+  }
+})
+
+test("counts stay stable and failed requests never masquerade as empty findings", async ({
+  page,
+}) => {
+  const second = {
+    ...mockAsset,
+    id: "asset-2",
+    asset_key: "api",
+    name: "api",
+    finding_count: 2,
+  }
+  await routeWorkbenchShell(page, {
+    assets: [{ ...mockAsset, finding_count: 1 }, second],
+    projects: [mockProject],
+    findings: [mockFinding],
+  })
+  let failed = false
+  await page.route("**/api/v1/projects/*/findings/?*", async (route) => {
+    const url = new URL(route.request().url())
+    if (url.searchParams.get("asset_id") === "asset-2") {
+      if (!failed) {
+        failed = true
+        await route.fulfill({
+          status: 503,
+          json: { detail: "Test unavailable" },
+        })
+      } else {
+        await route.fulfill({ json: { data: [], count: 0 } })
+      }
+    } else await route.fallback()
+  })
+  await page.goto("/assets")
+  const table = page.getByRole("table", { name: "Assets table" })
+  const first = table.getByRole("button", {
+    name: /Open linked findings for build-host-1/,
+  })
+  await expect(first).toHaveText("1")
+  await table
+    .getByRole("button", { name: /Open linked findings for api/ })
+    .click()
+  const drawer = page.getByRole("dialog")
+  await expect(drawer).toContainText("Asset findings unavailable")
+  await expect(drawer).not.toContainText("No findings for")
+  await drawer
+    .getByRole("button", { name: "Refresh inventory and findings" })
+    .click()
+  await expect(drawer).toContainText("Inventory count differs")
+  await expect(drawer).not.toContainText("No findings for")
+  await page.keyboard.press("Escape")
+  await expect(first).toHaveText("1")
+  await first.click()
+  await expect(drawer).toContainText(mockFinding.cve_id)
 })

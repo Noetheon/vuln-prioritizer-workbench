@@ -166,7 +166,6 @@ export function RemediationQueueTableSection({
         description={`${totalCount} prioritized finding${
           totalCount === 1 ? "" : "s"
         } for ${displayProject?.name ?? "the selected project"}.`}
-        eyebrow="Triage focus"
         title="Prioritized findings"
       >
         <FindingsDataTable

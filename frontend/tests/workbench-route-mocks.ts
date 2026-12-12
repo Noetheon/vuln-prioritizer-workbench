@@ -850,10 +850,10 @@ export async function routeWorkbenchShell(
         if (findingsDelayMs > 0) {
           await new Promise((resolve) => setTimeout(resolve, findingsDelayMs))
         }
-        const { data, count } = mockFindingsPage(findings, url)
+        const result = mockFindingsPage(findings, url)
         return route.fulfill({
           contentType: "application/json",
-          body: JSON.stringify({ data, count }),
+          body: JSON.stringify(result),
         })
       },
     )
@@ -1231,6 +1231,7 @@ function compareText(
 }
 
 function mockFindingsPage(findings: MockFinding[], url: URL) {
+  const sla = url.searchParams.get("sla")
   const priority = url.searchParams.get("priority")
   const status = url.searchParams.get("status")
   const exposure = url.searchParams.get("exposure")
@@ -1248,6 +1249,7 @@ function mockFindingsPage(findings: MockFinding[], url: URL) {
   const offset = numericParam(url, "offset") ?? 0
   const limit = numericParam(url, "limit") ?? 100
   const filtered = findings.filter((finding) => {
+    if (sla && finding.sla_state !== sla) return false
     if (priority && finding.priority !== priority) return false
     if (status && finding.status !== status) return false
     if (openWork !== null && isMockOpenWork(finding) !== openWork) return false

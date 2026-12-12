@@ -113,7 +113,7 @@ export function DashboardRiskReductionPanel({
               Risk posture
             </VpwSurfaceTitle>
             <VpwSurfaceDescription>
-              Where open risk stands and which remediation groups move it most.
+              Observed scores and simulated changes from the selected fixes.
             </VpwSurfaceDescription>
           </div>
         </div>
@@ -260,13 +260,14 @@ function RiskPostureSummary({
       >
         {formatRiskReductionScore(summary.currentRisk)}
       </div>
-      <div className="dashboard-risk-posture-index-change">
+      <div className="dashboard-risk-posture-index-change" role="status" aria-atomic="true">
+        <span className="sr-only">Current score sum {formatRiskReductionScore(summary.currentRisk)}. Simulated score sum {formatRiskReductionScore(Math.max(0,summary.currentRisk-checkedReduction))}.</span>
         <TrendingDown aria-hidden="true" className="size-4" />
         <span className="dashboard-risk-posture-index-change-value">
           {formatRiskReductionScore(checkedReduction)}
         </span>
         <span className="dashboard-risk-posture-index-change-label">
-          removed by the checked plan
+          simulated score reduction
         </span>
       </div>
       <dl aria-label="Open work KPIs" className="dashboard-risk-posture-kpis">

@@ -168,16 +168,6 @@ export function FindingDetailRoute({
                 }
               >
                 <div className="finding-tabs-toolbar">
-                  <div className="finding-tabs-heading">
-                    <span>Finding workspace</span>
-                    <strong>
-                      Decision, evidence, ATT&amp;CK / TTP, and governance
-                    </strong>
-                    <p>
-                      Use these top-level sections to explain, validate, and
-                      defend the recorded remediation decision.
-                    </p>
-                  </div>
                   <TabsList className="finding-detail-tabs-list">
                     <TabsTrigger
                       className="finding-detail-tab-trigger"

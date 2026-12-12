@@ -29,6 +29,8 @@ import {
 import type { WaiversWorkbenchProps } from "./waivers-workbench-model"
 
 export function WaiverRegister({
+  registerView,
+  setRegisterView,
   openWaiverDrawer,
   onRefreshWaivers,
   selectedWaiverId,
@@ -45,8 +47,7 @@ export function WaiverRegister({
   | "waiverActionLoading"
   | "waivers"
   | "waiversLoading"
->) {
-  const [registerView, setRegisterView] = useState("all")
+> & { registerView: string; setRegisterView: (value: string) => void }) {
   const [evidenceView, setEvidenceView] = useState("all")
   const [findingView, setFindingView] = useState("all")
   const [ownerView, setOwnerView] = useState("all")
@@ -186,8 +187,7 @@ export function WaiverRegister({
               Refresh
             </Button>
           }
-          description="Accepted risk remains visible after creation and expiry."
-          eyebrow="Register"
+          description={`${filteredWaivers.length} of ${waivers.length} decisions`}
           className="waivers-register-card"
           title="Decision register"
         >

@@ -70,7 +70,7 @@ test("imports center opens run detail and diagnostics drawer", async ({
   await expect(
     page.getByRole("cell", { name: "historical-import-two.txt" }),
   ).toBeVisible()
-  await expect(runTwoRow).toContainText("4 finding(s)")
+  await expect(runTwoRow.getByRole("cell").nth(3)).toHaveText("4")
 
   await runTwoRow
     .getByRole("button", { name: "View diagnostics for run run-2" })

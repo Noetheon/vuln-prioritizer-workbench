@@ -54,7 +54,7 @@ Typography must be shared and token-driven. Route files should not create their 
 | --- | --- | --- | --- |
 | Page eyebrow | Short route family or object type shown by the shell-owned page header. | Uppercase or small label style, muted color, compact line height. | `Operate`, `Evidence center`, `Finding detail`. |
 | Page title | One shell-owned title per route from route metadata. | Highest page text size, semibold, no negative tracking, no route-local duplicate. | `Findings`, `Providers`, `Risk acceptance`. |
-| Page description | One shell-owned sentence explaining route purpose. | Muted body text, one to two lines, no marketing copy. | "Prioritize known findings using supplied evidence and provider signals." |
+| Page description | Optional shell-owned sentence for essential context. | Muted body text, one to two lines, no marketing copy. | "Prioritize known findings using supplied evidence and provider signals." |
 | Section title | Title for a bounded page section below the page header. | Medium heading, semibold, compact margin. | `Remediation queue`, `Provider sources`, `Evidence artifacts`. |
 | Subsection title | Title for a small group inside a drawer, rail, form, or detail section. | Small heading, semibold, tight spacing. | `Decision basis`, `Source evidence`, `Runtime facts`. |
 | Body text | Explanatory copy, descriptions, rationale, and caveats. | Standard body size, normal line height, muted when secondary. | Rationale body in a decision summary. |
@@ -111,7 +111,11 @@ Use when a route needs current object/context state before the primary content.
 
 ### Optional Metric Strip
 
-Use for operational counts and health facts.
+Choose the lightest representation that helps the next action. A route can
+omit this region entirely. A sparse inventory can show one scoped count. A
+dense queue can use buttons that reveal the counted records. Read-only
+measurements use the shared MetricStrip when each has distinct value.
+See [page patterns](https://github.com/Noetheon/vuln-prioritizer-workbench/blob/main/frontend/VPW_PAGE_PATTERNS.md) for examples.
 
 - Use a horizontal metric strip, not a grid of decorative metric cards.
 - Keep values compact.
@@ -153,7 +157,7 @@ Canonical components should be introduced as shared Workbench/VPW components or 
 
 | Component | Use when | Required content | Must not be used for |
 | --- | --- | --- | --- |
-| `PageHeader` | The shell renders route title/description/eyebrow. | Eyebrow, title, description, optional top-level action. | Route-local heroes, duplicate h1/h2 page headers, marketing-style copy. |
+| `PageHeader` | The shell renders the title. Supporting text and labels are optional. | Eyebrow, title, description, optional top-level action. | Route-local heroes, duplicate h1/h2 page headers, marketing-style copy. |
 | `ContextBar` | Current route context changes how the user reads the page. | Object/context label, key facts, freshness/state, primary action. | Repeated records, dashboards, decorative summaries. |
 | `MetricStrip` | Showing compact counts, status totals, freshness totals, or operational counters. | 2-6 metrics with label, value, optional trend/status. | Large KPI cards, per-record metadata, repeated table content. |
 | `PageSection` | Grouping a primary content area. | Optional section title, description, actions, body slot, loading/empty slot. | Creating card chrome around every page block. |

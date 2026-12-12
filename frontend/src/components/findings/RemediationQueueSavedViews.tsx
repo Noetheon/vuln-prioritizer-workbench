@@ -23,7 +23,7 @@ export function RemediationQueueSavedViews({
   return (
     <div className="findings-filter-field findings-filter-field--views">
       <span className="vpw-label findings-filter-label">
-        View
+        Preset
       </span>
       <VpwSegmentedControl
         className="findings-saved-view-options findings-saved-view-options--segmented"

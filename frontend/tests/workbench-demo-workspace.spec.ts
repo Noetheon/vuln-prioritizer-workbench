@@ -65,11 +65,10 @@ test("workbench demo workspace seeds persisted dashboard and reports", async ({
   await expect(
     page.getByRole("heading", { name: "Risk Acceptance" }),
   ).toBeVisible()
-  const riskSummary = page.getByLabel("Risk acceptance summary")
-  await expect(riskSummary).toContainText("Active decisions")
-  await expect(riskSummary).toContainText("3")
-  await expect(riskSummary).toContainText("Expiring soon")
-  await expect(riskSummary).toContainText("1")
+  await expect(page.getByText(/3 active · 4 accepted findings/)).toBeVisible()
+  await expect(
+    page.getByRole("button", { name: "Expiring in 30 days · 1" }),
+  ).toBeVisible()
   await expect(page.getByText("DEMO-RISK-1001").first()).toBeVisible()
   await expect(page.getByText("DEMO-RISK-1004").first()).toBeVisible()
 

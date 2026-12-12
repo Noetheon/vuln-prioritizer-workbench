@@ -95,7 +95,7 @@ export function RunContext({
       })
   const metrics: MetricStripMetric[] = [
     {
-      description: "Artifact ownership scope",
+      description: currentStateSelected ? "All project findings" : "Selected run only",
       icon: <BriefcaseBusiness aria-hidden="true" />,
       label: "Project",
       tone: "neutral",
@@ -122,9 +122,9 @@ export function RunContext({
       visualMaskValue: Boolean(run?.provider_snapshot_id ?? providerStatus?.snapshot.id),
     },
     {
-      description: "Generation readiness",
+      description: reportActionsEnabled ? "Choose an export format" : "Check the selected scope",
       icon: <ShieldCheck aria-hidden="true" />,
-      label: "Evidence state",
+      label: "Generation",
       tone: readinessTone,
       value: readiness,
     },
@@ -156,9 +156,8 @@ export function RunContext({
           </VpwToolbar>
         }
         className="evidence-run-context-panel"
-        description="Reports describe the current state of the whole project unless you pick one run."
-        eyebrow="Govern"
-        title="Evidence run context"
+
+        title="Report scope"
       >
         <MetricStrip
           className="evidence-run-context-facts"

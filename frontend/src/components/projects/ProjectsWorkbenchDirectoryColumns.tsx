@@ -1,10 +1,5 @@
 import { Link } from "@/lib/router"
-import {
-  FileInput,
-  FileText,
-  ListChecks,
-  Settings,
-} from "lucide-react"
+import { FileInput, FileText, ListChecks, Settings } from "lucide-react"
 import type { ReactNode } from "react"
 import type { ProjectPublic } from "@/api-client"
 import { Button } from "@/components/ui/button"
@@ -109,7 +104,7 @@ export function buildProjectDirectoryColumns({
           </span>
         )
       },
-      header: "Findings",
+      header: "Open findings",
       id: "findings",
     },
     {

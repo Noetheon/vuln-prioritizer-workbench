@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 
-import type { AssetPublic } from "../src/api-client"
+import type { AssetPublic, FindingPublic } from "../src/api-client"
 import {
   assetFormFromAsset,
   assetUpdateBody,
@@ -17,6 +17,7 @@ import {
   assetFiltersFromState,
   assetInventoryView,
   nextSelectedAssetId,
+  selectedHighestPriority,
 } from "../src/workbench/routes/assets-route-model.ts"
 
 test("asset register filters match searchable identity fields", () => {
@@ -117,7 +118,10 @@ test("assets route model derives inventory and shell state", () => {
   assert.equal(view.hasAssetFilters, true)
   assert.equal(nextSelectedAssetId(view.assets, "asset-missing"), "asset-a")
   assert.equal(nextSelectedAssetId(view.assets, "asset-a"), "asset-a")
-  assert.equal(activeProjectLabel({ name: "Online Shop" }, false), "Online Shop")
+  assert.equal(
+    activeProjectLabel({ name: "Online Shop" }, false),
+    "Online Shop",
+  )
   assert.equal(activeProjectLabel(null, true), "Loading")
   assert.equal(
     assetActionLoading({
@@ -166,3 +170,101 @@ function asset(overrides: Partial<AssetPublic>): AssetPublic {
     ...overrides,
   }
 }
+
+test("service drill-down preserves exact IDs, missing assignments and stable owners", () => {
+  const rows = [
+    asset({
+      id: "web",
+      business_service: null,
+      criticality: "high",
+      finding_count: 4,
+    }),
+    asset({
+      id: "app",
+      business_service: "  ",
+      criticality: "critical",
+      finding_count: 6,
+    }),
+    asset({
+      id: "foo",
+      business_service: " API ",
+      owner: "Team A",
+      finding_count: 3,
+    }),
+    asset({ id: "bar", business_service: "API Gateway", finding_count: 7 }),
+    asset({
+      id: "db",
+      business_service: "API",
+      owner: "Team B",
+      finding_count: 2,
+    }),
+  ]
+  const view = (input: typeof rows) =>
+    assetInventoryView(input, defaultAssetFilters)
+  const all = view(rows)
+  assert.equal(all.assetSummary.highOrCritical, 2)
+  assert.equal(all.assetSummary.linkedFindings, 22)
+  assert.deepEqual(view([...rows].reverse()).serviceRollups, all.serviceRollups)
+  const api = all.serviceRollups.find((s) => s.id === "API")
+  assert.equal(api?.owner, "Team A, Team B")
+  for (const [serviceGroup, ids] of [
+    ["", ["web", "app"]],
+    ["API", ["foo", "db"]],
+    ["API Gateway", ["bar"]],
+  ] as const) {
+    const filtered = assetInventoryView(rows, {
+      ...defaultAssetFilters,
+      serviceGroup,
+    })
+    assert.deepEqual(
+      filtered.assets.map((row) => row.id),
+      ids,
+    )
+    assert.equal(filtered.assetSummary.total, ids.length)
+    assert.equal(filtered.serviceRollups.length, 1)
+    assert.equal(filtered.assetRecordsTotal, 5)
+    assert.equal(filtered.hasAssetFilters, true)
+  }
+  assert.equal(
+    filterAssets(rows, { ...defaultAssetFilters, service: "api" }).length,
+    3,
+  )
+  const collision = [
+    ...rows,
+    asset({ id: "literal", business_service: "Unassigned service" }),
+  ]
+  assert.equal(view(collision).serviceRollups.length, 4)
+  assert.deepEqual(
+    filterAssets(collision, { ...defaultAssetFilters, serviceGroup: "" }).map(
+      (r) => r.id,
+    ),
+    ["web", "app"],
+  )
+})
+
+test("a missing finding priority is distinct from an empty list", () => {
+  const unknown = {} as FindingPublic
+  assert.equal(selectedHighestPriority([]), "No findings")
+  assert.equal(selectedHighestPriority([unknown]), "Priority unavailable")
+  assert.equal(
+    selectedHighestPriority([unknown, { priority: "high" } as FindingPublic]),
+    "High",
+  )
+})
+
+test("unreported counts cannot imply an empty asset, group or inventory", () => {
+  const unknown = asset({ finding_count: undefined })
+  const zero = asset({ finding_count: 0 })
+  const rows = [unknown, zero]
+  const view = assetInventoryView(rows, defaultAssetFilters)
+  assert.equal(view.assetSummary.linkedFindings, null)
+  assert.equal(view.serviceRollups[0]?.findings, null)
+  assert.deepEqual(
+    filterAssets(rows, { ...defaultAssetFilters, findings: "none" }),
+    [zero],
+  )
+  assert.deepEqual(
+    filterAssets(rows, { ...defaultAssetFilters, findings: "linked" }),
+    [],
+  )
+})

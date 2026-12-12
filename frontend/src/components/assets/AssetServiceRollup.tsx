@@ -1,69 +1,73 @@
-import { CountBadge, MetaTag, VpwSection, VpwTableCard } from "../vpw"
+import { VpwDataTable, type VpwDataTableColumn } from "../vpw"
 import type { ServiceRollup } from "./asset-model"
-import { formatLabel as labelize } from "../../lib/ui-copy"
 import { Button } from "../ui/button"
 
 export function AssetServiceRollup({
   serviceRollups,
-  setAssetServiceFilter,
+  onGroup,
 }: {
   serviceRollups: ServiceRollup[]
-  setAssetServiceFilter: (value: string) => void
+  onGroup: (id: string) => void
 }) {
-  if (serviceRollups.length === 0) {
-    return null
-  }
-
+  const columns: VpwDataTableColumn<ServiceRollup>[] = [
+    {
+      id: "service",
+      header: "Service",
+      cell: (group) => (
+        <Button
+          type="button"
+          variant="link"
+          className="h-auto whitespace-normal break-all px-0 text-left underline"
+          aria-label={
+            group.id
+              ? `Filter by service ${group.id}`
+              : "Filter assets without a service"
+          }
+          onClick={() => onGroup(group.id)}
+        >
+          {group.id || "No service assigned"}
+        </Button>
+      ),
+    },
+    {
+      id: "owner",
+      header: "Owners",
+      className: "whitespace-normal break-words",
+      cell: (group) => group.owner,
+    },
+    {
+      id: "exposure",
+      header: "Exposure",
+      className: "whitespace-normal",
+      cell: (group) => group.exposure,
+    },
+    { id: "assets", header: "Assets", cell: (group) => group.assetCount },
+    {
+      id: "high",
+      header: "High or critical assets",
+      ariaSort: "descending",
+      cell: (group) => group.criticalAssets,
+    },
+    {
+      id: "findings",
+      header: "Linked findings",
+      cell: (group) => group.findings ?? "Unavailable",
+    },
+  ]
   return (
-    <VpwSection>
-      <VpwTableCard
-        className="asset-service-rollup"
-        description="Top service groups by asset count and linked finding pressure. Use a row to filter the register."
-        eyebrow="Secondary analysis"
-        title="Service focus"
-      >
-        <div className="asset-service-rollup__list">
-          <div
-            aria-hidden="true"
-            className="asset-service-rollup__row asset-service-rollup__row--header"
-          >
-            <span>Service</span>
-            <span>Owner</span>
-            <span>Exposure</span>
-            <span>Assets</span>
-            <span>Findings</span>
-            <span>Critical/high</span>
-            <span>Action</span>
-          </div>
-          {serviceRollups.slice(0, 8).map((rollup) => (
-            <div className="asset-service-rollup__row" key={rollup.id}>
-              <div className="asset-service-rollup__primary">
-                <strong>{rollup.label}</strong>
-                <span>{`${rollup.assetCount} assets - ${rollup.findings} findings`}</span>
-              </div>
-              <MetaTag label={rollup.owner} />
-              <MetaTag label={labelize(rollup.exposure)} />
-              <CountBadge value={rollup.assetCount} />
-              <CountBadge
-                tone={rollup.findings > 0 ? "info" : "success"}
-                value={rollup.findings}
-              />
-              <CountBadge
-                tone={rollup.criticalAssets > 0 ? "warning" : "success"}
-                value={rollup.criticalAssets}
-              />
-              <Button
-                onClick={() => setAssetServiceFilter(rollup.label)}
-                size="sm"
-                type="button"
-                variant="outline"
-              >
-                Filter
-              </Button>
-            </div>
-          ))}
-        </div>
-      </VpwTableCard>
-    </VpwSection>
+    <div className="grid min-w-0 gap-2">
+      <p className="text-sm">
+        Sorted by high or critical assets, then by linked findings, highest
+        first.
+      </p>
+      <VpwDataTable
+        caption="Assets by service"
+        columns={columns}
+        data={serviceRollups}
+        density="compact"
+        getRowKey={(group) => `service-${group.id}`}
+        minWidth="820px"
+      />
+    </div>
   )
 }

@@ -388,4 +388,8 @@ test("findings busy state has no serious accessibility violations", async ({
     page.getByRole("status", { name: "Loading findings" }),
   ).toBeVisible()
   await expectNoSeriousA11yViolations(page, "findings busy state")
+  await expect(
+    page.getByRole("button", { name: "Filter by Critical 1", exact: true }),
+  ).toBeEnabled()
+  await expectNoSeriousA11yViolations(page, "loaded findings queue")
 })

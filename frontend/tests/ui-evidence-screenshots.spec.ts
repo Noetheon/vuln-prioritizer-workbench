@@ -498,7 +498,7 @@ const workbenchRoutes: readonly EvidenceRoute[] = [
   {
     assertReady: async (page) => {
       await expect(
-        page.getByRole("heading", { level: 2, name: "Evidence run context" }),
+        page.getByRole("heading", { level: 2, name: "Report scope" }),
       ).toBeVisible({ timeout: 15_000 })
       await expect(
         page.getByRole("tab", { name: "Artifacts" }),
@@ -515,7 +515,7 @@ const workbenchRoutes: readonly EvidenceRoute[] = [
       await expect(
         page.getByRole("heading", {
           level: 2,
-          name: "Asset context",
+          name: "Asset register",
         }),
       ).toBeVisible({ timeout: 15_000 })
       const assetsInventory = page.locator(
@@ -535,7 +535,7 @@ const workbenchRoutes: readonly EvidenceRoute[] = [
         page.getByRole("heading", {
           exact: true,
           level: 2,
-          name: "Accepted risk control center",
+          name: "Decision deadlines",
         }),
       ).toBeVisible({ timeout: 15_000 })
       const waiverRegister = page.locator(
@@ -563,7 +563,7 @@ const workbenchRoutes: readonly EvidenceRoute[] = [
       await expect(
         page.getByRole("heading", {
           level: 2,
-          name: "Workspace settings console",
+          name: "Diagnostics",
         }),
       ).toBeVisible({ timeout: 15_000 })
       await expect(page.getByRole("tab", { name: "Overview" })).toBeVisible()

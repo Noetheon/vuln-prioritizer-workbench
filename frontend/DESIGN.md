@@ -29,6 +29,25 @@ Precision Light Analyst means:
 - Small-radius, hairline-bordered product surfaces.
 - Copy that names evidence, freshness, owner, decision, and next action.
 
+## Editing for analyst decisions
+
+The shell owns the route title. Add a section name only when it distinguishes
+a new task. Use ordinary text for service names, owners and counts. Use tags for
+meaningful states and pair color with text. Keep icon actions named and keyboard
+accessible. Use technical type for CVEs, hashes and references.
+
+| Avoid | Prefer |
+|---|---|
+| Register / Asset register / 2 assets match the current project and filters | 2 of 5 assets above a labeled table |
+| Findings returned by the existing project findings API | Findings for api-01 |
+| Operational settings expressed as rows | Omit the sentence and show the actual worker state |
+| Evidence state / Generation readiness | Ready to generate, with report scope |
+| 1 assets / 2 finding(s) | 1 asset / 2 findings, or numbers under labeled columns |
+
+Sparse projects need selection and an import path. Dense triage queues need
+scoped counts, shortcuts and evidence. Preserve qualifications about missing,
+stale or partial data in both. Show zero only when the data confirms zero.
+
 ## Visual Principles
 
 1. Use light canvas discipline.

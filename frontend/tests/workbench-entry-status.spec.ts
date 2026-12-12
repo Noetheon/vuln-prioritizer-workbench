@@ -582,6 +582,7 @@ test("workbench frontend covers core Workbench E2E smoke", async ({ page }) => {
   await expect(page.getByText("payments-runtime").first()).toBeVisible()
   await expect(page.getByText("Re-score needed").first()).toBeVisible()
   await expect(importedAssetRow).toContainText("Re-score needed")
+  await page.getByRole("button", { name: "More filters" }).click()
   await page.getByLabel("Asset owner filter").fill("team-platform-updated")
   await expect(assetsTable).toContainText("build-host-1")
   await expect(assetsTable).not.toContainText("web-tier")
@@ -647,7 +648,7 @@ test("workbench frontend covers core Workbench E2E smoke", async ({ page }) => {
   })
   await recalculationRow.getByRole("button", { name: "Recalculate" }).click()
   await expect(
-    page.getByText(/Recalculated \d+ finding\(s\) for build-host-1\./),
+    page.getByText("Recalculated 1 finding for build-host-1."),
   ).toBeVisible()
   await expect(recalculationRow).toContainText("Current")
   await page.screenshot({
@@ -882,6 +883,9 @@ test("workbench frontend covers core Workbench E2E smoke", async ({ page }) => {
   ).toBeVisible()
   await expect(
     page.getByRole("region", { exact: true, name: "Workspace settings" }),
+  ).toContainText("Backend connected")
+  await expect(
+    page.getByRole("table", { name: "Workspace state" }),
   ).toContainText("Local workspace")
 
   await expect(page.getByLabel("Local workspace status")).toBeVisible()

@@ -13,7 +13,6 @@ import type {
 import { Button } from "../ui/button"
 import { selectedProjectRouteSearch } from "../../workbench/selected-project-search"
 import {
-  VpwCommandPanel,
   VpwPageContainer,
   VpwSection,
   VpwStatusBanner,
@@ -22,7 +21,7 @@ import {
 } from "../vpw"
 import { AssetDrawer } from "./AssetDrawer"
 import { AssetInventoryShell } from "./AssetFilters"
-import { AssetServiceRollup } from "./AssetServiceRollup"
+
 import { AssetSummaryCards } from "./AssetSummaryCards"
 import { AssetTable } from "./AssetTable"
 import type {
@@ -62,6 +61,8 @@ export type AssetsWorkbenchProps = {
   assets: AssetPublic[]
   assetsError: string
   assetsLoading: boolean
+  serviceGroup: string | null
+  setServiceGroup: (value: string | null) => void
   assetServiceFilter: string
   assetSummary: AssetSummary
   clearAssetFilters: () => void
@@ -110,55 +111,50 @@ export function AssetsWorkbench(state: AssetsWorkbenchProps) {
   return (
     <VpwPageContainer className="assets-workbench vpw-page-stack px-0 py-0">
       <VpwSection>
-        <VpwCommandPanel
-          className="assets-context-panel"
-          actions={
-            <VpwToolbar label="Asset actions" variant="plain">
-              <VpwToolbarGroup>
-                <Button
-                  disabled={state.projects.length === 0}
-                  onClick={() => state.openAssetDrawer("create")}
-                  type="button"
-                >
-                  <Plus aria-hidden="true" data-icon="inline-start" />
-                  Add asset
-                </Button>
-                <Button
-                  disabled={state.projects.length === 0}
-                  onClick={() => state.openAssetDrawer("import")}
-                  type="button"
-                  variant="outline"
-                >
-                  <FileInput aria-hidden="true" data-icon="inline-start" />
-                  Import assets
-                </Button>
-                <Button asChild variant="outline">
-                  <Link search={projectSearch} to="/triage">
-                    <ListChecks aria-hidden="true" data-icon="inline-start" />
-                    View findings
-                  </Link>
-                </Button>
-                <Button
-                  aria-label="Refresh assets"
-                  disabled={state.assetsLoading}
-                  onClick={() =>
-                    void state.refreshAssets(state.selectedAssetId)
-                  }
-                  type="button"
-                  variant="outline"
-                >
-                  <Activity aria-hidden="true" data-icon="inline-start" />
-                  Refresh
-                </Button>
-              </VpwToolbarGroup>
-            </VpwToolbar>
-          }
-          description="Maintain owner, service, exposure, and criticality data used by Triage prioritization."
-          eyebrow="Asset exposure"
-          title="Asset context"
-        >
-          <AssetSummaryCards assetSummary={state.assetSummary} />
-        </VpwCommandPanel>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <AssetSummaryCards
+            assetSummary={state.assetSummary}
+            total={state.assetRecordsTotal}
+            loading={state.assetsLoading || state.projectLoading}
+          />
+          <VpwToolbar label="Asset actions" variant="plain">
+            <VpwToolbarGroup>
+              <Button
+                disabled={state.projects.length === 0}
+                onClick={() => state.openAssetDrawer("create")}
+                type="button"
+              >
+                <Plus aria-hidden="true" data-icon="inline-start" />
+                Add asset
+              </Button>
+              <Button
+                disabled={state.projects.length === 0}
+                onClick={() => state.openAssetDrawer("import")}
+                type="button"
+                variant="outline"
+              >
+                <FileInput aria-hidden="true" data-icon="inline-start" />
+                Import assets
+              </Button>
+              <Button asChild variant="outline">
+                <Link search={projectSearch} to="/triage">
+                  <ListChecks aria-hidden="true" data-icon="inline-start" />
+                  View findings
+                </Link>
+              </Button>
+              <Button
+                aria-label="Refresh assets"
+                disabled={state.assetsLoading}
+                onClick={() => void state.refreshAssets(state.selectedAssetId)}
+                type="button"
+                variant="outline"
+              >
+                <Activity aria-hidden="true" data-icon="inline-start" />
+                Refresh
+              </Button>
+            </VpwToolbarGroup>
+          </VpwToolbar>
+        </div>
       </VpwSection>
 
       {state.assetsError ? (
@@ -178,6 +174,10 @@ export function AssetsWorkbench(state: AssetsWorkbenchProps) {
       ) : null}
 
       <AssetInventoryShell
+        key={state.selectedProjectId}
+        serviceGroup={state.serviceGroup}
+        setServiceGroup={state.setServiceGroup}
+        serviceRollups={state.serviceRollups}
         assetCriticalityFilter={state.assetCriticalityFilter}
         assetEnvironmentFilter={state.assetEnvironmentFilter}
         assetExposureFilter={state.assetExposureFilter}
@@ -211,17 +211,11 @@ export function AssetsWorkbench(state: AssetsWorkbenchProps) {
             openAssetDrawer={state.openAssetDrawer}
             recalculateAsset={state.recalculateAsset}
             selectedAssetId={state.selectedAssetId}
-            selectedHighestPriority={state.selectedHighestPriority}
             setSelectedAssetId={state.setSelectedAssetId}
             startEditAsset={state.startEditAsset}
           />
         ) : null}
       </AssetInventoryShell>
-
-      <AssetServiceRollup
-        serviceRollups={state.serviceRollups}
-        setAssetServiceFilter={state.setAssetServiceFilter}
-      />
 
       <AssetDrawer state={state} />
     </VpwPageContainer>

@@ -89,9 +89,7 @@ export function SettingsContext({
             </VpwToolbarGroup>
           </VpwToolbar>
         }
-        description="Review local Workbench runtime, provider freshness, diagnostics, and safe operational defaults."
-        eyebrow="Settings console"
-        title="Workspace settings console"
+        title="Diagnostics"
       >
         <SettingsStatusGrid
           providerStatus={providerStatus}

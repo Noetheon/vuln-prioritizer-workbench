@@ -44,8 +44,7 @@ export function ProjectDirectory({
       <VpwTableCard
         className="projects-register-card"
         description={`${projectCount} available in the local workbench.`}
-        eyebrow="Register"
-        title="Project register"
+        title="Projects directory"
       >
         {projectListLoading ? (
           <VpwSkeletonStack rows={4} />

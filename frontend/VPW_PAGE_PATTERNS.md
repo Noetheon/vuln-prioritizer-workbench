@@ -12,7 +12,7 @@ brand surface.
 
 Every workbench route should use the same order:
 
-1. AppShell route title and route description.
+1. AppShell route title with an optional, task-specific description.
 2. Optional page command section for route-level actions and project/run
    context.
 3. Compact metric strip only when the numbers help choose the next action and
@@ -30,14 +30,15 @@ heading. Inside the route, use compact section headers.
 
 Examples: Triage, Assets, Risk Acceptance, Projects directory.
 
-- Header: `VpwSectionHeader` with an eyebrow, 16-20px title, and one short
-  description.
-- Summary: one `VpwMetricStrip` with separated, responsive
-  `VpwCompactMetric` cards. Cards should stay white, card-like, and use their
-  extra width through stable card proportion, a vertical label/value/description
-  stack, and responsive icon/type scale instead of becoming grey fact rows,
-  merged strips, or flat wide bars with copy pushed to the far edge. Do not add
-  a second project/provider/status strip under it.
+- Start with the shell title. An inventory may go directly to its toolbar and table.
+  Add a heading only for a distinct object, task or region. Omit filler descriptions.
+- Prefer an inline result count for a single list. Display a concise scope such as
+  “2 of 5 assets” and keep its summary and service grouping on the same records.
+  Labels such as “Project totals” identify a deliberately wider scope.
+- For a dense queue, show scoped filter buttons when counts lead to the matching
+  records. Keep active filters and reset reachable. Preserve native keyboard behavior.
+- For multiple independent measurements with useful explanations, use the
+  shared `MetricStrip` adapter. Omit a metric if its only purpose is symmetry.
 - Controls: one `VpwFilterBar` or equivalent local filter row.
 - Data: `VpwTableCard` with the table/register as the main object.
 - Secondary content: unframed sections or panels, not another decorative card
@@ -103,7 +104,7 @@ not another local card/header pattern.
 | Command header divider | The built-in `VpwCommandPanel` header divider from `vpw-components.css` | Route-local `.vpw-command-panel__header` borders or page-specific divider spacing |
 | Primary register, queue, inventory, or report history | `VpwTableCard` with `VpwDataTable` | Repeated review cards for tabular records |
 | Metadata, provenance, settings facts, checksums, run details | `VpwKeyValueList` or compact definition rows | A card per field |
-| KPI/status summaries, queue counts, selected project state, provider freshness, or import run state | `VpwMetricStrip` with separated responsive `VpwCompactMetric` cards using a stable card ratio and vertical content stack | Grey fact rows, merged segmented strips, flat stretched bars with right-floating descriptions, nested badges as values, second context strips, or route-local metric wrappers |
+| Operational facts | Inline count, filter button, or shared `MetricStrip` for independent facts | Repeating the same values across cards and rows |
 | Facts that duplicate the route command/context section | Fold into the command/context section or remove | A second `VpwMetricStrip` immediately below the command/context section |
 | Framed form, bounded tool, drawer body, or grouped facts | `VpwPanel` | Floating cards inside page sections |
 | Warning, demo/sample, failed, success, or blocked state | `VpwStatusBanner` | Color-only callouts or decorative panels |
@@ -129,7 +130,7 @@ For future UI work, the instruction is:
 - Section title: 16-20px.
 - Card/object title: 14-16px.
 - Body copy: 14px in work surfaces, 16px only for route-level explanation.
-- Table labels and stable metadata labels: 12px mono uppercase.
+- Table labels use readable text. Reserve short uppercase labels for stable metadata and monospace for identifiers.
 - Default vertical gap between major sections: 16-20px.
 - Default border radius: 8px or less.
 - Default elevation: none; rely on hairline borders.
@@ -142,12 +143,8 @@ For future UI work, the instruction is:
   tables.
 - Do not create route-local KPI wrappers like dashboard/findings/assets metric
   strips; shared VPW primitives own the visual shape.
-- Do not merge KPIs into one segmented control-like block. They should remain
-  separate cards with consistent sizing and spacing.
-- Do not replace KPI cards with grey fact rows. On wide workbench surfaces,
-  `VpwCompactMetric` must keep card proportion and scale internally: value,
-  label, description, and icon should stay as one compact vertical reading unit
-  rather than splitting across the whole width.
+- Avoid treating read-only counts as controls. Make filters real buttons, with
+  visible focus, meaningful labels, an accurate scope and explicit reset.
 - Do not stack a context strip and a summary strip when they describe the same
   selected project/run/provider state.
 - Do not use large marketing headings inside route content.

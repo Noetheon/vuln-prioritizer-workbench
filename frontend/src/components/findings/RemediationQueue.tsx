@@ -204,6 +204,7 @@ export function RemediationQueue({
     findings,
     findingsError,
     findingsLoading,
+    findingsSummary,
     onClearAssetFilter,
     onClearFilters,
     onDirectionChange,

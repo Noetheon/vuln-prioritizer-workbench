@@ -36,7 +36,6 @@ type EvidenceCenterTabsProps = {
   historyReportsLoading?: boolean
   onCreateReport: (format: ReportFormat) => Promise<void>
   onDownloadReport: (report: ReportPublic) => Promise<void>
-  onOpenGenerateDrawer: () => void
   onVerifyReport: (report: ReportPublic) => Promise<void>
   projectRuns?: readonly AnalysisRunPublic[]
   projectSummary: ProjectDecisionSummaryPublic | null
@@ -61,7 +60,6 @@ export function EvidenceCenterTabs({
   historyReportsLoading = false,
   onCreateReport,
   onDownloadReport,
-  onOpenGenerateDrawer,
   onVerifyReport,
   projectRuns = [],
   projectSummary,
@@ -137,7 +135,6 @@ export function EvidenceCenterTabs({
           artifactCards={artifactCards}
           onCreateReport={onCreateReport}
           onDownloadReport={onDownloadReport}
-          onOpenGenerateDrawer={onOpenGenerateDrawer}
           onVerifyReport={onVerifyReport}
           reportActionsEnabled={reportActionsEnabled}
           reports={reports}

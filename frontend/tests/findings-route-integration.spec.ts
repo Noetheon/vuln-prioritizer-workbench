@@ -848,8 +848,7 @@ test("triage lists open work by default and its tiles count the filtered list", 
   await expect(table.getByText("CVE-2021-44228")).toHaveCount(0)
   expect(requests.at(-1)?.searchParams.get("open_work")).toBe("true")
   expect(requests.at(-1)?.searchParams.get("include_summary")).toBe("true")
-  const tiles = page.getByLabel("Queue signal summary")
-  await expect(tiles).toContainText("Critical, open work")
+  await expect(page.getByRole("button", { name: "Filter by Critical 1", exact: true })).toBeEnabled()
 
   await page.getByRole("combobox", { name: "Status" }).click()
   await page.getByRole("option", { name: "All statuses" }).click()
@@ -858,6 +857,6 @@ test("triage lists open work by default and its tiles count the filtered list", 
   await expect
     .poll(() => requests.at(-1)?.searchParams.get("open_work"))
     .toBeNull()
-  await expect(tiles).toContainText("Critical, matching the filters")
+  await expect(page.getByRole("button", { name: "Filter by Critical 2", exact: true })).toBeEnabled()
   await expect(page.getByText("Status: all statuses")).toBeVisible()
 })

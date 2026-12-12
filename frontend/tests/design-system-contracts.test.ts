@@ -101,13 +101,11 @@ const inventoryFilterContractFiles = [
 const commandPanelContractFiles = [
   "src/components/dashboard/DashboardContextBar.tsx",
   "src/components/assets/AssetDetailContent.tsx",
-  "src/components/assets/AssetsRoute.tsx",
   "src/components/findings/RemediationQueueSummary.tsx",
   "src/components/finding-detail/FindingDetailContext.tsx",
   "src/components/finding-detail/FindingTtpContextSections.tsx",
   "src/components/imports/ImportsHomeRoute.tsx",
   "src/components/imports/ImportRunDetailRoute.tsx",
-  "src/components/projects/ProjectContext.tsx",
   "src/components/reports/EvidenceCenterRunContext.tsx",
   "src/components/settings/SettingsWorkbenchContext.tsx",
   "src/components/waivers/WaiversWorkbenchContext.tsx",
@@ -115,14 +113,10 @@ const commandPanelContractFiles = [
 ]
 
 const compactMetricContractFiles = [
-  "src/components/assets/AssetSummaryCards.tsx",
   "src/components/dashboard/DashboardMetricStrip.tsx",
-  "src/components/findings/RemediationQueueSummary.tsx",
   "src/components/finding-detail/FindingDetailContext.tsx",
   "src/components/imports/ImportsHomeRoute.tsx",
   "src/components/imports/ImportRunDetailRoute.tsx",
-  "src/components/projects/ProjectMetrics.tsx",
-  "src/components/waivers/WaiversWorkbenchContext.tsx",
   "src/components/providers/ProvidersWorkbenchContext.tsx",
   "src/components/providers/ProvidersWorkbenchMetrics.tsx",
 ]
@@ -748,20 +742,7 @@ test("filter bars keep the Workbench scope-search-filter-action order", () => {
     "vpw-filter-bar__actions",
   ])
 
-  const assets = readProjectFile("src/components/assets/AssetFilters.tsx")
-  assertSourceOrder("src/components/assets/AssetFilters.tsx", assets, [
-    'searchTitle="Asset"',
-    'label="Service"',
-    'label="Owner"',
-    'label="Environment"',
-    'label="Exposure"',
-    'label="Criticality"',
-    'label="Findings"',
-    'label="Rescore"',
-  ])
-  assert.match(assets, /searchClassName="vpw-filter-field--md"/)
-  assert.match(assets, />\s*Reset\s*</)
-
+  // Asset facet behavior and reset are exercised in assets-route-integration.spec.ts.
   const projects = readProjectFile(
     "src/components/projects/ProjectsWorkbenchDirectory.tsx",
   )

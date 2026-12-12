@@ -197,7 +197,7 @@ export function buildFindingsDataTableColumns({
         </div>
       ),
       className: "min-w-0",
-      sort: sortable("owner", "Owner"),
+      sort: sortable("owner", "Asset / Owner"),
       width: "19%",
     },
     {

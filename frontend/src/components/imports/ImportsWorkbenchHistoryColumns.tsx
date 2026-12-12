@@ -35,10 +35,10 @@ export function buildImportHistoryColumns({
         selectedRunSummary.finding_count ??
         (selectedRunSummary.created_findings ?? 0) +
           (selectedRunSummary.updated_findings ?? 0)
-      return `${count} finding(s)`
+      return String(count)
     }
     const count = runCount(run, "finding_count")
-    return typeof count === "number" ? `${count} finding(s)` : "Open for counts"
+    return typeof count === "number" ? String(count) : "Open for counts"
   }
 
   function runNumber(

@@ -84,6 +84,7 @@ function AssetDrawerContent({ state }: AssetDrawerProps) {
   if (state.assetDrawerMode === "linked-findings") {
     return (
       <AssetLinkedFindingsContent
+        onRefresh={() => void state.refreshAssets(state.selectedAssetId)}
         assetFindings={state.assetFindings}
         assetFindingsError={state.assetFindingsError}
         assetFindingsLoading={state.assetFindingsLoading}

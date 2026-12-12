@@ -1,7 +1,6 @@
 import { Link } from "@/lib/router"
 import {
   Activity,
-  AlertTriangle,
   Database,
   FileCheck2,
   FileText,
@@ -34,7 +33,6 @@ import {
   providerHealthTone,
   type ProvidersWorkbenchProps,
   snapshotModeLabel,
-  warningSummary,
 } from "./providers-workbench-model"
 
 type ProviderStatusAlertsProps = Pick<
@@ -74,7 +72,6 @@ export function ProvidersContext({
 }: ProvidersWorkbenchProps) {
   const evidenceReadiness = evidenceReadinessLabel(providerStatus)
   const projectSearch = selectedProjectRouteSearch(selectedProjectId)
-  const warningCount = providerStatus?.warnings?.length ?? 0
   const snapshotTone: VpwCompactTone = providerStatus?.snapshot
     .locked_provider_data
     ? "support"
@@ -108,17 +105,6 @@ export function ProvidersContext({
       tone: evidenceReadinessCardTone(providerStatus),
       value: evidenceReadiness,
     }),
-    ProviderContextItem({
-      detail: "Source warnings and update errors",
-      icon: <AlertTriangle aria-hidden="true" />,
-      label: "Warnings",
-      tone: providerStatus?.last_error
-        ? "critical"
-        : warningCount > 0
-          ? "warning"
-          : "success",
-      value: warningSummary(providerStatus),
-    }),
   ]
 
   return (
@@ -146,13 +132,21 @@ export function ProvidersContext({
             </VpwToolbarGroup>
           </VpwToolbar>
         }
-        description="Monitor vulnerability intelligence sources, provider snapshot freshness, and evidence data quality."
-        eyebrow="Data source trust"
+        description={
+          providerStatus?.snapshot.locked_provider_data
+            ? "Locked snapshot · status refresh keeps replay data unchanged."
+            : "Refresh status checks stored data. It does not update the sources."
+        }
         title="Provider status"
       >
         <MetricStrip
           className="providers-context-strip"
-          metrics={metrics}
+          metrics={
+            providerHealthLabel(providerStatus) ===
+            providerFreshnessLabel(providerStatus)
+              ? metrics.slice(1)
+              : metrics
+          }
           minCardWidth="13rem"
         />
       </VpwCommandPanel>
@@ -178,10 +172,13 @@ function providerStatusSummary(
   switch (providerDataState(providerStatus)) {
     case "stale": {
       const warning =
-        warnings.find((item) => item.startsWith("Provider data is older than")) ??
-        null
+        warnings.find((item) =>
+          item.startsWith("Provider data is older than"),
+        ) ?? null
       return {
-        body: `${warning ?? "Provider data is older than the freshness threshold."} Prioritization continues with the data on hand.`,
+        body: providerStatus.snapshot.locked_provider_data
+          ? `${warning?.split(". ")[0] ?? "The provider data is stale"}. This replay uses a locked snapshot. Check source timestamps before relying on the recorded priorities.`
+          : `${warning ?? "Provider data is older than the freshness threshold."} Review the affected sources before updating data.`,
         consumedWarning: warning,
         title: "Provider data is stale",
         tone: "warning",
@@ -221,7 +218,7 @@ export function ProviderStatusAlerts({
   const summary = providerStatusError
     ? null
     : providerStatusSummary(providerStatus)
-  const providerWarnings = (providerStatus?.warnings ?? []).filter(
+  const providerWarnings = [...new Set(providerStatus?.warnings ?? [])].filter(
     (warning) => warning !== summary?.consumedWarning,
   )
 

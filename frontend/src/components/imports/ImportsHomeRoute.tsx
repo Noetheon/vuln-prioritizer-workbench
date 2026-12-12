@@ -5,7 +5,6 @@ import {
   FileJson,
   FileText,
   History,
-  ListChecks,
   Network,
   Plus,
   ScanLine,
@@ -58,15 +57,6 @@ export function ImportsHomeRoute(props: ImportsHomeRouteProps) {
   } as const
   const metrics: MetricStripMetric[] = [
     {
-      description: props.selectedProject
-        ? "Active project"
-        : "No project selected",
-      icon: <ListChecks aria-hidden="true" className="h-4 w-4" />,
-      label: "Current project",
-      tone: props.selectedProject ? "info" : "warning",
-      value: props.selectedProject?.name ?? "Required",
-    },
-    {
       description: providerSummary.detail,
       icon: <Database aria-hidden="true" className="h-4 w-4" />,
       label: "Provider data",
@@ -114,9 +104,8 @@ export function ImportsHomeRoute(props: ImportsHomeRouteProps) {
               )}
             </div>
           }
-          description="Load scanner, SBOM, CVE, and network evidence into the selected workbench project."
-          eyebrow="Evidence intake"
-          title="Import workspace"
+
+          title="Import status"
         >
           <MetricStrip metrics={metrics} minCardWidth="13rem" />
         </VpwCommandPanel>
