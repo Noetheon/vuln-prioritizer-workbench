@@ -27,6 +27,7 @@ import {
   VpwSkeletonStack,
   VpwStatusBanner,
 } from "@/components/vpw"
+import { startReportDownload } from "@/workbench/report-download"
 import { selectedProjectRouteSearch } from "@/workbench/selected-project-search"
 import {
   comparableBaselineRuns,
@@ -34,6 +35,8 @@ import {
   diffRowsForFilter,
   formatBaselineRunOption,
   formatSignedDelta,
+  serializeRunDiffCsv,
+  serializeRunDiffJson,
   type RunDiffFilterKind,
 } from "./run-diff-model"
 
@@ -128,8 +131,27 @@ export function ImportRunCompareSection({
     return null
   }
 
-  const summary = diff?.summary
-  const rows = diffRowsForFilter(diff, filter)
+  const current =
+    diff?.project_id === projectId &&
+    diff.base_run.id === baseRunId &&
+    diff.target_run.id === targetRunId
+      ? diff
+      : null
+  const summary = current?.summary
+  function download(format: "csv" | "json") {
+    if (!current) return
+    const csv = format === "csv"
+    const content = csv
+      ? serializeRunDiffCsv(current, filter)
+      : serializeRunDiffJson(current, filter)
+    startReportDownload({
+      filename: `diff-${baseRunId}-${targetRunId}-${filter}.${format}`,
+      blob: new Blob([content], {
+        type: csv ? "text/csv;charset=utf-8" : "application/json",
+      }),
+    })
+  }
+  const rows = diffRowsForFilter(current, filter)
   const projectSearch = selectedProjectRouteSearch(projectId)
   const baselineOptions = candidates.map((candidate) => ({
     label: formatBaselineRunOption(candidate),
@@ -171,36 +193,39 @@ export function ImportRunCompareSection({
       ]
     : []
 
-  const filterButtons: { id: RunDiffFilterKind; label: string; count: number }[] =
-    summary
-      ? [
-          {
-            id: "all",
-            label: "All changes",
-            count:
-              (summary.added_count ?? 0) +
-              (summary.resolved_count ?? 0) +
-              (summary.escalated_count ?? 0) +
-              (summary.downgraded_count ?? 0),
-          },
-          { id: "added", label: "Added", count: summary.added_count ?? 0 },
-          {
-            id: "resolved",
-            label: "Resolved",
-            count: summary.resolved_count ?? 0,
-          },
-          {
-            id: "escalated",
-            label: "Escalated",
-            count: summary.escalated_count ?? 0,
-          },
-          {
-            id: "downgraded",
-            label: "Downgraded",
-            count: summary.downgraded_count ?? 0,
-          },
-        ]
-      : []
+  const filterButtons: {
+    id: RunDiffFilterKind
+    label: string
+    count: number
+  }[] = summary
+    ? [
+        {
+          id: "all",
+          label: "All changes",
+          count:
+            (summary.added_count ?? 0) +
+            (summary.resolved_count ?? 0) +
+            (summary.escalated_count ?? 0) +
+            (summary.downgraded_count ?? 0),
+        },
+        { id: "added", label: "Added", count: summary.added_count ?? 0 },
+        {
+          id: "resolved",
+          label: "Resolved",
+          count: summary.resolved_count ?? 0,
+        },
+        {
+          id: "escalated",
+          label: "Escalated",
+          count: summary.escalated_count ?? 0,
+        },
+        {
+          id: "downgraded",
+          label: "Downgraded",
+          count: summary.downgraded_count ?? 0,
+        },
+      ]
+    : []
 
   return (
     <VpwPanel className="flex flex-col gap-4">
@@ -210,7 +235,7 @@ export function ImportRunCompareSection({
           title="Compare against baseline run"
         />
         <VpwField
-          className="min-w-[18rem]"
+          className="w-full min-w-0 sm:w-80"
           htmlFor="run-diff-baseline-select"
           label="Baseline run"
         >
@@ -243,6 +268,7 @@ export function ImportRunCompareSection({
             {filterButtons.map((btn) => (
               <Button
                 key={btn.id}
+                aria-pressed={filter === btn.id}
                 onClick={() => setFilter(btn.id)}
                 size="sm"
                 type="button"
@@ -253,6 +279,32 @@ export function ImportRunCompareSection({
             ))}
           </fieldset>
 
+          {rows.length > 0 ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-sm text-muted-foreground">
+                Export {rows.length} {filter === "all" ? "" : filter}{" "}
+                {rows.length === 1 ? "change" : "changes"}
+              </span>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                aria-label="Export diff as CSV"
+                onClick={() => download("csv")}
+              >
+                CSV
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                aria-label="Export diff as JSON"
+                onClick={() => download("json")}
+              >
+                JSON
+              </Button>
+            </div>
+          ) : null}
           {rows.length === 0 ? (
             <VpwEmptyState
               description="No findings match the selected change category between these two runs."
@@ -262,7 +314,8 @@ export function ImportRunCompareSection({
             <div className="overflow-x-auto rounded-md border border-border">
               {rows.length > 50 ? (
                 <p className="border-b border-border bg-muted/30 px-3 py-1.5 text-xs text-muted-foreground">
-                  Showing first 50 of {rows.length} changed findings. Use the Run Diff API for the full list.
+                  Showing first 50 of {rows.length} changed findings. Exports
+                  include every matching change.
                 </p>
               ) : null}
               <Table>

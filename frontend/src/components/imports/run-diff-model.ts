@@ -78,3 +78,66 @@ export function formatSignedDelta(
     digits > 0 ? Math.abs(value).toFixed(digits) : String(Math.abs(value))
   return value > 0 ? `+${formatted}` : `-${formatted}`
 }
+
+const diffColumns = [
+  "change",
+  "cve_id",
+  "finding_id",
+  "dedup_key",
+  "base_priority",
+  "target_priority",
+  "base_status",
+  "target_status",
+  "base_risk_score",
+  "target_risk_score",
+  "risk_score_delta",
+  "base_in_kev",
+  "target_in_kev",
+  "recommended_action",
+] as const satisfies readonly (keyof RunDiffFindingPublic)[]
+
+function csvField(value: string | number | boolean | null | undefined): string {
+  if (value == null) return ""
+  // Keep typed numbers numeric. Untrusted text must not become a spreadsheet expression.
+  if (typeof value !== "string") return String(value)
+  const safe = /^\s*[=+@-]|^[\t\r\n]/u.test(value) ? "'" + value : value
+  return '"' + safe.replaceAll('"', '""') + '"'
+}
+
+export function serializeRunDiffCsv(
+  diff: ProjectRunDiffPublic,
+  filter: RunDiffFilterKind,
+): string {
+  const scope = [diff.project_id, diff.base_run.id, diff.target_run.id, filter]
+  const header = [
+    "project_id",
+    "base_run_id",
+    "target_run_id",
+    "filter",
+    ...diffColumns,
+  ]
+  const lines = diffRowsForFilter(diff, filter).map((row) =>
+    [...scope, ...diffColumns.map((column) => row[column])]
+      .map(csvField)
+      .join(","),
+  )
+  return [header.join(","), ...lines, ""].join("\r\n")
+}
+
+export function serializeRunDiffJson(
+  diff: ProjectRunDiffPublic,
+  filter: RunDiffFilterKind,
+): string {
+  return JSON.stringify(
+    {
+      project_id: diff.project_id,
+      base_run: diff.base_run,
+      target_run: diff.target_run,
+      filter,
+      comparison_summary: diff.summary,
+      changes: diffRowsForFilter(diff, filter),
+    },
+    null,
+    2,
+  )
+}
