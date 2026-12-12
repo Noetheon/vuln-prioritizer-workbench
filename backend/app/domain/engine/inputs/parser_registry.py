@@ -11,6 +11,7 @@ from .parsers import (
     parse_grype_json,
     parse_nessus_xml,
     parse_openvas_xml,
+    parse_osv_json,
     parse_spdx_json,
     parse_trivy_json,
 )
@@ -46,6 +47,13 @@ INPUT_PARSER_DEFINITIONS: tuple[InputParserDefinition, ...] = (
         file_suffixes=(".json",),
         media_types=("application/json",),
         fixture_names=("grype_report.json",),
+    ),
+    InputParserDefinition(
+        name="osv-json",
+        parser=parse_osv_json,
+        file_suffixes=(".json",),
+        media_types=("application/json",),
+        fixture_names=("osv_report.json",),
     ),
     InputParserDefinition(
         name="dependency-check-json",

@@ -98,6 +98,22 @@ const TEST_IMPORT_CAPABILITIES: ImportFormatCapabilityPublic[] = [
   },
   {
     accepted_mime_types: ["application/json"],
+    best_for: "Dependency reports from Google OSV-Scanner.",
+    category: "scanner",
+    category_label: "Scanner exports",
+    context_support: "component-context",
+    example_snippet: "{\"results\":[]}",
+    expected_shape: "OSV-Scanner JSON report.",
+    extensions: [".json"],
+    input_type: "osv-json",
+    label: "OSV-Scanner JSON",
+    minimum_fields: ["results[].packages[].vulnerabilities[]"],
+    notes: ["Only entries with a CVE ID or CVE alias are imported."],
+    optional_fields: ["affected"],
+    short_description: "OSV-Scanner dependency report.",
+  },
+  {
+    accepted_mime_types: ["application/json"],
     best_for: "Container and SBOM exports from Grype.",
     category: "scanner",
     category_label: "Scanner exports",
@@ -229,6 +245,7 @@ test("import formats preserve exact supported input keys", () => {
     "cve-list",
     "generic-occurrence-csv",
     "trivy-json",
+    "osv-json",
     "grype-json",
     "cyclonedx-json",
     "spdx-json",
@@ -242,8 +259,8 @@ test("import formats preserve exact supported input keys", () => {
     TEST_SUPPORTED_FORMATS.map((format) => format.inputType),
     expectedInputTypes,
   )
-  assert.equal(TEST_SUPPORTED_FORMATS.length, 10)
-  const unsupported = ["osv-json", "ghsa-json", "sarif", "snyk-csv"]
+  assert.equal(TEST_SUPPORTED_FORMATS.length, 11)
+  const unsupported = ["ghsa-json", "sarif", "snyk-csv"]
   assert.equal(
     TEST_SUPPORTED_FORMATS.some((format) =>
       unsupported.includes(format.inputType),

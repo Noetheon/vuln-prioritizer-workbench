@@ -555,6 +555,39 @@
           "raw_severity": "8.8"
         }
       ]
+    },
+    "osv-json": {
+      "fixture": "data/input_fixtures/osv_report.json",
+      "top_level_kind": "object",
+      "raw_top_level_keys": [
+        "results"
+      ],
+      "target_kind": "lockfile",
+      "target_ref": "requirements.txt",
+      "expected_total_rows": 1,
+      "expected_occurrence_count": 1,
+      "expected_unique_cves": [
+        "CVE-2024-12345"
+      ],
+      "expected_non_cve_ids": [
+        "GHSA-2345-6789-cfgh"
+      ],
+      "expected_occurrences": [
+        {
+          "cve_id": "CVE-2024-12345",
+          "source_format": "osv-json",
+          "component_name": "demo-lib",
+          "component_version": "1.0.0",
+          "purl": null,
+          "package_type": "PyPI",
+          "file_path": "requirements.txt",
+          "dependency_path": null,
+          "fix_versions": [
+            "1.2.0"
+          ],
+          "raw_severity": "HIGH"
+        }
+      ]
     }
   },
   "vex_documents": {

@@ -1,0 +1,51 @@
+{
+  "results": [
+    {
+      "source": {
+        "path": "requirements.txt",
+        "type": "lockfile"
+      },
+      "packages": [
+        {
+          "package": {
+            "name": "demo-lib",
+            "ecosystem": "PyPI",
+            "version": "1.0.0"
+          },
+          "vulnerabilities": [
+            {
+              "id": "GHSA-2345-6789-cfgh",
+              "aliases": [
+                "CVE-2024-12345"
+              ],
+              "affected": [
+                {
+                  "package": {
+                    "name": "demo-lib",
+                    "ecosystem": "PyPI"
+                  },
+                  "ranges": [
+                    {
+                      "type": "ECOSYSTEM",
+                      "events": [
+                        {
+                          "introduced": "0"
+                        },
+                        {
+                          "fixed": "1.2.0"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "database_specific": {
+                "severity": "HIGH"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

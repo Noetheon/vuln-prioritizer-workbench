@@ -93,6 +93,7 @@ nav:
       - CVE List Import: cve-list-import.md
       - Generic Occurrence CSV Import: generic-occurrence-csv-import.md
       - Trivy JSON Import: trivy-json-import.md
+      - OSV-Scanner JSON Import: osv-json-import.md
       - Grype JSON Import: grype-json-import.md
       - CycloneDX JSON Import: cyclonedx-json-import.md
       - SPDX JSON Import: spdx-json-import.md

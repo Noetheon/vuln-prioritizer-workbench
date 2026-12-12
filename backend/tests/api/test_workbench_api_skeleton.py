@@ -131,7 +131,8 @@ def test_workbench_capabilities_contract_is_redacted(
     assert response.status_code == 200
     payload = response.json()
     assert payload["schema_version"] == "workbench-capabilities.v1"
-    assert len(payload["import_formats"]) == 10
+    assert len(payload["import_formats"]) == 11
+    assert "osv-json" in {item["input_type"] for item in payload["import_formats"]}
     assert len(payload["report_formats"]) == 10
     assert payload["upload_policy"]["max_upload_bytes"] > 0
     serialized = json.dumps(payload)

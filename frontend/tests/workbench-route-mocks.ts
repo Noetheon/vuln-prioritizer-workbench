@@ -79,12 +79,15 @@ type RouteWorkbenchShellOptions = {
   waivers?: WaiverPublic[]
 }
 
+export const osvFormatLabel = "OSV-Scanner JSON"
+
 export const mockWorkbenchCapabilities: WorkbenchCapabilitiesPublic = {
   schema_version: "workbench-capabilities.v1",
   import_formats: [
     importCapability("cve-list", "CVE list", "simple", "Simple inputs", [".txt", ".csv"]),
     importCapability("generic-occurrence-csv", "Generic occurrence CSV", "simple", "Simple inputs", [".csv"]),
     importCapability("trivy-json", "Trivy JSON", "scanner", "Scanner exports", [".json"]),
+    importCapability("osv-json", osvFormatLabel, "scanner", "Scanner exports", [".json"]),
     importCapability("grype-json", "Grype JSON", "scanner", "Scanner exports", [".json"]),
     importCapability(
       "cyclonedx-json",

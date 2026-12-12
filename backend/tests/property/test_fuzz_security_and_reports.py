@@ -311,3 +311,13 @@ def test_fuzz_run_diff_conservation_invariants(
     )
     assert s.finding_count_delta == s.target_finding_count - s.base_finding_count
     assert s.finding_count_delta == s.added_count - s.resolved_count
+
+
+@pytest.mark.property
+@FUZZ_SETTINGS
+@given(raw_bytes=st.binary(max_size=2048))
+def test_osv_json_rejects_malformed_bytes_with_typed_errors(raw_bytes: bytes) -> None:
+    try:
+        assert isinstance(_REGISTRY.parse("osv-json", raw_bytes, filename="osv.json"), list)
+    except ImporterError:
+        pass

@@ -22,7 +22,7 @@ auditable from source data, policy, and generated local artifacts.
 | Question | Answer |
 | --- | --- |
 | Best fit | Local security teams or maintainers who already have CVEs from scanners, SBOMs, advisories, or GitHub alerts and need a defensible triage queue. |
-| Inputs | CVE lists, Trivy, Grype, CycloneDX, SPDX, Dependency-Check, GitHub alerts, Nessus, OpenVAS, VEX, and asset context CSV. |
+| Inputs | CVE lists, Trivy, Grype, OSV-Scanner, CycloneDX, SPDX, Dependency-Check, GitHub alerts, Nessus, OpenVAS, VEX, and asset context CSV. |
 | Decision signals | CVSS, EPSS, CISA KEV, provider freshness, asset exposure, lifecycle state, waivers, and reviewed defensive ATT&CK/TTP context. |
 | Outputs | Technical Markdown, executive HTML, JSON/gzip, CSV, SARIF, OpenVEX, CycloneDX VEX, ATT&CK Navigator, and deterministic Evidence ZIP artifacts. |
 | Boundary | Local-first and single-user by default, with an optional team mode behind your own login proxy. Defensive prioritization only. No scanner, exploit runner, PoC generator, autopatcher, or AI CVE-to-ATT&CK mapper. |
@@ -129,6 +129,7 @@ cover every active import format:
 | CVE list | [CVE List Import](docs/cve-list-import.md) |
 | Generic occurrence CSV | [Generic Occurrence CSV Import](docs/generic-occurrence-csv-import.md) |
 | Trivy JSON | [Trivy JSON Import](docs/trivy-json-import.md) |
+| OSV-Scanner JSON | [OSV-Scanner JSON Import](docs/osv-json-import.md) |
 | Grype JSON | [Grype JSON Import](docs/grype-json-import.md) |
 | CycloneDX JSON | [CycloneDX JSON Import](docs/cyclonedx-json-import.md) |
 | SPDX JSON | [SPDX JSON Import](docs/spdx-json-import.md) |

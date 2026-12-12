@@ -119,7 +119,7 @@ def _parser() -> argparse.ArgumentParser:
     importer.add_argument(
         "--input-type",
         required=True,
-        help="Import format, for example trivy-json, grype-json, or cyclonedx-json.",
+        help="Import format, for example trivy-json, grype-json, osv-json, or cyclonedx-json.",
     )
     importer.add_argument("--create-project", action="store_true")
     importer.add_argument(
@@ -164,7 +164,7 @@ def _parser() -> argparse.ArgumentParser:
     ci_triage.add_argument(
         "--input-type",
         default="grype-json",
-        help="Input format (default: grype-json, e.g. trivy-json, cyclonedx-json, cve-list).",
+        help="Format (default: grype-json, e.g. trivy-json, osv-json, cyclonedx-json, cve-list).",
     )
     ci_triage.add_argument(
         "--project-name",

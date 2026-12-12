@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test"
+import { osvFormatLabel } from "./workbench-route-mocks"
 import { openWorkbench } from "./workbench-runtime-helpers"
 
 test("smoke: dashboard renders", async ({ page }) => {
@@ -30,7 +31,7 @@ test("smoke: imports renders", async ({ page }) => {
     page.getByRole("button", { name: /CycloneDX SBOM JSON/ }),
   ).toBeVisible()
   await expect(page.getByRole("button", { name: /Nessus XML/ })).toBeVisible()
-  await expect(page.getByRole("button", { name: /OSV JSON/ })).toHaveCount(0)
+  await expect(page.getByRole("button", { name: osvFormatLabel })).toBeVisible()
 
   await page.goto("/imports/formats")
   await expect(
@@ -39,7 +40,7 @@ test("smoke: imports renders", async ({ page }) => {
   await expect(page.getByLabel("Search formats")).toBeVisible()
   await expect(page.getByRole("button", { name: /CycloneDX SBOM JSON/ })).toBeVisible()
   await expect(page.getByRole("button", { name: /Nessus XML/ })).toBeVisible()
-  await expect(page.getByText("OSV JSON")).toHaveCount(0)
+  await expect(page.getByRole("button", { name: osvFormatLabel })).toBeVisible()
 })
 
 test("smoke: findings renders", async ({ page }) => {

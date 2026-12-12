@@ -1,3 +1,4 @@
+import { PackageSearch } from "lucide-react"
 import type { CSSProperties } from "react"
 import type { ImportInputType } from "@/lib/import-format-metadata"
 import { cn } from "@/lib/utils"
@@ -63,6 +64,8 @@ function ImportSourceGlyph({ inputType }: { inputType: ImportInputType }) {
       return <CsvOccurrenceGlyph />
     case "trivy-json":
       return <TrivyGlyph />
+    case "osv-json":
+      return <PackageSearch className="size-5" />
     case "grype-json":
       return <GrypeGlyph />
     case "dependency-check-json":

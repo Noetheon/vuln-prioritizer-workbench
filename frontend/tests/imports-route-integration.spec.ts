@@ -4,7 +4,7 @@ import type {
   AnalysisRunSummaryPublic,
   ReportPublic,
 } from "../src/api-client"
-import { mockProject, routeWorkbenchShell } from "./workbench-route-mocks"
+import { mockProject, osvFormatLabel, routeWorkbenchShell } from "./workbench-route-mocks"
 
 const runOne = importRun("run-1", "historical-import-one.txt", 2)
 const runTwo = importRun("run-2", "historical-import-two.txt", 4)
@@ -686,15 +686,17 @@ test("supported formats search and category filters stay constrained", async ({
   await expect(
     page.getByRole("heading", { name: "Supported formats" }),
   ).toBeVisible()
-  await expect(page.getByText("OSV JSON")).toHaveCount(0)
+  await expect(page.getByRole("button", { name: osvFormatLabel })).toBeVisible()
   await expect(page.getByText("GHSA")).toHaveCount(0)
   await expect(page.getByText("Snyk")).toHaveCount(0)
 
   const formatsTable = page.getByRole("table", {
     name: "Supported import formats",
   })
-  await expect(formatsTable.getByRole("row")).toHaveCount(11)
+  await expect(formatsTable.getByRole("row")).toHaveCount(12)
   await expect(formatsTable).toContainText("CycloneDX SBOM JSON")
+  await page.getByRole("button", { name: osvFormatLabel }).click()
+  await expect(page.getByRole("heading", { name: osvFormatLabel })).toBeVisible()
   await page.getByRole("button", { name: "Nessus XML" }).click()
   await expect(page.getByText(/Workbench does not scan networks/)).toBeVisible()
   await page.getByRole("button", { name: "OpenVAS XML" }).click()
@@ -714,12 +716,13 @@ test("supported formats search and category filters stay constrained", async ({
   ).toBeVisible()
   await expect(page.getByRole("heading", { name: "Nessus XML" })).toHaveCount(0)
   await page.getByRole("button", { name: "Clear search" }).click()
-  await expect(formatsTable.getByRole("row")).toHaveCount(11)
+  await expect(formatsTable.getByRole("row")).toHaveCount(12)
 
   await page.getByLabel("Search formats").fill("")
   await page.getByRole("combobox", { name: "Category" }).click()
   await page.getByRole("option", { name: "SBOM / dependency data" }).click()
   await expect(formatsTable).toContainText("CycloneDX SBOM JSON")
+  await expect(formatsTable).not.toContainText(osvFormatLabel)
   await expect(formatsTable).toContainText("SPDX SBOM JSON")
   await expect(formatsTable).not.toContainText("Nessus XML")
   await expect(
@@ -923,29 +926,52 @@ function reportArtifact(
   }
 }
 
-test("download full run diff beyond preview and export only filtered changes", async ({page})=>{
-  await routeWorkbenchShell(page, {projects:[mockProject], runs:[runOne,runTwo],
-    runSummaries:{[runTwo.id]:importRunSummary(runTwo,4)}})
-  await page.route("**/runs/diff?*",route=>route.fulfill({json:{
-    project_id:mockProject.id,base_run:runOne,target_run:runTwo,
-    summary:{added_count:51,resolved_count:1},
-    added:Array.from({length:51},(_,i)=>({change:"added",finding_id:"f"+i,cve_id:"CVE-2024-"+(1000+i),dedup_key:"key"+i})),
-    resolved:[{change:"resolved",finding_id:"gone",cve_id:"CVE-2024-9900",dedup_key:"=note"}],
-  }}))
+test("download full run diff beyond preview and export only filtered changes", async ({
+  page,
+}) => {
+  await routeWorkbenchShell(page, {
+    projects: [mockProject],
+    runs: [runOne, runTwo],
+    runSummaries: { [runTwo.id]: importRunSummary(runTwo, 4) },
+  })
+  await page.route("**/runs/diff?*", (route) =>
+    route.fulfill({
+      json: {
+        project_id: mockProject.id,
+        base_run: runOne,
+        target_run: runTwo,
+        summary: { added_count: 51, resolved_count: 1 },
+        added: Array.from({ length: 51 }, (_, i) => ({
+          change: "added",
+          finding_id: "f" + i,
+          cve_id: "CVE-2024-" + (1000 + i),
+          dedup_key: "key" + i,
+        })),
+        resolved: [
+          {
+            change: "resolved",
+            finding_id: "gone",
+            cve_id: "CVE-2024-9900",
+            dedup_key: "=note",
+          },
+        ],
+      },
+    }),
+  )
   await page.goto(`/imports/runs/${runTwo.id}?projectId=${mockProject.id}`)
-  await page.getByRole("tab",{name:"Review findings"}).click()
+  await page.getByRole("tab", { name: "Review findings" }).click()
   await expect(page.getByText(/Showing first 50 of 52/)).toBeVisible()
-  async function download(format:string){
-    const waiting=page.waitForEvent("download")
-    await page.getByRole("button",{name:"Export diff as "+format}).click()
-    const file=await waiting
-    const stream=await file.createReadStream()
+  async function download(format: string) {
+    const waiting = page.waitForEvent("download")
+    await page.getByRole("button", { name: "Export diff as " + format }).click()
+    const file = await waiting
+    const stream = await file.createReadStream()
     return (await import("node:stream/consumers")).text(stream)
   }
   expect(JSON.parse(await download("JSON")).changes).toHaveLength(52)
-  await page.getByRole("button",{name:"Resolved (1)"}).click()
-  const csv=await download("CSV")
-  expect(csv).toContain("\"'=note\"")
+  await page.getByRole("button", { name: "Resolved (1)" }).click()
+  const csv = await download("CSV")
+  expect(csv).toContain('"\'=note"')
   expect(csv).not.toContain("CVE-2024-1000")
   expect(csv.split("\r\n")).toHaveLength(3)
 })
