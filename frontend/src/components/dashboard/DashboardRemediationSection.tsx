@@ -99,7 +99,7 @@ export function DashboardRemediationSection({
             columns={columns}
             data={previewFindings}
             getRowKey={(finding) => finding.id}
-            minWidth="1060px"
+            minWidth="880px"
             tableClassName="table-fixed"
           />
         )}

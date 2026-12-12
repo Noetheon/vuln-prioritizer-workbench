@@ -253,7 +253,7 @@ export function providerFreshnessThresholdLabel(
 export function snapshotVerificationLabel(
   providerStatus: ProviderStatusPublic | null,
 ) {
-  return providerStatus?.snapshot.content_hash ? "Verified" : "Not recorded"
+  return providerStatus?.snapshot.content_hash?.trim() ? "Hash recorded" : "Not recorded"
 }
 
 export function buildProviderEvidenceFlowItems({

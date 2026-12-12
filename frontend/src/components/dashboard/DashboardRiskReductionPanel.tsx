@@ -499,6 +499,7 @@ function RiskPostureProjection({
           </span>
         </div>
       </div>
+      <span className="text-xs sm:hidden">Scroll horizontally to compare runs and projections.</span>
       <div className="dashboard-risk-posture-projection-chart">
         <svg
           aria-label="Scenario projection of open risk"
@@ -830,7 +831,7 @@ function RiskPostureReducers({
                   <RiskPostureSignalTags opportunity={opportunity} />
                 </div>
                 <span className="dashboard-risk-posture-reducer-context">
-                  {shortContextList(opportunity.business_services)}
+                  {opportunity.cve_id} · {shortContextList(opportunity.business_services)}
                 </span>
               </div>
               <span className="dashboard-risk-posture-reducer-track">

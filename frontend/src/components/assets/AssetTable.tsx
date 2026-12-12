@@ -40,7 +40,7 @@ export function AssetTable({
         data={assets}
         density="compact"
         getRowKey={(asset) => asset.id}
-        minWidth="1040px"
+        minWidth="880px"
       />
     </VpwTableCard>
   )

@@ -62,7 +62,7 @@ export function ProviderSourcesTable({
             data={rows}
             density="compact"
             getRowKey={(row) => row.id}
-            minWidth="1040px"
+            minWidth="900px"
           />
         )}
       </VpwTableCard>

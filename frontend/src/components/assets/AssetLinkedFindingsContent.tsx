@@ -15,7 +15,7 @@ import {
   VpwStatusBanner,
   VpwTableCard,
 } from "../vpw"
-import { assetFindingsHref, findingAssetLabel } from "./asset-model"
+import { assetFindingsHref } from "./asset-model"
 
 export function AssetLinkedFindingsContent({
   assetFindings,
@@ -58,11 +58,6 @@ export function AssetLinkedFindingsContent({
       id: "component",
     },
     {
-      cell: (finding) => findingAssetLabel(finding),
-      header: "Asset",
-      id: "asset",
-    },
-    {
       cell: (finding) => (
         <StatusLozenge
           label={labelize(finding.status)}
@@ -96,7 +91,13 @@ export function AssetLinkedFindingsContent({
           </Button>
         </div>
       }
-      title={`Findings for ${selectedAsset.name}`}
+      title={
+        assetFindingsLoading
+          ? "Loading findings…"
+          : assetFindingsError
+            ? "Linked findings"
+            : `${assetFindings.length} linked ${assetFindings.length === 1 ? "finding" : "findings"}`
+      }
     >
       {assetFindingsError ? (
         <VpwStatusBanner title="Asset findings unavailable" tone="critical">
@@ -128,7 +129,7 @@ export function AssetLinkedFindingsContent({
           data={assetFindings}
           density="compact"
           getRowKey={(finding) => finding.id}
-          minWidth="760px"
+          minWidth="560px"
         />
       ) : null}
     </VpwTableCard>

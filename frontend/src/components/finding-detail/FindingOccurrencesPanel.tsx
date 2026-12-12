@@ -3,7 +3,6 @@ import {
   VpwDataTable,
   VpwSurface,
   VpwSurfaceBody,
-  VpwSurfaceDescription,
   VpwSurfaceHeader,
   VpwSurfaceTitle,
 } from "@/components/vpw"
@@ -26,17 +25,19 @@ export function FindingOccurrencesPanel({
     >
       <VpwSurfaceHeader>
         <div className="finding-card-heading">
-          <div>
-            <VpwSurfaceDescription>Occurrence evidence</VpwSurfaceDescription>
-            <VpwSurfaceTitle>Occurrences</VpwSurfaceTitle>
-          </div>
-          <VpwBadge tone="info">{occurrences.length} source row(s)</VpwBadge>
+          <VpwSurfaceTitle>Occurrences</VpwSurfaceTitle>
+          <VpwBadge tone="info">
+            {occurrences.length} source {occurrences.length === 1 ? "row" : "rows"}
+          </VpwBadge>
         </div>
       </VpwSurfaceHeader>
       <VpwSurfaceBody>
         {occurrences.length > 0 ? (
           <>
             <FindingOccurrencesMobileList occurrences={occurrences} />
+            <p className="finding-occurrences-hint text-xs text-muted-foreground">
+              Scroll horizontally for ownership, fix versions and source details.
+            </p>
             <VpwDataTable
               caption="Occurrences table"
               className="finding-detail-table-wrap finding-occurrences-table"

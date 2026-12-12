@@ -138,7 +138,7 @@ export function snapshotId(providerStatus: ProviderStatusPublic | null) {
   return (
     stringValue(metadata.snapshot_id) ??
     providerStatus?.snapshot.id ??
-    "No snapshot ID recorded"
+    null
   )
 }
 

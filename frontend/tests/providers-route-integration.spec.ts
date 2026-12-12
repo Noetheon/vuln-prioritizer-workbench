@@ -142,6 +142,9 @@ test("providers route presents health-first data source diagnostics", async ({
     page.getByText("sha256:vpw-provider-snapshot").first(),
   ).toBeVisible()
   await expect(page.getByText("nvd-cache-hash").first()).toBeVisible()
+  await expect(page.getByText("Hash recorded", { exact: true })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Copy ID" })).toBeEnabled()
+  await expect(page.getByText("Verified", { exact: true })).toHaveCount(0)
 
   await page.getByRole("tab", { name: "Diagnostics" }).click()
   await expect(page.getByText("Runtime facts").first()).toBeVisible()
@@ -171,4 +174,21 @@ test("providers route presents health-first data source diagnostics", async ({
 
   await page.getByRole("link", { name: "Open Evidence Center" }).click()
   await expect(page).toHaveURL(/\/evidence/)
+})
+
+test("absent snapshot values cannot be copied or marked as recorded", async ({
+  page,
+}) => {
+  await routeWorkbenchShell(page, {
+    projects: [mockProject],
+    providerStatus: {
+      ...degradedProviderStatus,
+      snapshot: { mode: "live", missing: true },
+    },
+  })
+  await page.goto("/data-sources")
+  await page.getByRole("tab", { name: "Snapshot" }).click()
+  await expect(page.getByRole("button", { name: "Copy ID" })).toBeDisabled()
+  await expect(page.getByText("No content hash recorded")).toBeVisible()
+  await expect(page.getByText("Recorded", { exact: true })).toHaveCount(0)
 })

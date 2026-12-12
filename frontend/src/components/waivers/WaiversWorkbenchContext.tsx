@@ -95,8 +95,8 @@ export function WaiversContext({
             Expiring in 30 days · {expiringSoon}
           </Button>
           <span className="text-sm">
-            {activeWaivers} active · {acceptedFindings} accepted findings ·{" "}
-            {missingApprovals} missing approval
+            {activeWaivers} active · {acceptedFindings} accepted {acceptedFindings === "1" ? "finding" : "findings"} ·{" "}
+            {missingApprovals} missing {missingApprovals === 1 ? "approval" : "approvals"}
           </span>
         </VpwToolbarGroup>
       </VpwCommandPanel>

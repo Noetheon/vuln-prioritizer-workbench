@@ -37,8 +37,14 @@
   }
 
   .providers-context-strip .vpw-compact-metric {
-    --vpw-compact-metric-ratio: 4 / 1;
+    --vpw-compact-metric-ratio: auto;
+    max-height: none;
     min-height: 5.85rem;
+  }
+
+  .providers-context-strip .vpw-compact-metric__body strong {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .providers-warning-badge {

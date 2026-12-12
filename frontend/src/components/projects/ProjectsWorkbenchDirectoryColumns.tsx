@@ -61,7 +61,7 @@ export function buildProjectDirectoryColumns({
               <VpwBadge tone="success">Active</VpwBadge>
             ) : null}
           </div>
-          <p className="mt-1 line-clamp-2 text-sm text-[var(--vpw-text-secondary)]">
+          <p className="mt-1 whitespace-normal [overflow-wrap:anywhere] text-sm text-[var(--vpw-text-secondary)]">
             {project.description || "No description"}
           </p>
         </div>

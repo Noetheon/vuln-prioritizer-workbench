@@ -20,12 +20,16 @@ test("assets route uses inventory table with drawer modes", async ({
     projects: [mockProject],
   })
 
+  await page.setViewportSize({ width: 1366, height: 820 })
   await page.goto("/assets")
   await expect(
     page.getByRole("heading", { level: 2, name: "Asset register" }),
   ).toBeVisible()
   const assetsTable = page.getByRole("table", { name: "Assets table" })
   await expect(assetsTable).toContainText("build-host-1")
+  await expect(
+    assetsTable.locator("tbody tr").first().getByRole("button").last(),
+  ).toBeInViewport({ ratio: 1 })
   await expect(
     assetsTable.getByRole("button", {
       name: "View details for build-host-1, target host:build-host-1",
@@ -122,6 +126,12 @@ test("assets drawer remains usable on mobile", async ({ page }) => {
   await expect(page.getByRole("table", { name: "Assets table" })).toBeHidden()
   const assetsCards = page.getByRole("region", { name: "Assets table cards" })
   await expect(assetsCards).toBeVisible()
+  const search = await page
+    .getByLabel("Asset search", { exact: true })
+    .boundingBox()
+  const exposure = await page.getByLabel("Asset exposure filter").boundingBox()
+  if (!search || !exposure) throw new Error("Missing asset filters")
+  expect(exposure.y - search.y - search.height).toBeLessThan(64)
   await assetsCards
     .getByRole("article")
     .filter({ hasText: "build-host-1" })

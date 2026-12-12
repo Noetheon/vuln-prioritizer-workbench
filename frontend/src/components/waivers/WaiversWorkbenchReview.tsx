@@ -32,7 +32,7 @@ const ownerColumns: readonly VpwDataTableColumn<WaiverOwnerRollup>[] = [
     cell: (row) => (
       <div className="vpw-table-cell-stack">
         <strong
-          className="vpw-table-cell-primary vpw-table-cell-nowrap"
+          className="vpw-table-cell-primary whitespace-normal [overflow-wrap:anywhere]"
           title={row.owner}
         >
           {row.owner}

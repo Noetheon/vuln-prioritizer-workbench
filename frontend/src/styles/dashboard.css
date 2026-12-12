@@ -223,12 +223,11 @@
 .dashboard-queue-why {
   display: block;
   max-width: 44ch;
-  overflow: hidden;
+  overflow-wrap: anywhere;
   color: var(--vpw-text-secondary);
   font-size: 0.82rem;
   line-height: 1.35;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .dashboard-next-action {
@@ -275,7 +274,13 @@
   color: var(--vpw-blue);
 }
 
+.dashboard-analyst-layout .vpw-compact-metric {
+  --vpw-compact-metric-ratio: auto;
+  max-height: none;
+}
+
 .dashboard-risk-posture {
+  container-type: inline-size;
   --dashboard-risk-posture-critical-fill: color-mix(
     in srgb,
     var(--vpw-red) 12%,
@@ -976,10 +981,8 @@
 .dashboard-risk-posture-reducer-context {
   display: block;
   min-width: 0;
-  overflow: hidden;
+  overflow-wrap: anywhere;
   color: var(--vpw-text-muted);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .dashboard-risk-posture-reducer-tag--kev {
@@ -1013,7 +1016,25 @@
   }
 }
 
-@media (max-width: 1180px) {
+@container (max-width: 70rem) {
+  .dashboard-risk-posture-loading,
+  .dashboard-risk-posture-grid {
+    grid-template-columns: minmax(13rem, 0.42fr) minmax(0, 1fr);
+  }
+
+  .dashboard-risk-posture-reducers {
+    grid-column: 1 / -1;
+    border-left: 0;
+    border-top: 1px solid var(--dashboard-analyst-soft-border);
+    padding-inline: 0;
+  }
+
+  .dashboard-risk-posture-reducers ol {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
+  }
+}
+
+@container (max-width: 49rem) {
   .dashboard-risk-posture-loading,
   .dashboard-risk-posture-grid {
     grid-template-columns: minmax(0, 1fr);

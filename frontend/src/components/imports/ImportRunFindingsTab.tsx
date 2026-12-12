@@ -56,9 +56,7 @@ export function FindingsTab({
     <div className="flex flex-col gap-4">
       <VpwPanel className="flex flex-col gap-4">
         <VpwSectionHeader
-          description={`This run created ${summary.created_findings ?? 0} and updated ${
-            summary.updated_findings ?? 0
-          } findings. Open Triage with project context preserved to review and prioritize the results.`}
+          description="The counts below refer to this run. Open Triage to review findings across the project."
           title="Findings are ready for triage"
         />
         <VpwKeyValueList

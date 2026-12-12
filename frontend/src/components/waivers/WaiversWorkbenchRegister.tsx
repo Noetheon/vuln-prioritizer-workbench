@@ -127,7 +127,7 @@ export function WaiverRegister({
           onSearchChange={setRegisterSearch}
           searchClassName="vpw-filter-field--md"
           searchLabel="Risk acceptance search"
-          searchPlaceholder="Scope, owner, reason"
+          searchPlaceholder="Scope or owner"
           searchTitle="Search"
           searchValue={registerSearch}
         >
@@ -187,7 +187,7 @@ export function WaiverRegister({
               Refresh
             </Button>
           }
-          description={`${filteredWaivers.length} of ${waivers.length} decisions`}
+          description={`${filteredWaivers.length} of ${waivers.length} ${waivers.length === 1 ? "decision" : "decisions"}`}
           className="waivers-register-card"
           title="Decision register"
         >
@@ -239,7 +239,7 @@ export function WaiverRegister({
                 />
               }
               getRowKey={(waiver) => waiver.id}
-              minWidth="1080px"
+              minWidth="900px"
               tableClassName="table-fixed"
             />
           )}

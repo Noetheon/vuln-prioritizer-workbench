@@ -39,10 +39,10 @@ export function FindingDetailContext({
   const governanceStatus = findingGovernanceStatus(finding)
   const governanceNote = findingGovernanceActionNote(finding)
   const due = slaDueSummary(finding)
-  const recommendationSummary = compactFindingText(
-    `${action.title}. Validate affected assets, then record the fix path in Triage.`,
-    150,
-  )
+  const recommendationSummary =
+    action.title === "Recommended remediation"
+      ? recommendedAction
+      : `${action.title}. Validate affected assets, then record the fix path in Triage.`
   const riskMetrics: MetricStripMetric[] = [
     {
       description: governanceStatus

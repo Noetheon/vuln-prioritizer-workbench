@@ -31,6 +31,7 @@ test("dashboard renders risk reduction opportunities across breakpoints", async 
 
   for (const viewport of [
     { height: 900, width: 1440 },
+    { height: 820, width: 1366 },
     { height: 844, width: 390 },
   ]) {
     await page.setViewportSize(viewport)
@@ -44,6 +45,9 @@ test("dashboard renders risk reduction opportunities across breakpoints", async 
     await expect(panel.getByLabel("Open work KPIs")).toContainText("Overdue")
     await expect(panel.getByText("Scenario projection")).toBeVisible()
     await expect(panel.getByText("Top risk reducers")).toBeVisible()
+    expect(
+      await panel.evaluate((node) => node.scrollWidth - node.clientWidth),
+    ).toBeLessThanOrEqual(1)
     await expect(panel.getByText("projected")).toBeVisible()
     await expect(panel.getByText("target", { exact: true })).toBeVisible()
     await expect(panel.getByText(/accepted \(/)).toBeVisible()

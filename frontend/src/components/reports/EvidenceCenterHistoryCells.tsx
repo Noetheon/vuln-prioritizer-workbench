@@ -77,7 +77,7 @@ export function ReportVerificationCell({ label }: { label: string }) {
 }
 
 export function ReportChecksumCell({ report }: { report: ReportPublic }) {
-  const checksum = `${report.sha256.slice(0, 12)}...`
+  const checksum = `${report.sha256.slice(0, 12)}…`
 
   return (
     <TooltipProvider>

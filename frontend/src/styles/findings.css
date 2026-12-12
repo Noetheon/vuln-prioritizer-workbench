@@ -35,6 +35,7 @@
 
 .findings-triage-overview {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   border: 1px solid var(--findings-analyst-border);
   border-radius: var(--vpw-radius-xl);
@@ -45,7 +46,9 @@
 
 .findings-triage-overview__actions {
   display: flex;
-  flex: none;
+  min-width: 0;
+  max-width: 100%;
+  flex: 0 1 auto;
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 0.5rem;
@@ -854,7 +857,7 @@
   }
 
   .findings-filter-field--views {
-    flex: 0 0 7.5rem;
+    flex: 0 0 8.5rem;
   }
 
   .findings-saved-view-options--segmented {

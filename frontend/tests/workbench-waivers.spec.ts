@@ -98,6 +98,27 @@ test("workbench waiver workflow keeps accepted risk visible", async ({
   await expect(waiversTable).toContainText("risk-owner")
   await expect(waiversTable).toContainText("Active")
   await expect(waiversTable).toContainText("CAB-064")
+  await page.setViewportSize({ width: 1366, height: 820 })
+  const filters = page.locator(
+    ".waivers-filter-bar :is(.vpw-filter-field, .vpw-field)",
+  )
+  await expect(filters).toHaveCount(6)
+  const gaps = await filters.evaluateAll((fields) => {
+    const boxes = fields.map((field) => field.getBoundingClientRect())
+    return boxes.slice(1).map((box, i) => box.left - boxes[i].right)
+  })
+  expect(Math.min(...gaps)).toBeGreaterThan(0)
+  expect(
+    await waiversTable.evaluate(
+      (table) => table.scrollWidth - table.clientWidth,
+    ),
+  ).toBeLessThanOrEqual(1)
+
+  const rollup = page.getByRole("region", { name: "Accepted risk owner rollup" })
+  await expect(rollup).toBeVisible()
+  expect(
+    await rollup.evaluate((frame) => frame.scrollWidth - frame.clientWidth),
+  ).toBeLessThanOrEqual(1)
 
   const findingsResponse = await page.request.get(
     `/api/v1/projects/${project.id}/findings/?sort=cve`,

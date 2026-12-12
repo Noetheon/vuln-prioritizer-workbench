@@ -47,18 +47,25 @@ export function ProviderSnapshotDetails({
   providerStatus,
   rows,
 }: ProviderSnapshotDetailsProps) {
-  const [copied, setCopied] = useState(false)
-  const currentSnapshotId = snapshotId(providerStatus)
-  const snapshotChecksum =
-    providerStatus?.snapshot.content_hash ?? "No content hash recorded"
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">(
+    "idle",
+  )
+  const id = snapshotId(providerStatus)?.trim()
+  const currentSnapshotId = id || "No snapshot ID recorded"
+  const snapshotChecksum = providerStatus?.snapshot.content_hash?.trim()
   const generatedAt =
     providerStatus?.snapshot.generated_at ?? providerStatus?.snapshot.created_at
   const verification = snapshotVerificationLabel(providerStatus)
 
-  function copySnapshotId() {
-    void navigator.clipboard?.writeText(currentSnapshotId)
-    setCopied(true)
-    window.setTimeout(() => setCopied(false), 1600)
+  async function copySnapshotId() {
+    if (!id) return
+    try {
+      await navigator.clipboard.writeText(id)
+      setCopyState("copied")
+    } catch {
+      setCopyState("failed")
+    }
+    window.setTimeout(() => setCopyState("idle"), 1600)
   }
 
   return (
@@ -67,13 +74,22 @@ export function ProviderSnapshotDetails({
         <VpwSectionHeader
           actions={
             <div className="flex flex-wrap gap-2">
-              <Button onClick={copySnapshotId} type="button" variant="outline">
-                {copied ? (
+              <Button
+                disabled={!id}
+                onClick={copySnapshotId}
+                type="button"
+                variant="outline"
+              >
+                {copyState === "copied" ? (
                   <Check aria-hidden="true" data-icon="inline-start" />
                 ) : (
                   <Copy aria-hidden="true" data-icon="inline-start" />
                 )}
-                {copied ? "Copied ID" : "Copy ID"}
+                {copyState === "copied"
+                  ? "Copied ID"
+                  : copyState === "failed"
+                    ? "Copy failed"
+                    : "Copy ID"}
               </Button>
               <Button
                 onClick={onRefreshProviderStatus}
@@ -84,7 +100,11 @@ export function ProviderSnapshotDetails({
               </Button>
             </div>
           }
-          description="Recorded provider snapshot used for deterministic and reproducible evidence."
+          description={
+            id
+              ? "Provider snapshot available for evidence replay."
+              : "No snapshot ID was recorded for the current provider data."
+          }
           eyebrow="Snapshot"
           title="Snapshot audit summary"
         />
@@ -109,11 +129,11 @@ export function ProviderSnapshotDetails({
             value={selectedSources(providerStatus)}
           />
           <SummaryItem
-            label="Verification"
+            label="Content hash"
             value={
               <StatusLozenge
                 label={verification}
-                status={verification === "Verified" ? "succeeded" : "unknown"}
+                status={snapshotChecksum ? "open" : "unknown"}
               />
             }
           />
@@ -127,11 +147,14 @@ export function ProviderSnapshotDetails({
             eyebrow="Recorded snapshot details"
             title="Reproducibility record"
           />
-          <VpwChecksum
-            label="Content hash"
-            value={snapshotChecksum}
-            verified={Boolean(providerStatus?.snapshot.content_hash)}
-          />
+          {snapshotChecksum ? (
+            <VpwChecksum label="Content hash" value={snapshotChecksum} />
+          ) : (
+            <SummaryItem
+              label="Content hash"
+              value="No content hash recorded"
+            />
+          )}
           <VpwKeyValueList
             columns={2}
             items={[

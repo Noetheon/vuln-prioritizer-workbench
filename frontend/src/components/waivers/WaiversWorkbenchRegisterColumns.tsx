@@ -45,7 +45,7 @@ export function buildWaiverRegisterColumns({
       cell: (waiver) => {
         const scope = waiverScopeLines(waiver)
         return (
-          <div className="grid min-w-44 gap-0.5">
+          <div className="grid min-w-0 gap-0.5 whitespace-normal [overflow-wrap:anywhere]">
             <strong className="text-sm text-[var(--vpw-text-primary)]">
               {scope.primary}
             </strong>
@@ -62,7 +62,7 @@ export function buildWaiverRegisterColumns({
       },
       header: "Scope",
       id: "scope",
-      width: "17%",
+      width: "15%",
     },
     {
       cell: (waiver) => (
@@ -78,7 +78,7 @@ export function buildWaiverRegisterColumns({
       cell: (waiver) => (
         <div className="vpw-table-cell-stack">
           <strong
-            className="vpw-table-cell-primary vpw-table-cell-nowrap"
+            className="vpw-table-cell-primary whitespace-normal [overflow-wrap:anywhere]"
             title={waiver.owner}
           >
             {waiver.owner}
@@ -90,7 +90,7 @@ export function buildWaiverRegisterColumns({
       ),
       header: "Owner",
       id: "owner",
-      width: "13%",
+      width: "12%",
     },
     {
       cell: (waiver) => (
@@ -101,7 +101,7 @@ export function buildWaiverRegisterColumns({
       ),
       header: "State",
       id: "state",
-      width: "12%",
+      width: "10%",
     },
     {
       cell: (waiver) => (
@@ -113,14 +113,14 @@ export function buildWaiverRegisterColumns({
             {daysLabel(waiver.days_remaining)}
           </span>
           <span className="vpw-table-cell-secondary">
-            Review due {formatDate(waiver.review_at)}
+            {waiver.review_at ? `Review due ${formatDate(waiver.review_at)}` : "Review date not recorded"}
           </span>
         </div>
       ),
       className: "min-w-0",
       header: "Review / Expiry",
       id: "lifecycle",
-      width: "13%",
+      width: "12%",
     },
     {
       cell: (waiver) => (
@@ -142,7 +142,7 @@ export function buildWaiverRegisterColumns({
       ),
       header: "Matched findings",
       id: "matched-findings",
-      width: "11%",
+      width: "12%",
     },
     {
       cell: (waiver) => (
@@ -159,7 +159,7 @@ export function buildWaiverRegisterColumns({
       className: "min-w-0",
       header: "Evidence",
       id: "evidence",
-      width: "11%",
+      width: "12%",
     },
     {
       cell: (waiver) => (
@@ -173,14 +173,14 @@ export function buildWaiverRegisterColumns({
       header: "Actions",
       headerClassName: "text-right",
       id: "actions",
-      className: "min-w-[8.5rem] text-right align-middle",
-      width: "8.5rem",
+      className: "min-w-[10rem] text-right align-middle",
+      width: "10rem",
     },
   ]
 
   return columns.map((column) => ({
     ...column,
-    className: cn("px-3", column.className),
+    className: cn("px-2", column.className),
     headerClassName: cn("whitespace-normal px-3", column.headerClassName),
   }))
 }

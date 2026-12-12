@@ -191,6 +191,7 @@ export function EvidenceCenterTabs({
 
       <TabsContent className="mt-0 flex flex-col gap-4" value="manifest">
         <EvidenceLifecycle
+          currentStateSelected={currentStateSelected}
           activeReportFormat={activeReportFormat}
           reportActionsEnabled={reportActionsEnabled}
           reports={reports}
@@ -228,7 +229,7 @@ export function EvidenceCenterTabs({
               ? "Every report generated for this project, newest first. The Run column names the import or recorded state each report covers."
               : "Previously generated reports for the selected run."
           }
-          panelEyebrow="Generated artifact history"
+          panelEyebrow={currentStateSelected ? "Project" : "Import run"}
           panelTitle="Generated artifact history"
           reports={currentStateSelected ? historyReports : reports}
           reportsLoading={

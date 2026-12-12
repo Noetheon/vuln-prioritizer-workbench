@@ -117,6 +117,13 @@ test("Evidence Center run context stays compact on mobile", async ({ page }) => 
   expect(metrics.position).toBe("static")
   expect(metrics.right).toBeLessThanOrEqual(metrics.viewportWidth + 1)
   expect(metrics.height).toBeLessThanOrEqual(360)
+  const values = page.locator(".evidence-run-context-facts strong")
+  await expect(values).toHaveCount(4)
+  expect(
+    await values.evaluateAll((items) =>
+      items.every((item) => item.scrollWidth <= item.clientWidth + 1),
+    ),
+  ).toBe(true)
 })
 
 test("Evidence Center reports on the current project state by default", async ({
@@ -187,6 +194,10 @@ test("Evidence Center reports on the current project state by default", async ({
   await expect(
     page.getByRole("status").filter({ hasText: "Current project state" }),
   ).toContainText("with their current status and priority")
+
+  await page.getByRole("tab", { name: "Manifest & Verification" }).click()
+  await expect(page.getByText("1. Project scope selected")).toBeVisible()
+  await expect(page.getByText(/Select a completed import run before/)).toHaveCount(0)
 
   // The history spans the project, naming the run each report covers.
   await page.getByRole("tab", { name: "History" }).click()

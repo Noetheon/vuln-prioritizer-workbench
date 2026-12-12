@@ -27,6 +27,33 @@
     max-width: 100%;
   }
 
+  @media (max-width: 640px) {
+    .assets-inventory-shell .assets-filter-bar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+    }
+
+    .assets-filter-bar .vpw-filter-field--search {
+      grid-column: 1 / -1;
+    }
+
+    .assets-filter-bar .vpw-filter-bar__controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+
+    .assets-filter-bar .vpw-filter-field--sm {
+      grid-column: 1 / -1;
+      width: 100%;
+    }
+
+    .assets-filter-bar .vpw-button {
+      padding-inline: 0.45rem;
+    }
+  }
+
   .asset-drawer {
     display: flex;
     flex-direction: column;

@@ -40,8 +40,7 @@ export function PolicyRoute() {
   return (
     <VpwPageStack>
       <VpwCommandPanel
-        description="A finding is Critical when it is on the CISA KEV list, or when its EPSS and CVSS both reach the Critical thresholds; High and Medium need either one. Its SLA due date is the time the Workbench first saw it plus the SLA target of its priority. Saving a new version re-evaluates the project's findings."
-        eyebrow="Priority policy"
+        description="CISA KEV or both Critical thresholds trigger Critical priority. High and Medium require either threshold. SLA time starts when the finding is first seen."
         title={selectedProject.name}
       />
       <ProjectPolicyCard projectId={selectedProjectId} />

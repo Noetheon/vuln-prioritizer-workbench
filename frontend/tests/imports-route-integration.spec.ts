@@ -138,6 +138,7 @@ test("run detail tabs show triage CTA, imported evidence, and compact diagnostic
   )
   await page.getByRole("tab", { name: "Review findings" }).click()
   await expect(page.getByText("Findings are ready for triage")).toBeVisible()
+  await expect(page.getByText(/counts below refer to this run/)).toBeVisible()
   await expect(page.getByRole("link", { name: "Open Triage" })).toHaveAttribute(
     "href",
     `/triage?projectId=${mockProject.id}`,
@@ -697,6 +698,7 @@ test("supported formats search and category filters stay constrained", async ({
   await page.getByRole("button", { name: "Nessus XML" }).click()
   await expect(page.getByText(/Workbench does not scan networks/)).toBeVisible()
   await page.getByRole("button", { name: "OpenVAS XML" }).click()
+  await expect(page.getByRole("heading", { name: "OpenVAS XML" })).toBeInViewport()
   await expect(
     page.getByText(/Parsed locally from supplied exports/),
   ).toBeVisible()

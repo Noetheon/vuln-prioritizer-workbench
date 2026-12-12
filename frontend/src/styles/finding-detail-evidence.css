@@ -65,7 +65,7 @@
 
 .finding-detail-tab-trigger {
   position: relative;
-  min-width: 104px;
+  min-width: max-content;
   border-radius: var(--vpw-radius-md);
   color: var(--vpw-text-muted);
   font-size: 0.82rem;
@@ -218,7 +218,20 @@
   box-shadow: none;
 }
 
+.finding-occurrences-hint {
+  display: none;
+}
+
+@media (min-width: 641px) {
+  @container (max-width: 74rem) {
+    .finding-occurrences-hint {
+      display: block;
+    }
+  }
+}
+
 .finding-occurrences-card {
+  container-type: inline-size;
   min-width: 0;
   max-width: 100%;
   overflow: hidden;

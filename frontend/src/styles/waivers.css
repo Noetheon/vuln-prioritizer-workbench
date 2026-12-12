@@ -92,6 +92,7 @@
 
   .waivers-review-row__header {
     display: flex;
+    flex-wrap: wrap;
     min-width: 0;
     align-items: center;
     gap: 0.5rem;
@@ -102,8 +103,8 @@
     color: var(--vpw-text-primary);
     font-size: 0.9rem;
     line-height: 1.3;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+    white-space: normal;
   }
 
   .waivers-review-row__main p {
@@ -141,8 +142,12 @@
     font-size: 0.82rem;
     font-weight: 600;
     line-height: 1.35;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .waivers-governance-panel {
+    container-type: inline-size;
   }
 
   .waivers-owner-rollup-table {
@@ -245,5 +250,52 @@
     .waivers-review-row {
       grid-template-columns: 1fr;
     }
+  }
+}
+
+@container (max-width: 70rem) {
+  .waivers-governance-panel .waivers-governance-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.waivers-workbench .waivers-filter-bar {
+  display: grid;
+  grid-template-columns: minmax(9rem, 1.4fr) minmax(0, 5fr) auto;
+  overflow: visible;
+  scrollbar-gutter: auto;
+  gap: 0.625rem;
+}
+
+.waivers-filter-bar .vpw-filter-bar__controls {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.waivers-filter-bar .vpw-filter-field,
+.waivers-filter-bar .vpw-field {
+  min-width: 0;
+  max-width: none;
+  width: 100%;
+}
+
+@media (max-width: 1279px) {
+  .waivers-workbench .waivers-filter-bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .waivers-filter-bar .vpw-filter-field--search {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 760px) {
+  .waivers-workbench .waivers-filter-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .waivers-filter-bar .vpw-filter-bar__controls {
+    display: contents;
   }
 }

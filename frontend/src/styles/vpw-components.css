@@ -379,6 +379,23 @@
     -webkit-line-clamp: 1;
   }
 
+  @media (max-width: 640px) {
+    .imports-page-shell .vpw-command-panel .vpw-compact-metric {
+      --vpw-compact-metric-ratio: auto;
+      max-height: none;
+    }
+
+    .imports-page-shell .vpw-command-panel .vpw-compact-metric__body small {
+      display: block;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  :is(.providers-context-strip, .dashboard-analyst-layout, .evidence-run-context-facts, .waivers-kpi-strip) .vpw-compact-metric__body small {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+
   @container (min-width: 20rem) {
     .vpw-compact-metric__icon {
       width: 1.85rem;

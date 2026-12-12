@@ -35,12 +35,12 @@ export function buildAssetColumns({
         <Button
           aria-label={assetSelectionLabel(asset)}
           aria-current={selectedAssetId === asset.id ? "true" : undefined}
-          className="h-auto max-w-full justify-start whitespace-normal break-all px-2 py-1 text-left"
+          className="h-auto max-w-full justify-start whitespace-normal [overflow-wrap:anywhere] px-2 py-1 text-left"
           onClick={() => openAssetDrawer("detail", asset)}
           type="button"
           variant="ghost"
         >
-          <span className="grid min-w-40 gap-0.5">
+          <span className="grid min-w-0 gap-0.5">
             <span className="font-semibold text-[var(--vpw-text-primary)]">
               {asset.name}
             </span>
@@ -52,10 +52,10 @@ export function buildAssetColumns({
           </span>
         </Button>
       ),
-      className: "min-w-44",
+      className: "min-w-0",
       header: "Asset / target ref",
       id: "asset",
-      width: "18%",
+      width: "21%",
     },
     {
       cell: (asset) => (
@@ -69,7 +69,7 @@ export function buildAssetColumns({
       className: "min-w-32",
       header: "Service / Owner",
       id: "service-owner",
-      width: "14%",
+      width: "17%",
     },
     {
       cell: (asset) => (
@@ -146,11 +146,11 @@ export function buildAssetColumns({
           startEditAsset={startEditAsset}
         />
       ),
-      className: "min-w-[9rem] text-right",
+      className: "min-w-[6.25rem] text-right",
       header: "Actions",
       headerClassName: "text-right",
       id: "actions",
-      width: "9rem",
+      width: "6.25rem",
     },
   ]
 }

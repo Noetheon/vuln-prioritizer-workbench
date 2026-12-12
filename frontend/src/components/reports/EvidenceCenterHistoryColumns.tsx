@@ -65,7 +65,7 @@ export function buildReportHistoryColumns({
         ),
         header: "Time",
         id: "time",
-        width: "17%",
+        width: "14%",
       },
       {
         cell: (report) => reportHistoryAction(report),
@@ -78,7 +78,7 @@ export function buildReportHistoryColumns({
         className: "min-w-52",
         header: "Artifact",
         id: "artifact",
-        width: "22%",
+        width: "21%",
       },
       {
         cell: (report) => (
@@ -115,7 +115,7 @@ export function buildReportHistoryColumns({
         ),
         header: "Run",
         id: "run",
-        width: "8%",
+        width: "12%",
       },
       actionColumn({
         onDownload,

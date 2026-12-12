@@ -59,6 +59,7 @@ export function buildFindingOccurrenceColumns(): readonly VpwDataTableColumn<Fin
       ),
       header: "Owner",
       id: "owner",
+      width: "8rem",
     },
     {
       cell: (occurrence) => (
