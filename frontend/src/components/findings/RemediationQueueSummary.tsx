@@ -1,9 +1,10 @@
+import { VpwSummaryItem } from "@/components/vpw/VpwSummaryItem"
 import { Link } from "@/lib/router"
 import { FileDown, Upload } from "lucide-react"
 import type { ProjectPublic } from "@/api-client"
 import { Button } from "@/components/ui/button"
 import { selectedProjectRouteSearch } from "@/workbench/selected-project-search"
-import { VpwCommandPanel, VpwToolbarGroup, VpwSection } from "@/components/vpw"
+import { VpwCommandPanel, VpwSection } from "@/components/vpw"
 
 import type { RemediationQueueProps } from "./RemediationQueue"
 
@@ -58,7 +59,7 @@ export function RemediationQueueSummary({
     <VpwSection>
       <VpwCommandPanel
         actions={
-          <div className="findings-triage-overview__actions">
+          <>
             <Button asChild size="sm" variant="outline">
               <Link search={projectSearch} to="/evidence">
                 <FileDown aria-hidden="true" className="mr-1.5" size={14} />
@@ -71,9 +72,9 @@ export function RemediationQueueSummary({
                 Import findings
               </Link>
             </Button>
-          </div>
+          </>
         }
-        className="findings-triage-overview"
+        variant="register"
         title={
           available
             ? `${totalCount} ${scope === "filtered" ? "matching" : "open"} ${totalCount === 1 ? "finding" : "findings"}`
@@ -82,33 +83,23 @@ export function RemediationQueueSummary({
               : "Open work"
         }
       >
-        <VpwToolbarGroup>
-          {shortcuts.map(({ label, count, apply }) => (
-            <Button
-              key={label}
-              data-priority={label.toLowerCase()}
-              className="triage-shortcut"
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={!available || count === 0}
-              onClick={apply}
-            >
-              <span className="sr-only">Filter by </span>
-              {label}{" "}
-              <strong className="tabular-nums">
-                {available ? (
-                  count
-                ) : (
-                  <>
-                    <span aria-hidden="true">—</span>
-                    <span className="sr-only">unavailable</span>
-                  </>
-                )}
-              </strong>
-            </Button>
-          ))}
-        </VpwToolbarGroup>
+        {shortcuts.map(({ label, count, apply }) => (
+          <VpwSummaryItem
+            key={label}
+            label={label}
+            value={available ? count : "—"}
+            ariaLabel={`Filter by ${label} ${available ? count : "unavailable"}`}
+            disabled={!available || count === 0}
+            onClick={apply}
+            tone={
+              !available || !count
+                ? undefined
+                : label === "Critical"
+                  ? "critical"
+                  : "warning"
+            }
+          />
+        ))}
       </VpwCommandPanel>
     </VpwSection>
   )

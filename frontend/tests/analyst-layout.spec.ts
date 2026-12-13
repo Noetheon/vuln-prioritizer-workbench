@@ -138,3 +138,30 @@ test("the import target stays unambiguous when project names share a prefix", as
     ).toHaveAttribute("href", `/imports/new?projectId=${project.id}`)
   }
 })
+
+test("compact decision filters expose the count, reset and the first result", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await routeWorkbenchShell(page, {
+    projects: [mockProject],
+    waivers: [{ ...mockWaiver, approval_ref: null, ticket_url: null }],
+  })
+  await page.goto("/risk-acceptance")
+  const toggle = page.getByRole("button", { name: /^Filters/ })
+  const view = page.getByRole("combobox", { name: "Risk acceptance view" })
+  await expect(toggle).toHaveAttribute("aria-expanded", "false")
+  await expect(
+    page.getByRole("heading", { name: "Decision register" }),
+  ).toBeInViewport()
+  await page.getByRole("button", { name: /without approval reference/ }).click()
+  await expect(toggle).toHaveText("Filters (1)")
+  await toggle.click()
+  await expect(view).toBeVisible()
+  await page
+    .getByRole("button", { name: "Reset risk acceptance filters" })
+    .click()
+  await expect(toggle).toHaveText("Filters")
+  await toggle.click()
+  await expect(view).toBeHidden()
+})

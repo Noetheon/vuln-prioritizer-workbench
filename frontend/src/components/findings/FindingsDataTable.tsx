@@ -53,7 +53,7 @@ export function FindingsDataTable({
           data={findings}
           density="standard"
           getRowKey={(finding) => finding.id}
-          minWidth="860px"
+          minWidth="892px"
           mobileCards={false}
           tableClassName="table-fixed"
         />

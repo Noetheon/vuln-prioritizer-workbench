@@ -44,6 +44,51 @@ Examples: Triage, Assets, Risk Acceptance, Projects directory.
 - Secondary content: unframed sections or panels, not another decorative card
   wall.
 
+### Register commands and workflow
+
+Overview, Projects, Settings and the three operational registers share `VpwCommandPanel variant="register"`.
+Use its title for scope, `VpwSummaryItem` children for counts and the actions
+slot for commands. Keep warning tone independent of selection. An interactive
+item is a button with a meaningful accessible name. Use `pressed` for toggles,
+keep a selected zero-count toggle reversible and make reset reachable.
+Never substitute zero for an unavailable count.
+
+| Surface | Scope and next action | Follow-up |
+| --- | --- | --- |
+| Overview | Project and data freshness | Import or generate evidence, review risk and open the queue. |
+| Projects | Project count and aggregate open findings | Create, select or configure a project. |
+| Workspace Settings | Backend, provider and evidence status | Run diagnostics or inspect data sources. |
+| Triage | Open or matching findings, then severity, KEV and overdue filters | Sort one column, inspect a finding, then return to the same filters. |
+| Assets | Matching assets out of inventory, exposure and linked findings | Filter, group by service or inspect the linked findings. |
+| Risk Acceptance | Active decisions and project-wide deadline counts | Narrow the decision register. Compare the review queue with owner totals. |
+| Priority Policy | Project and saved version | Edit a priority row, review field changes, then discard or explicitly save. |
+
+Use `VpwTableCard` and `VpwDataTable` for both governance projections.
+Each sortable field has a separate header, one labelled control and a cell.
+Only the active header carries `aria-sort`. Keep IDs readable, show version
+under component name and preserve quick view and full detail as separate actions.
+
+### Policy editor
+
+Use one `ProjectPolicyCard` on the policy route and in project configuration.
+Keep priority, rule, EPSS, CVSS and SLA together. The low fallback has no
+editable thresholds. Display hours and their duration side by side.
+Keep the version and the consequence of saving visible. Defaults preview a
+draft. Save is explicit and unavailable for an unchanged or invalid form.
+
+### Visual acceptance
+
+- Inspect the rendered page at 2560×1289, 1440, 1280, 714 and 390×844.
+  Include a long component version, a long project name and nonzero counts.
+- At 2560 compare both register edges to the shell. At 1280 inspect full
+  CVE identifiers, individual header alignment and both action buttons.
+- At 714 verify the project controls move below the title and commands
+  wrap as a group. At 390 check the first result before scrolling.
+- Exercise sorting in both directions, filter reset, keyboard focus, loading,
+  errors, unavailable data, validation and draft discard in isolated tests.
+- Check dark and light screenshots. Inspect deliberate changes before
+  updating demo baselines. Never commit live project screenshots.
+
 ### Detail Routes
 
 Examples: Finding detail, import run detail.

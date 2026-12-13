@@ -1,7 +1,10 @@
 import type { ProjectPublic, ProviderStatusPublic } from "@/api-client"
 import { VpwCommandPanel } from "@/components/vpw"
 import type { ProviderFreshnessSummary } from "@/lib/provider-format"
-import { DashboardContextActions } from "./DashboardContextActions"
+import {
+  DashboardContextActions,
+  DashboardFreshness,
+} from "./DashboardContextActions"
 
 type DashboardContextBarProps = {
   demoWorkspaceEnabled: boolean
@@ -38,29 +41,31 @@ export function DashboardContextBar({
 }: DashboardContextBarProps) {
   return (
     <VpwCommandPanel
-      className="dashboard-context-bar"
-      description="Prioritized vulnerability operations for this project."
-      eyebrow="Security Operations"
+      variant="register"
       title={
         effectiveSelectedProject
           ? effectiveSelectedProject.name
           : "No project selected"
       }
+      actions={
+        <DashboardContextActions
+          demoWorkspaceEnabled={demoWorkspaceEnabled}
+          demoWorkspacePending={demoWorkspacePending}
+          hasFindings={hasFindings}
+          hasProjects={effectiveProjects.length > 0}
+          isManagedDemoWorkspace={isManagedDemoWorkspace}
+          onCreateProject={onCreateProject}
+          onLoadDemoWorkspace={onLoadDemoWorkspace}
+          onRefresh={onRefresh}
+          onResetDemoWorkspace={onResetDemoWorkspace}
+          selectedProjectId={selectedProjectId}
+        />
+      }
     >
-      <DashboardContextActions
-        demoWorkspaceEnabled={demoWorkspaceEnabled}
-        demoWorkspacePending={demoWorkspacePending}
+      <DashboardFreshness
         effectiveProviderStatus={effectiveProviderStatus}
         freshness={freshness}
-        hasFindings={hasFindings}
-        hasProjects={effectiveProjects.length > 0}
-        isManagedDemoWorkspace={isManagedDemoWorkspace}
-        onCreateProject={onCreateProject}
-        onLoadDemoWorkspace={onLoadDemoWorkspace}
-        onRefresh={onRefresh}
-        onResetDemoWorkspace={onResetDemoWorkspace}
         providerStatusLoading={providerStatusLoading}
-        selectedProjectId={selectedProjectId}
       />
     </VpwCommandPanel>
   )

@@ -16,8 +16,7 @@ import {
   VpwPageContainer,
   VpwSection,
   VpwStatusBanner,
-  VpwToolbar,
-  VpwToolbarGroup,
+  VpwCommandPanel,
 } from "../vpw"
 import { AssetDrawer } from "./AssetDrawer"
 import { AssetInventoryShell } from "./AssetFilters"
@@ -112,21 +111,19 @@ export function AssetsWorkbench(state: AssetsWorkbenchProps) {
   return (
     <VpwPageContainer className="assets-workbench vpw-page-stack px-0 py-0">
       <VpwSection>
-        <div className="assets-overview flex flex-wrap items-center justify-between gap-3">
-          {!state.assetsUnavailable && (
-            <AssetSummaryCards
-              assetSummary={state.assetSummary}
-              unassigned={
-                state.assets.filter((asset) => !asset.owner?.trim()).length
-              }
-              exposure={state.assetExposureFilter}
-              setExposure={state.setAssetExposureFilter}
-              total={state.assetRecordsTotal}
-              loading={state.assetsLoading || state.projectLoading}
-            />
-          )}
-          <VpwToolbar label="Asset actions" variant="plain">
-            <VpwToolbarGroup className="asset-actions">
+        <VpwCommandPanel
+          variant="register"
+          title={
+            <span role="status">
+              {state.assetsUnavailable
+                ? "Assets unavailable"
+                : state.assetsLoading || state.projectLoading
+                  ? "Loading assets…"
+                  : `${state.assetSummary.total} of ${state.assetRecordsTotal} ${state.assetRecordsTotal === 1 ? "asset" : "assets"}`}
+            </span>
+          }
+          actions={
+            <>
               <Button
                 disabled={state.projects.length === 0}
                 onClick={() => state.openAssetDrawer("create")}
@@ -160,9 +157,22 @@ export function AssetsWorkbench(state: AssetsWorkbenchProps) {
                 <Activity aria-hidden="true" data-icon="inline-start" />
                 Refresh
               </Button>
-            </VpwToolbarGroup>
-          </VpwToolbar>
-        </div>
+            </>
+          }
+        >
+          {!state.assetsUnavailable &&
+            !state.assetsLoading &&
+            !state.projectLoading && (
+              <AssetSummaryCards
+                assetSummary={state.assetSummary}
+                unassigned={
+                  state.assets.filter((asset) => !asset.owner?.trim()).length
+                }
+                exposure={state.assetExposureFilter}
+                setExposure={state.setAssetExposureFilter}
+              />
+            )}
+        </VpwCommandPanel>
       </VpwSection>
 
       {state.assetsError ? (

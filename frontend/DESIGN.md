@@ -128,8 +128,9 @@ work surfaces:
 - Section title: 16-20px, semibold.
 - Card title: 14-16px, semibold.
 - Body: 14px for dense product copy, 16px for explanatory route copy.
-- Labels and table headers: 12px, semibold/bold, uppercase only for stable
-  metadata labels.
+- Table headers and filter labels use sentence case, the shared sans face and
+  `--vpw-label-size` (13px). Compact queue headers and mobile field labels
+  may use 12px. Keep uppercase for short stable metadata.
 - Mono: CVE IDs, checksums, manifest paths, run IDs, and provider identifiers.
 
 Avoid viewport-scaled typography. Text must wrap cleanly inside buttons, cards,
@@ -151,6 +152,24 @@ tables, sidebars, banners, and mobile panels.
   selected item details, evidence or history.
 - Do not nest cards inside cards. Use panels, dividers, or key-value lists for
   secondary grouping inside a card.
+
+## Shared layout tokens
+
+| Token | Owner and use |
+| --- | --- |
+| `--vpw-container-max`, `--vpw-container-padding` | AppShell aligns the title and every work surface to the same edges. |
+| `--vpw-work-gap` | Page stack and adjacent tools, 14–20px. |
+| `--vpw-command-inset` | Shared register inset, 14–20px with a compact phone override. |
+| `--vpw-action-height` | 36px minimum for primary commands. Labels can wrap when space is limited. |
+| `--vpw-label-size` | Table headings, filters and compact commands. |
+| `--vpw-bg-card`, `--vpw-bg-panel`, `--vpw-border-default` | Panel, contextual inset and separator in either color scheme. |
+| `--vpw-bg-warning`, `--vpw-bg-critical` | Meaningful counts with a readable label and value. Zero stays neutral. |
+
+Use `styles/tokens.css` for theme values, `styles/layout-tokens.css` for
+responsive space, and `styles/vpw-components.css` for shared behavior.
+Resolve widths from the containing pane. Keep form inputs proportional to
+their data and allow only the table region to scroll horizontally.
+A pinned action column needs separation only while content can pass beneath it.
 
 ## Read/Write Analyst Patterns
 

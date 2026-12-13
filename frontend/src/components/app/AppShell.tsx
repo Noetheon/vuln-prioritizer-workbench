@@ -139,8 +139,8 @@ export function AppShell({
         />
 
         <main className="flex h-dvh min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-          <header className="shrink-0 bg-[var(--vpw-bg-app)] pt-5 pb-3 sm:pt-6 sm:pb-4">
-            <div className="vpw-page-container flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <header className="shrink-0 bg-[var(--vpw-bg-app)] pt-3 pb-1 sm:pt-6 sm:pb-4">
+            <div className="vpw-page-container flex min-w-0 flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
               <div className="flex min-w-0 items-start gap-3 sm:flex-1">
                 <AppShellMobileNav
                   activePath={activePath}
@@ -157,7 +157,7 @@ export function AppShell({
                   <h1 className="text-2xl font-semibold leading-tight text-[var(--vpw-text-primary)] sm:text-[1.625rem]">
                     {title}
                   </h1>
-                  <p className="mt-1 max-w-[52rem] text-sm leading-5 text-[var(--vpw-text-muted)] sm:leading-6">
+                  <p className="max-sm:sr-only mt-1 max-w-[52rem] text-sm leading-5 text-[var(--vpw-text-muted)] sm:leading-6">
                     {description}
                   </p>
                 </div>

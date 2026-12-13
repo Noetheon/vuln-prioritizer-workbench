@@ -33,27 +33,6 @@
   letter-spacing: 0;
 }
 
-.findings-triage-overview {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1rem;
-  border: 1px solid var(--findings-analyst-border);
-  border-radius: var(--vpw-radius-xl);
-  padding: var(--vpw-panel-padding);
-  background: var(--vpw-bg-card);
-  box-shadow: none;
-}
-
-.findings-triage-overview__actions {
-  display: flex;
-  min-width: 0;
-  max-width: 100%;
-  flex: 0 1 auto;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 0.5rem;
-}
-
 .findings-analyst-summary {
   position: relative;
   overflow: hidden;
@@ -78,7 +57,7 @@
 .findings-filter-card__inner {
   display: grid;
   gap: 0.85rem;
-  padding: 0.85rem;
+  padding: 1rem;
 }
 
 .findings-filter-grid,
@@ -110,8 +89,11 @@
   gap: 0.375rem;
 }
 
-.findings-filter-label {
-  font-size: 0.75rem;
+.findings-filter-card .findings-filter-label {
+  font-family: inherit;
+  font-size: var(--vpw-label-size);
+  font-weight:650;
+  text-transform:none;
   line-height: 1rem;
 }
 
@@ -283,15 +265,16 @@
   gap: 0.35rem;
 }
 
+.finding-primary-cell .finding-cve-link {
+  font-weight:650;
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+}
+.findings-filter-card .vpw-search-control__input {height:2.5rem;}
+.findings-filter-actions .vpw-button {font-size:.875rem;}
 .finding-component-name {
-  display: block;
-  min-width: 0;
-  overflow: hidden;
-  color: var(--vpw-text-secondary);
-  font-size: 0.82rem;
-  font-weight: 650;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
 }
 
 .finding-meta-tags,
@@ -327,35 +310,37 @@
   overflow-wrap: break-word;
 }
 
-/* Two sort controls in one header, for columns that were merged. */
-.finding-sort-pair {
-  display: flex;
-  min-width: 0;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 0.25rem;
+.finding-table-scroll-shell {
+  container: queue / inline-size;
 }
 
-/* Tighter cells so the queue fits a 1,280 px laptop screen. */
-.findings-queue-panel .vpw-table-cell,
-.findings-queue-panel .vpw-table-header-cell {
-  padding-inline: 0.65rem;
+.findings-queue-panel :is(.vpw-table-cell, .vpw-table-header-cell) {
+  padding-inline: clamp(.3rem, 0.9cqi, .875rem);
 }
-
-/* The row actions stay in view when the queue scrolls sideways; the
-   shadow hints at the columns beneath them. */
 .findings-queue-panel .finding-actions-column {
-  position: sticky;
-  right: calc(-1 * var(--vpw-table-frame-padding, 0.25rem));
-  z-index: 1;
-  background: var(--vpw-bg-card);
-  box-shadow: -10px 0 12px -12px
-    color-mix(in srgb, var(--vpw-text-primary) 55%, transparent);
+  padding-inline: .5rem;
 }
 
-.findings-queue-panel .finding-actions-header {
-  z-index: 2;
-  background: color-mix(in srgb, var(--vpw-bg-panel) 84%, var(--vpw-bg-card));
+@container queue (width < 69rem) {
+  .findings-queue-panel :is(.vpw-table-cell, .vpw-table-header-cell) { padding-inline: .3rem; }
+  .findings-queue-panel .vpw-table-sort-button { gap: .15rem; padding-inline: 0; margin-left:0; }
+  .findings-queue-panel .vpw-table-header-cell {font-size:.75rem;}
+  .finding-primary-cell .finding-cve-link {font-size:.8125rem;}
+  .findings-queue-panel .vpw-table-sort-button__icon {width:.75rem;}
+  .findings-queue-panel .remediation-subtext {font-size:.75rem;}
+}
+@container queue (width < 56.25rem) {
+  .findings-queue-panel .finding-actions-column {
+    position: sticky;
+    right: 0;
+    z-index: 1;
+    background: var(--vpw-bg-card);
+    border-inline-start: 1px solid var(--vpw-border-default);
+  }
+  .findings-queue-panel .finding-actions-header {
+    z-index: 2;
+    background: var(--vpw-bg-panel);
+  }
 }
 
 /* Bulk actions follow the reader down a long page while rows are chosen. */
@@ -821,9 +806,6 @@
 }
 
 @media (max-width: 1180px) {
-  .findings-triage-overview__actions {
-    justify-content: flex-start;
-  }
 
   .findings-filter-actions {
     margin-left: 0;
@@ -921,44 +903,6 @@
   }
 }
 
-@media (max-width: 560px) {
-  .findings-triage-overview__actions .vpw-button {
-    flex: 1 1 100%;
-  }
-}
-
-.findings-remediation-layout .findings-triage-overview {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  padding: .8rem 1rem;
-  gap: .6rem 1rem;
-}
-.findings-triage-overview .vpw-command-panel__header { display: contents; }
-.findings-triage-overview .vpw-command-panel__copy { flex: 0 1 auto; }
-.findings-triage-overview .vpw-command-panel__body { border: 0; padding: 0; margin: 0; }
-.findings-triage-overview .vpw-command-panel__actions { order: 2; margin-left: auto; }
-.findings-triage-overview .triage-shortcut {
-  font-size: .875rem;
-  padding-inline: .65rem;
-  box-shadow: none;
-}
-.findings-triage-overview .triage-shortcut:disabled {
-  border-color: transparent;
-  background: transparent;
-  color: var(--vpw-text-muted);
-  opacity: 1;
-}
-.findings-triage-overview .triage-shortcut:enabled {
-  background: var(--vpw-bg-warning);
-  border-color: var(--vpw-amber);
-  font-weight: 650;
-}
-.findings-triage-overview .triage-shortcut[data-priority=critical]:enabled {
-  border-color: var(--vpw-red);
-  background: var(--vpw-bg-critical);
-}
-.findings-triage-overview .triage-shortcut:enabled:hover { text-decoration: underline; }
 .findings-queue-panel .vpw-table-cell,
 .findings-queue-panel .vpw-table-header-cell { padding-block: .5rem; }
 .findings-queue-panel :is(.finding-primary-cell,.finding-asset-cell,.finding-owner-cell,.finding-status-cell) { gap: .16rem; }
@@ -973,10 +917,6 @@
   .findings-filter-card .findings-filter-field--views { flex-basis: 100%; }
   .findings-filter-card[data-expanded=false] .findings-filter-grid > :not(.findings-filter-field--search,.mobile-filter-toggle,.findings-filter-asset),
   .findings-filter-card[data-expanded=false] .findings-filter-advanced { display: none; }
-  .findings-triage-overview .vpw-command-panel__actions { margin-left: 0; width: 100%; }
-  .findings-triage-overview__actions { justify-content: flex-start; gap: .35rem; }
-  .findings-triage-overview__actions .vpw-button { flex: 1 1 auto; font-size: .8rem; padding-inline: .375rem; }
-  .findings-triage-overview .triage-shortcut { padding-inline: .4rem; font-size: .8rem; gap: .2rem; }
   .findings-filter-card__inner { padding: .7rem; }
   .findings-queue-panel .vpw-table-card__header { flex-direction: row; flex-wrap: wrap; gap: .5rem; }
   .findings-queue-panel .vpw-table-card__description { display: none; }

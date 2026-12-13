@@ -535,7 +535,7 @@ const workbenchRoutes: readonly EvidenceRoute[] = [
         page.getByRole("heading", {
           exact: true,
           level: 2,
-          name: "Decision deadlines",
+          name: /active decision/,
         }),
       ).toBeVisible({ timeout: 15_000 })
       const waiverRegister = page.locator(

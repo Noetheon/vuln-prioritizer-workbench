@@ -1,13 +1,9 @@
+import { VpwSummaryItem } from "@/components/vpw/VpwSummaryItem"
 import { Link } from "@/lib/router"
-import { AlertTriangle, ExternalLink, Plus } from "lucide-react"
+import { ExternalLink, Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { selectedProjectRouteSearch } from "@/workbench/selected-project-search"
-import {
-  VpwCommandPanel,
-  VpwSection,
-  VpwToolbar,
-  VpwToolbarGroup,
-} from "@/components/vpw"
+import { VpwCommandPanel, VpwSection } from "@/components/vpw"
 import type { WaiversWorkbenchProps } from "./waivers-workbench-model"
 
 type WaiverMetricValues = Pick<WaiversWorkbenchProps, "waiversLoading"> & {
@@ -45,80 +41,68 @@ export function WaiversContext({
   const projectSearch = selectedProjectRouteSearch(selectedProjectId)
 
   return (
-    <VpwSection className="waivers-command-section">
+    <VpwSection>
       <VpwCommandPanel
+        variant="register"
         actions={
-          <VpwToolbar
-            className="waivers-command-actions"
-            label="Risk Acceptance actions"
-            variant="plain"
-          >
-            <VpwToolbarGroup className="waivers-command-actions__group">
-              <Button
-                disabled={projectListLoading || projects.length === 0}
-                onClick={() => openWaiverDrawer("create")}
-                type="button"
-              >
-                <Plus aria-hidden="true" data-icon="inline-start" />
-                Record accepted risk
-              </Button>
-              <Button asChild variant="outline">
-                <Link
-                  search={{ ...projectSearch, status: "accepted" }}
-                  to="/triage"
-                >
-                  <ExternalLink aria-hidden="true" data-icon="inline-start" />
-                  Open accepted findings
-                </Link>
-              </Button>
-            </VpwToolbarGroup>
-          </VpwToolbar>
-        }
-        title="Decision deadlines"
-        description="Project totals · Select a count to narrow the register."
-      >
-        <VpwToolbarGroup>
-          {missingApprovals > 0 && !waiversLoading && (
+          <>
             <Button
+              disabled={projectListLoading || projects.length === 0}
+              onClick={() => openWaiverDrawer("create")}
               type="button"
-              className="missing-evidence"
-              aria-pressed={evidenceView === "missing"}
-              onClick={() =>
-                setEvidenceView(evidenceView === "missing" ? "all" : "missing")
-              }
-              variant="outline"
             >
-              <AlertTriangle aria-hidden="true" />
-              {missingApprovals}{" "}
-              {missingApprovals === 1 ? "decision" : "decisions"} without
-              approval reference or ticket
+              <Plus aria-hidden="true" data-icon="inline-start" />
+              Record accepted risk
             </Button>
-          )}
-          <Button
-            type="button"
-            aria-pressed={view === "needs-review"}
-            variant="outline"
-            disabled={waiversLoading}
+            <Button asChild variant="outline">
+              <Link
+                search={{ ...projectSearch, status: "accepted" }}
+                to="/triage"
+              >
+                <ExternalLink aria-hidden="true" data-icon="inline-start" />
+                View accepted
+              </Link>
+            </Button>
+          </>
+        }
+        title={
+          waiversLoading
+            ? "Loading decisions…"
+            : `${activeWaivers} active ${activeWaivers === 1 ? "decision" : "decisions"}`
+        }
+      >
+        {missingApprovals > 0 && !waiversLoading && (
+          <VpwSummaryItem
+            label="Missing reference"
+            value={missingApprovals}
+            tone="warning"
+            ariaLabel={`${missingApprovals} ${missingApprovals === 1 ? "decision" : "decisions"} without approval reference or ticket`}
+            title="No approval reference or ticket"
+            pressed={evidenceView === "missing"}
             onClick={() =>
-              setView(view === "needs-review" ? "all" : "needs-review")
+              setEvidenceView(evidenceView === "missing" ? "all" : "missing")
             }
-          >
-            Review due · {reviewDue}
-          </Button>
-          <Button
-            type="button"
-            aria-pressed={view === "expiring"}
-            variant="outline"
-            disabled={waiversLoading}
-            onClick={() => setView(view === "expiring" ? "all" : "expiring")}
-          >
-            Expiring in 30 days · {expiringSoon}
-          </Button>
-          <span className="text-sm">
-            {activeWaivers} active · {acceptedFindings} accepted{" "}
-            {acceptedFindings === "1" ? "finding" : "findings"}
-          </span>
-        </VpwToolbarGroup>
+          />
+        )}
+        <VpwSummaryItem
+          label="Review due"
+          ariaLabel={`Review due · ${reviewDue}`}
+          value={reviewDue}
+          disabled={waiversLoading}
+          pressed={view === "needs-review"}
+          onClick={() =>
+            setView(view === "needs-review" ? "all" : "needs-review")
+          }
+        />
+        <VpwSummaryItem
+          label="Expiring in 30 days"
+          ariaLabel={`Expiring in 30 days · ${expiringSoon}`}
+          value={expiringSoon}
+          disabled={waiversLoading}
+          pressed={view === "expiring"}
+          onClick={() => setView(view === "expiring" ? "all" : "expiring")}
+        />
+        <VpwSummaryItem label="Accepted findings" value={acceptedFindings} />
       </VpwCommandPanel>
     </VpwSection>
   )

@@ -209,7 +209,7 @@ export function RemediationQueueFilters({
             <VpwSearchInput
               id={ownerServiceSearchId}
               onChange={(e) => setOwnerServiceDraft(e.target.value)}
-              placeholder="Owner or service"
+              placeholder="Name or team"
               value={ownerServiceDraft}
             />
           </label>

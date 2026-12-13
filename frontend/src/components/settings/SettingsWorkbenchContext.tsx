@@ -3,12 +3,7 @@ import { useState } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { ExternalLink, RefreshCw } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import {
-  VpwCommandPanel,
-  VpwSection,
-  VpwToolbar,
-  VpwToolbarGroup,
-} from "@/components/vpw"
+import { VpwCommandPanel, VpwSection } from "@/components/vpw"
 import { workbenchApiUrl } from "@/lib/runtime-config"
 import { selectedProjectRouteSearch } from "@/workbench/selected-project-search"
 import { SettingsStatusGrid } from "./SettingsStatusGrid"
@@ -47,47 +42,45 @@ export function SettingsContext({
   return (
     <VpwSection aria-label="Workspace settings">
       <VpwCommandPanel
-        className="settings-context-panel"
+        variant="register"
         actions={
-          <VpwToolbar label="Settings actions" variant="plain">
-            <VpwToolbarGroup>
-              <Button
-                className="cursor-pointer"
-                disabled={isRefreshing}
-                onClick={handleRefresh}
-                type="button"
-                variant="outline"
-              >
-                <RefreshCw
-                  className={`mr-1.5 size-4 ${isRefreshing ? "animate-spin" : ""}`}
-                />
-                {isRefreshing ? "Scanning..." : "Run Diagnostics"}
-              </Button>
+          <>
+            <Button
+              className="cursor-pointer"
+              disabled={isRefreshing}
+              onClick={handleRefresh}
+              type="button"
+              variant="outline"
+            >
+              <RefreshCw
+                className={`mr-1.5 size-4 ${isRefreshing ? "animate-spin" : ""}`}
+              />
+              {isRefreshing ? "Scanning..." : "Run Diagnostics"}
+            </Button>
 
-              {apiDocsUrl ? (
-                <Button asChild variant="outline">
-                  <a
-                    className="inline-flex cursor-pointer items-center"
-                    href={apiDocsUrl}
-                    rel="noreferrer"
-                    target="_blank"
-                  >
-                    API Explorer
-                    <ExternalLink className="ml-1.5 size-3.5 opacity-60" />
-                  </a>
-                </Button>
-              ) : null}
-
+            {apiDocsUrl ? (
               <Button asChild variant="outline">
-                <Link
-                  search={selectedProjectRouteSearch(selectedProjectId)}
-                  to="/data-sources"
+                <a
+                  className="inline-flex cursor-pointer items-center"
+                  href={apiDocsUrl}
+                  rel="noreferrer"
+                  target="_blank"
                 >
-                  View data sources
-                </Link>
+                  API Explorer
+                  <ExternalLink className="ml-1.5 size-3.5 opacity-60" />
+                </a>
               </Button>
-            </VpwToolbarGroup>
-          </VpwToolbar>
+            ) : null}
+
+            <Button asChild variant="outline">
+              <Link
+                search={selectedProjectRouteSearch(selectedProjectId)}
+                to="/data-sources"
+              >
+                View data sources
+              </Link>
+            </Button>
+          </>
         }
         title="Connection status"
       >

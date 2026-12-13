@@ -1,11 +1,7 @@
 import { FolderKanban, SlidersHorizontal } from "lucide-react"
 import { ProjectPolicyCard } from "../../components/projects/ProjectPolicyCard"
 import { Button } from "../../components/ui/button"
-import {
-  VpwCommandPanel,
-  VpwEmptyState,
-  VpwPageStack,
-} from "../../components/vpw"
+import { VpwEmptyState, VpwPageStack } from "../../components/vpw"
 import { Link } from "../../lib/router"
 import { useWorkbenchContext } from "../WorkbenchContext"
 
@@ -31,7 +27,9 @@ export function PolicyRoute() {
           ariaLabel="No project selected"
           description="Each project has its own priority policy. Select or create a project first."
           icon={<SlidersHorizontal aria-hidden="true" className="size-5" />}
-          title={projectListLoading ? "Loading projects" : "No project selected"}
+          title={
+            projectListLoading ? "Loading projects" : "No project selected"
+          }
         />
       </VpwPageStack>
     )
@@ -39,11 +37,10 @@ export function PolicyRoute() {
 
   return (
     <VpwPageStack>
-      <VpwCommandPanel
-        description="CISA KEV or both Critical thresholds trigger Critical priority. High and Medium require either threshold. SLA time starts when the finding is first seen."
-        title={selectedProject.name}
+      <ProjectPolicyCard
+        projectName={selectedProject.name}
+        projectId={selectedProjectId}
       />
-      <ProjectPolicyCard projectId={selectedProjectId} />
     </VpwPageStack>
   )
 }

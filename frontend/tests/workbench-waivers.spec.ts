@@ -114,7 +114,9 @@ test("workbench waiver workflow keeps accepted risk visible", async ({
     ),
   ).toBeLessThanOrEqual(1)
 
-  const rollup = page.getByRole("region", { name: "Accepted risk owner rollup" })
+  const rollup = page.getByRole("region", {
+    name: "Accepted risk owner rollup",
+  })
   await expect(rollup).toBeVisible()
   expect(
     await rollup.evaluate((frame) => frame.scrollWidth - frame.clientWidth),
@@ -258,7 +260,9 @@ test("workbench governance rollups show service risk and accepted-risk debt", as
   await expect(
     page.getByRole("combobox", { exact: true, name: "Project" }),
   ).toContainText(projectName)
-  await expect(page.getByText("Governance overview")).toBeVisible()
+  await expect(
+    page.getByRole("region", { name: "Governance overview" }),
+  ).toBeVisible()
   await expect(page.getByText("Review queue").first()).toBeVisible()
   await expect(page.getByText("Owner rollup").first()).toBeVisible()
   await expect(page.getByText("checkout").first()).toBeVisible()

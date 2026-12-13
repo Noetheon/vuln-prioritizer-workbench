@@ -1,3 +1,4 @@
+import { VpwSummaryItem } from "@/components/vpw/VpwSummaryItem"
 import {
   totalOpenFindings,
   type ProjectsWorkbenchProps,
@@ -7,14 +8,19 @@ export function ProjectMetrics({
   projects,
   projectSummaryById,
 }: Pick<ProjectsWorkbenchProps, "projects" | "projectSummaryById">) {
-  if (projects.length < 2) return null
+  if (!projects.length) return null
   const total = totalOpenFindings(projects, projectSummaryById)
   return (
-    <p role="status" className="text-sm tabular-nums">
-      {projects.length} projects ·{" "}
-      {total === null
-        ? "Open count unavailable for some projects"
-        : `Open findings: ${total}`}
-    </p>
+    <span role="status">
+      <VpwSummaryItem
+        label="Open findings"
+        value={total ?? "Unavailable"}
+        title={
+          total === null
+            ? "Open count unavailable for some projects"
+            : undefined
+        }
+      />
+    </span>
   )
 }

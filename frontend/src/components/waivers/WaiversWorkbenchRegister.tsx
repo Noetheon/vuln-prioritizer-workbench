@@ -91,13 +91,14 @@ export function WaiverRegister({
       waivers,
     ],
   )
-  const hasRegisterFilters =
-    registerView !== "all" ||
-    evidenceView !== "all" ||
-    findingView !== "all" ||
-    ownerView !== "all" ||
-    scopeTypeView !== "all" ||
-    registerSearch.trim().length > 0
+  const filterCount = [
+    registerView,
+    evidenceView,
+    findingView,
+    ownerView,
+    scopeTypeView,
+  ].filter((value) => value !== "all").length
+  const hasRegisterFilters = filterCount > 0 || registerSearch.trim().length > 0
   const resetRegisterFilters = () => {
     setRegisterView("all")
     setEvidenceView("all")
@@ -118,6 +119,7 @@ export function WaiverRegister({
       <VpwSection className="waivers-register-filter-section">
         <VpwFilterBar
           className="waivers-filter-bar"
+          compactFilterCount={filterCount}
           actions={
             <Button
               aria-label="Reset risk acceptance filters"

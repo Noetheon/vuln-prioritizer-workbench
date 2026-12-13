@@ -4,6 +4,22 @@ These components install the shared Vuln Prioritizer Workbench product patterns 
 
 Use them when refactoring routes in later passes so Dashboard, Findings, Finding Detail, and Evidence Center share the same containers, cards, badges, tables, and product states.
 
+### Register example
+
+```tsx
+<VpwCommandPanel variant="register" title={scope} actions={commands}>
+  <VpwSummaryItem label="Overdue" value={count} onClick={filterOverdue}
+    disabled={count === 0} tone={count ? "warning" : undefined} />
+  <VpwSummaryItem label="Linked findings" value={linked ?? "Unavailable"} />
+</VpwCommandPanel>
+```
+
+Follow this with the filter controls and `VpwTableCard`. Each command and
+metric uses the shared container layout, including the narrow split pane.
+Provide `pressed` only for reversible toggles. Keep filter logic, formatted
+values and loading state in the feature. Use `VpwCommandPanel` in its standard
+mode for longer explanatory content or a wizard step.
+
 Current design direction: `frontend/DESIGN.md` defines the VPW Precision Light
 Analyst designset. `frontend/VPW_PAGE_PATTERNS.md` is the implementation
 contract for route type, component choice, and the no-new-local-pattern rule.

@@ -6,6 +6,7 @@ import {
   VpwEmptyState,
   VpwField,
   VpwFilterBar,
+  VpwPanel,
   VpwSection,
   VpwSearchControl,
   VpwSelectControl,
@@ -162,136 +163,138 @@ export function AssetInventoryShell({
   ].filter((f) => f.value)
   return (
     <VpwSection className="assets-inventory-shell">
-      <VpwFilterBar
-        className="assets-filter-bar"
-        actions={
-          <Button
-            aria-label="Reset asset filters"
-            disabled={!assetHasActiveFilters}
-            onClick={clearAssetFilters}
-            type="button"
-            variant="outline"
-          >
-            <RotateCcw aria-hidden="true" />
-            Reset
-          </Button>
-        }
-        onSearchChange={setAssetSearchFilter}
-        searchClassName="vpw-filter-field--md"
-        searchLabel="Asset search"
-        searchPlaceholder="Asset, target, service or owner"
-        searchTitle="Asset"
-        searchValue={assetSearchFilter}
-      >
-        <VpwField className="vpw-filter-field--sm" label="Exposure">
-          <VpwSelectControl
-            ariaLabel="Asset exposure filter"
-            onValueChange={setAssetExposureFilter}
-            options={exposureFilterOptions}
-            value={assetExposureFilter}
-          />
-        </VpwField>
-        <Button
-          type="button"
-          ref={more}
-          variant="outline"
-          aria-expanded={expanded}
-          aria-controls="asset-more"
-          onClick={() => setExpanded(!expanded)}
-        >
-          {expanded ? "Fewer filters" : "More filters"}
-          {applied.length > 0 ? ` (${applied.length})` : ""}
-        </Button>
-        <fieldset className="asset-switch" aria-label="Inventory view">
-          <Button
-            size="sm"
-            variant="ghost"
-            type="button"
-            aria-pressed={!grouped}
-            onClick={() => setGrouped(false)}
-          >
-            Assets
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            type="button"
-            ref={view}
-            aria-pressed={grouped}
-            onClick={() => setGrouped(true)}
-          >
-            By service
-          </Button>
-        </fieldset>
-      </VpwFilterBar>
-      <fieldset
-        id="asset-more"
-        className="min-w-0"
-        aria-label="Additional asset filters"
-        hidden={!expanded}
-        onKeyDown={(event) => {
-          if (event.key === "Escape" && !event.defaultPrevented) {
-            event.preventDefault()
-            setExpanded(false)
-            more.current?.focus()
+      <VpwPanel className="asset-query" padded={false}>
+        <VpwFilterBar
+          className="assets-filter-bar"
+          actions={
+            <Button
+              aria-label="Reset asset filters"
+              disabled={!assetHasActiveFilters}
+              onClick={clearAssetFilters}
+              type="button"
+              variant="outline"
+            >
+              <RotateCcw aria-hidden="true" />
+              Reset
+            </Button>
           }
-        }}
-      >
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-          <VpwField className="vpw-filter-field--md" label="Service">
-            <VpwSearchControl
-              aria-label="Asset service filter"
-              onChange={(event) => setAssetServiceFilter(event.target.value)}
-              placeholder="Filter by service"
-              value={assetServiceFilter}
-            />
-          </VpwField>
-          <VpwField className="vpw-filter-field--md" label="Owner">
-            <VpwSearchControl
-              aria-label="Asset owner filter"
-              onChange={(event) => setAssetOwnerFilter(event.target.value)}
-              placeholder="Filter by owner"
-              value={assetOwnerFilter}
-            />
-          </VpwField>
-          <VpwField className="vpw-filter-field--sm" label="Environment">
+          onSearchChange={setAssetSearchFilter}
+          searchClassName="vpw-filter-field--md"
+          searchLabel="Asset search"
+          searchPlaceholder="Asset, target, service or owner"
+          searchTitle="Asset"
+          searchValue={assetSearchFilter}
+        >
+          <VpwField className="vpw-filter-field--sm" label="Exposure">
             <VpwSelectControl
-              ariaLabel="Asset environment filter"
-              onValueChange={setAssetEnvironmentFilter}
-              options={environmentFilterOptions}
-              value={assetEnvironmentFilter}
+              ariaLabel="Asset exposure filter"
+              onValueChange={setAssetExposureFilter}
+              options={exposureFilterOptions}
+              value={assetExposureFilter}
             />
           </VpwField>
-          <VpwField className="vpw-filter-field--sm" label="Criticality">
-            <VpwSelectControl
-              ariaLabel="Asset criticality filter"
-              onValueChange={setAssetCriticalityFilter}
-              options={criticalityFilterOptions}
-              value={assetCriticalityFilter}
-            />
-          </VpwField>
-          <VpwField className="vpw-filter-field--sm" label="Findings">
-            <VpwSelectControl
-              ariaLabel="Asset finding linkage filter"
-              onValueChange={(value) =>
-                setAssetFindingFilter(value as AssetFindingFilter)
-              }
-              options={findingFilterOptions}
-              value={assetFindingFilter}
-            />
-          </VpwField>
-          <VpwField className="vpw-filter-field--sm" label="Rescore">
-            <VpwSelectControl
-              ariaLabel="Asset rescore filter"
-              onValueChange={(value) =>
-                setAssetRescoreFilter(value as AssetRescoreFilter)
-              }
-              options={rescoreFilterOptions}
-              value={assetRescoreFilter}
-            />
-          </VpwField>
-        </div>
-      </fieldset>
+          <Button
+            type="button"
+            ref={more}
+            variant="outline"
+            aria-expanded={expanded}
+            aria-controls="asset-more"
+            onClick={() => setExpanded(!expanded)}
+          >
+            {expanded ? "Fewer filters" : "More filters"}
+            {applied.length > 0 ? ` (${applied.length})` : ""}
+          </Button>
+          <fieldset className="asset-switch" aria-label="Inventory view">
+            <Button
+              size="sm"
+              variant="ghost"
+              type="button"
+              aria-pressed={!grouped}
+              onClick={() => setGrouped(false)}
+            >
+              Assets
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              type="button"
+              ref={view}
+              aria-pressed={grouped}
+              onClick={() => setGrouped(true)}
+            >
+              By service
+            </Button>
+          </fieldset>
+        </VpwFilterBar>
+        <fieldset
+          id="asset-more"
+          className="min-w-0"
+          aria-label="Additional asset filters"
+          hidden={!expanded}
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && !event.defaultPrevented) {
+              event.preventDefault()
+              setExpanded(false)
+              more.current?.focus()
+            }
+          }}
+        >
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+            <VpwField className="vpw-filter-field--md" label="Service">
+              <VpwSearchControl
+                aria-label="Asset service filter"
+                onChange={(event) => setAssetServiceFilter(event.target.value)}
+                placeholder="Filter by service"
+                value={assetServiceFilter}
+              />
+            </VpwField>
+            <VpwField className="vpw-filter-field--md" label="Owner">
+              <VpwSearchControl
+                aria-label="Asset owner filter"
+                onChange={(event) => setAssetOwnerFilter(event.target.value)}
+                placeholder="Filter by owner"
+                value={assetOwnerFilter}
+              />
+            </VpwField>
+            <VpwField className="vpw-filter-field--sm" label="Environment">
+              <VpwSelectControl
+                ariaLabel="Asset environment filter"
+                onValueChange={setAssetEnvironmentFilter}
+                options={environmentFilterOptions}
+                value={assetEnvironmentFilter}
+              />
+            </VpwField>
+            <VpwField className="vpw-filter-field--sm" label="Criticality">
+              <VpwSelectControl
+                ariaLabel="Asset criticality filter"
+                onValueChange={setAssetCriticalityFilter}
+                options={criticalityFilterOptions}
+                value={assetCriticalityFilter}
+              />
+            </VpwField>
+            <VpwField className="vpw-filter-field--sm" label="Findings">
+              <VpwSelectControl
+                ariaLabel="Asset finding linkage filter"
+                onValueChange={(value) =>
+                  setAssetFindingFilter(value as AssetFindingFilter)
+                }
+                options={findingFilterOptions}
+                value={assetFindingFilter}
+              />
+            </VpwField>
+            <VpwField className="vpw-filter-field--sm" label="Rescore">
+              <VpwSelectControl
+                ariaLabel="Asset rescore filter"
+                onValueChange={(value) =>
+                  setAssetRescoreFilter(value as AssetRescoreFilter)
+                }
+                options={rescoreFilterOptions}
+                value={assetRescoreFilter}
+              />
+            </VpwField>
+          </div>
+        </fieldset>
+      </VpwPanel>
       {(serviceGroup !== null || applied.length > 0) && (
         <div className="flex flex-wrap gap-2">
           {serviceGroup !== null && (

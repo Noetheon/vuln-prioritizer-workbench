@@ -18,7 +18,6 @@ import {
   type VpwDataTableColumn,
   type VpwDataTableSort,
 } from "@/components/vpw"
-import { VpwTableSortButton } from "@/components/vpw/VpwDataTableHeaderContent"
 import { formatDate } from "@/lib/date-format"
 import { isActionableFinding } from "@/lib/finding-queue-labels"
 import type { SelectAllState } from "@/lib/finding-bulk-selection"
@@ -76,9 +75,9 @@ function selectionColumn(
         }
       />
     ),
-    className: "w-[2.75rem] px-2",
-    headerClassName: "w-[2.75rem] px-2",
-    width: "2.75rem",
+    className: "px-2",
+    headerClassName: "px-2",
+    width: "2rem",
   }
 }
 
@@ -96,44 +95,37 @@ export function buildFindingsDataTableColumns({
     label,
     onSort: () => onSort(sort),
   })
-  const ariaSort = (...sorts: QueueSort[]) =>
-    sorts
-      .map((sort) => sortAriaState(findingDirection, queueSort, sort))
-      .find(Boolean)
+  const ariaSort = (sort: QueueSort) =>
+    sortAriaState(findingDirection, queueSort, sort)
 
-  // Eight columns fit a 1,280 px laptop screen: priority and score share a
-  // cell, "why now" sits under the finding, and the owner under the asset.
   return [
     ...(selection ? [selectionColumn(selection)] : []),
     {
       id: "priority",
-      header: (
-        <div className="finding-sort-pair">
-          <VpwTableSortButton sort={sortable("priority", "Priority")}>
-            Priority
-          </VpwTableSortButton>
-          <VpwTableSortButton sort={sortable("score", "Score")}>
-            Score
-          </VpwTableSortButton>
-        </div>
-      ),
-      ariaSort: ariaSort("priority", "score"),
+      header: "Priority",
+      sort: sortable("priority", "Priority"),
+      ariaSort: ariaSort("priority"),
       cell: (finding) => <FindingPriorityCell finding={finding} />,
-      width: "6.75rem",
+      width: "clamp(5.25rem,8cqi,9rem)",
+    },
+    {
+      id: "score",
+      header: "Score",
+      sort: sortable("score", "Score"),
+      ariaSort: ariaSort("score"),
+      cell: (finding) =>
+        isActionableFinding(finding) ? (
+          <RiskScoreBadge density="compact" value={finding.risk_score} />
+        ) : (
+          "—"
+        ),
+      width: "clamp(4.25rem,6cqi,7rem)",
     },
     {
       id: "finding",
-      header: (
-        <div className="finding-sort-pair">
-          <VpwTableSortButton sort={sortable("cve", "Finding")}>
-            Finding
-          </VpwTableSortButton>
-          <VpwTableSortButton sort={sortable("component", "Component")}>
-            Component
-          </VpwTableSortButton>
-        </div>
-      ),
-      ariaSort: ariaSort("cve", "component"),
+      header: "Finding",
+      sort: sortable("cve", "Finding"),
+      ariaSort: ariaSort("cve"),
       cell: (finding) => {
         const actionLabel = findingActionLabel(finding)
         const whyNow = findingWhyNow(finding)
@@ -148,12 +140,6 @@ export function buildFindingsDataTableColumns({
             >
               {finding.cve_id}
             </Link>
-            <strong
-              className="finding-component-name"
-              title={finding.component_purl ?? componentLabel(finding)}
-            >
-              {componentLabel(finding)}
-            </strong>
             {isActionableFinding(finding) ? (
               <span className="finding-why-now" title={whyNow}>
                 {findingWhyNowCompact(finding)}
@@ -163,6 +149,26 @@ export function buildFindingsDataTableColumns({
         )
       },
       className: "min-w-0",
+    },
+    {
+      id: "component",
+      header: "Component",
+      sort: sortable("component", "Component"),
+      ariaSort: ariaSort("component"),
+      cell: (finding) => (
+        <div
+          className="finding-component-name"
+          title={finding.component_purl ?? componentLabel(finding)}
+        >
+          <strong>{finding.component_name || componentLabel(finding)}</strong>
+          {finding.component_name && finding.component_version ? (
+            <span className="remediation-subtext block">
+              {finding.component_version}
+            </span>
+          ) : null}
+        </div>
+      ),
+      width: "clamp(7rem,20cqi - 5.25rem,16%)",
     },
     {
       id: "asset",
@@ -198,7 +204,7 @@ export function buildFindingsDataTableColumns({
       ),
       className: "min-w-0",
       sort: sortable("owner", "Asset / Owner"),
-      width: "19%",
+      width: "clamp(8.5rem,19cqi - 2rem,18%)",
     },
     {
       id: "signals",
@@ -219,7 +225,7 @@ export function buildFindingsDataTableColumns({
         </VpwSignalCluster>
       ),
       sort: sortable("epss", "Signals"),
-      width: "7.25rem",
+      width: "clamp(5.5rem,14cqi - 2.5rem,16rem)",
     },
     {
       id: "status",
@@ -227,7 +233,7 @@ export function buildFindingsDataTableColumns({
       ariaSort: ariaSort("status"),
       cell: (finding) => <FindingStatusCell finding={finding} />,
       sort: sortable("status", "Status / SLA"),
-      width: "11.5rem",
+      width: "clamp(8.75rem,15cqi,18rem)",
     },
     {
       id: "view",
@@ -279,12 +285,12 @@ export function buildFindingsDataTableColumns({
       className: "finding-actions-column px-2 text-right",
       headerClassName:
         "finding-actions-column finding-actions-header px-2 text-right",
-      width: "5.25rem",
+      width: "clamp(5rem,8cqi,6.25rem)",
     },
   ]
 }
 
-/** Priority and score for open work; closed findings are no longer ranked. */
+/** Priority for open work; closed findings are no longer ranked. */
 function FindingPriorityCell({ finding }: { finding: FindingPublic }) {
   if (!isActionableFinding(finding)) {
     return (
@@ -299,7 +305,6 @@ function FindingPriorityCell({ finding }: { finding: FindingPublic }) {
   return (
     <div className="finding-priority-cell">
       <RiskBadge density="compact" level={finding.priority} />
-      <RiskScoreBadge density="compact" value={finding.risk_score} />
     </div>
   )
 }

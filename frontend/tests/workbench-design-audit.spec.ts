@@ -145,7 +145,14 @@ const allAuditRoutes: AuditRoute[] = [
     path: ({ project_id }) => `/risk-acceptance?projectId=${project_id}`,
     readyText: /Decision register|Accepted risk control center/i,
     slug: "waivers",
-    stableText: /DEMO-RISK|No accepted-risk lifecycle debt/,
+    stableText: /DEMO-RISK|No decisions require follow-up/,
+  },
+  {
+    name: "Priority Policy",
+    path: ({ project_id }) => `/policy?projectId=${project_id}`,
+    readyText: "Priority rules",
+    slug: "policy",
+    stableText: "Save and re-evaluate",
   },
   {
     name: "Evidence Center",

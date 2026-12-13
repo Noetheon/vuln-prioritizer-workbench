@@ -36,6 +36,7 @@ export type VpwCompactTone =
   | "support"
 
 export type VpwCommandPanelProps = Omit<VpwPanelProps, "children" | "title"> & {
+  variant?: "standard" | "register"
   actions?: ReactNode
   children?: ReactNode
   description?: ReactNode
@@ -211,6 +212,7 @@ export function VpwSurfaceBody({
 }
 
 export function VpwCommandPanel({
+  variant = "standard",
   actions,
   children,
   className,
@@ -223,6 +225,17 @@ export function VpwCommandPanel({
   const hasBody =
     children !== undefined && children !== null && children !== false
 
+  if (variant === "register") {
+    return (
+      <VpwPanel className={cn("vpw-register", className)} {...props}>
+        <div className="vpw-register__main">
+          <h2>{title}</h2>
+          {hasBody && <div className="vpw-register__metrics">{children}</div>}
+        </div>
+        {actions && <div className="vpw-register__actions">{actions}</div>}
+      </VpwPanel>
+    )
+  }
   return (
     <VpwPanel className={cn("vpw-command-panel", className)} {...props}>
       <div className="vpw-command-panel__header">
@@ -294,7 +307,9 @@ export function VpwCompactMetric({
       <div className="vpw-compact-metric__body">
         <span className="vpw-label">{label}</span>
         <strong
-          className={visualMaskValue ? "inline-block min-w-[7.5rem]" : undefined}
+          className={
+            visualMaskValue ? "inline-block min-w-[7.5rem]" : undefined
+          }
           data-vpw-visual-mask={visualMaskValue ? "true" : undefined}
         >
           {value}

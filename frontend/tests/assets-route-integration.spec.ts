@@ -326,6 +326,6 @@ test("narrow service cards pair values with labels and support keyboard drill-do
   await service.press("Enter")
   await expect(page.getByText("1 of 2 assets", { exact: true })).toBeVisible()
   await expect(
-    page.getByText("7 linked findings", { exact: true }),
+    page.getByText("Linked findings 7", { exact: true }),
   ).toBeVisible()
 })
