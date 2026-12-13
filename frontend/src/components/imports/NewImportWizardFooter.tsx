@@ -1,11 +1,7 @@
 import { Link } from "@/lib/router"
 import { ArrowLeft, ArrowRight, Upload } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import type { buildImportReadinessChecks } from "@/lib/import-format-metadata"
-import {
-  readinessCopyForStep,
-  type StepId,
-} from "./new-import-route-state"
+import type { StepId } from "./new-import-route-state"
 
 export function WizardFooter({
   continueDisabledReason,
@@ -13,7 +9,6 @@ export function WizardFooter({
   importLoading,
   onContinue,
   onSubmitClick,
-  readiness,
   step,
 }: {
   continueDisabledReason: string
@@ -21,25 +16,22 @@ export function WizardFooter({
   importLoading: boolean
   onContinue: () => void
   onSubmitClick: () => void
-  readiness: ReturnType<typeof buildImportReadinessChecks>
   step: StepId
 }) {
-  const readyCopy = readinessCopyForStep(step, readiness)
-  const statusDescription = importLoading
-    ? "Uploading evidence and creating the import run."
-    : continueDisabledReason || actionHintForStep(step, readyCopy)
+  const statusDescription = importLoading ? "" : continueDisabledReason
   return (
     <div
       className="imports-command-bar flex shrink-0 flex-col gap-3 border-t border-[var(--vpw-border-default)] bg-[color-mix(in_srgb,var(--vpw-bg-card)_94%,var(--vpw-bg-panel))] px-5 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6"
+      data-step={step}
       data-testid="import-wizard-command-bar"
     >
       <div
         aria-live="polite"
-        className="min-w-0 text-sm leading-5 text-[var(--vpw-text-muted)]"
+        className="min-w-0 text-sm leading-5 text-[var(--vpw-text-muted)] empty:sr-only"
       >
         {statusDescription}
       </div>
-      <div className="flex w-full flex-col-reverse gap-2 sm:w-auto sm:flex-row sm:justify-end">
+      <div className="flex w-full flex-wrap justify-end gap-2 sm:ml-auto sm:w-auto">
         <Button
           className="sm:min-w-24"
           disabled={step === 1 || importLoading}
@@ -63,6 +55,7 @@ export function WizardFooter({
         ) : (
           <Button
             aria-busy={importLoading}
+            aria-live="polite"
             className="sm:min-w-36"
             disabled={Boolean(continueDisabledReason)}
             onClick={onSubmitClick}
@@ -75,14 +68,6 @@ export function WizardFooter({
       </div>
     </div>
   )
-}
-
-function actionHintForStep(step: StepId, readyCopy: string) {
-  if (step === 1) return "Continue to upload the evidence file."
-  if (step === 2) return "Continue to optional context."
-  if (step === 3) return "Continue to review."
-  if (readyCopy === "Ready to import") return "Start the import when ready."
-  return readyCopy
 }
 
 export function FailureFooter({
@@ -103,16 +88,7 @@ export function FailureFooter({
       className="imports-command-bar flex shrink-0 flex-col gap-3 border-t border-[var(--vpw-border-default)] bg-[color-mix(in_srgb,var(--vpw-bg-card)_94%,var(--vpw-bg-panel))] px-5 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6"
       data-testid="import-wizard-command-bar"
     >
-      <div
-        aria-live="polite"
-        className="min-w-0 text-sm leading-5 text-[var(--vpw-text-muted)]"
-      >
-        <span className="font-medium text-[var(--vpw-red)]">Import failed.</span>{" "}
-        {failedImportRunId
-          ? "Open diagnostics for the recorded run or go back to fix the file."
-          : "Go back to the evidence file or retry the import."}
-      </div>
-      <div className="flex w-full flex-col-reverse gap-2 sm:w-auto sm:flex-row sm:justify-end">
+      <div className="flex w-full flex-wrap justify-end gap-2 sm:ml-auto sm:w-auto">
         {!failedImportRunId ? (
           <>
             <Button

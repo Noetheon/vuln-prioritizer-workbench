@@ -467,8 +467,9 @@ def test_findings_queue_uses_vpw_product_surfaces() -> None:
 
     assert "@/components/vpw" in source
     # Queue totals are interactive filters. Their behavior is covered in review-shortcuts.spec.ts.
-    assert 'variant="register"' in source
-    assert "VpwSummaryItem" in source
+    assert 'variant="summary"' in source
+    assert "<MetricStrip" in source
+    assert "filter: {" in source
     assert "onFilterChange" in source
     assert "RemediationQueueSummary" in source
     assert "VpwEmptyState" in source
@@ -541,6 +542,7 @@ def test_dashboard_and_finding_detail_use_vpw_surfaces() -> None:
         REPO_ROOT / "frontend/src/components/finding-detail/FindingTtpContextSections.tsx",
         REPO_ROOT / "frontend/src/components/finding-detail/FindingTtpTechnicalEvidence.tsx",
         REPO_ROOT / "frontend/src/components/finding-detail/FindingHistoryTab.tsx",
+        REPO_ROOT / "frontend/src/components/finding-detail/FindingOccurrencesTab.tsx",
     ]
 
     for path in dashboard_paths + finding_detail_paths:
@@ -571,7 +573,11 @@ def test_dashboard_and_finding_detail_use_vpw_surfaces() -> None:
     assert "VpwCommandPanel" in dashboard_context_source
     assert "DashboardContextActions" in dashboard_context_source
     assert "SelectTrigger" not in dashboard_context_source
-    assert "ProviderStatusBadge" in dashboard_context_actions_source
+    assert 'variant="summary"' in dashboard_context_source
+    assert "ProviderStatusBadge" not in dashboard_context_actions_source
+    assert dashboard_source.count("<DashboardMetricStrip") == 1
+    assert "<DashboardMetricStrip" in dashboard_source.split("</DashboardContextBar>")[0]
+    assert "staleProvider" in dashboard_source
     assert "SelectTrigger" in project_switcher_source
     assert "buildDashboardMetricSummaries" in dashboard_summary_source
     assert "rankedDashboardQueueFindings" in dashboard_summary_source
@@ -597,7 +603,7 @@ def test_dashboard_and_finding_detail_use_vpw_surfaces() -> None:
         dashboard_metric_strip_source,
         "dashboard metric strip",
     )
-    assert "VpwSurface" in dashboard_paths[4].read_text(encoding="utf-8")
+    assert "<VpwStatusBanner" in dashboard_paths[4].read_text(encoding="utf-8")
     assert "VpwSurface" in dashboard_paths[5].read_text(encoding="utf-8")
     assert "VpwDataTable" in dashboard_paths[5].read_text(encoding="utf-8")
     _assert_metric_strip_adapter(
@@ -616,7 +622,11 @@ def test_dashboard_and_finding_detail_use_vpw_surfaces() -> None:
     _assert_metric_strip_adapter(finding_context_source, "finding detail metric strip")
     assert "finding-decision-brief__facts" in finding_detail_paths[2].read_text(encoding="utf-8")
     assert "FindingEvidenceSummaryGrid" in finding_detail_paths[3].read_text(encoding="utf-8")
-    assert "FindingOccurrencesPanel" in finding_detail_paths[3].read_text(encoding="utf-8")
+    assert "FindingOccurrencesPanel" not in finding_detail_paths[3].read_text(encoding="utf-8")
+    assert "FindingOccurrencesPanel" in finding_detail_paths[11].read_text(encoding="utf-8")
+    assert "FindingOccurrencesTab" in finding_detail_paths[0].read_text(encoding="utf-8")
+    for path in finding_detail_paths:
+        assert "finding-tab-intro" not in path.read_text(encoding="utf-8")
     assert "FindingDataQualityPanel" in finding_detail_paths[3].read_text(encoding="utf-8")
     assert "VpwDataTable" not in finding_detail_paths[3].read_text(encoding="utf-8")
     finding_occurrences_source = finding_detail_paths[5].read_text(encoding="utf-8")
@@ -919,7 +929,7 @@ def test_workbench_frontend_feature_containers_delegate_to_sections() -> None:
         encoding="utf-8"
     )
     projects_active_source = (
-        REPO_ROOT / "frontend/src/components/projects/ProjectsWorkbenchActive.tsx"
+        REPO_ROOT / "frontend/src/components/projects/ProjectsWorkbenchProjectDrawer.tsx"
     ).read_text(encoding="utf-8")
     projects_active_controls_source = (
         REPO_ROOT / "frontend/src/components/projects/ProjectsWorkbenchActiveControls.tsx"
@@ -1110,30 +1120,40 @@ def test_workbench_frontend_feature_containers_delegate_to_sections() -> None:
     assert "./ProjectMetrics" in projects_overview_source
     assert "ProjectContext" in projects_context_source
     assert "VpwCommandPanel" in projects_context_source
-    assert 'variant="register"' in projects_context_source
+    assert 'variant="summary"' in projects_context_source
     assert "VpwSection" in projects_context_source
     assert "ProjectMetrics" in projects_context_source
     assert "ProjectMetrics" in projects_metrics_source
+    assert "<MetricStrip" in projects_metrics_source
     assert "totalOpenFindings" in projects_metrics_source
     assert 'role="status"' in projects_metrics_source
     assert "VpwMetricCard" not in projects_overview_source
     assert "ProjectsWorkbenchSetup" in projects_sections_source
     assert "ProjectsWorkbenchDirectory" in projects_sections_source
-    assert "ProjectsWorkbenchActive" in projects_sections_source
+    assert "ProjectsWorkbenchProjectDrawer" in projects_sections_source
+    assert "readinessProgress" not in projects_active_source
+    assert "openFindings(summary)" in projects_active_source
+    assert "latestRunStatus(summary)" in projects_active_source
     assert "./ProjectsWorkbenchActiveControls" in projects_active_source
-    assert "ActiveProjectActions" in projects_active_controls_source
+    assert "existing route already supports it" not in projects_active_controls_source
     assert "ActiveProjectEditForm" in projects_active_controls_source
     assert "ActiveProjectDeletePanel" in projects_active_controls_source
     assert "selectedProjectRouteSearch" not in projects_active_source
     assert "WaiversContext" in waivers_sections_source
     assert "VpwCommandPanel" in waivers_context_source
-    assert 'variant="register"' in waivers_context_source
-    assert "VpwSummaryItem" in waivers_context_source
-    assert "pressed=" in waivers_context_source
-    summary_item = (REPO_ROOT / "frontend/src/components/vpw/VpwSummaryItem.tsx").read_text(
+    assert 'variant="summary"' in waivers_context_source
+    assert "<MetricStrip" in waivers_context_source
+    assert "pressed:" in waivers_context_source
+    summary_item = (REPO_ROOT / "frontend/src/components/vpw/VpwLayout.tsx").read_text(
         encoding="utf-8"
     )
-    assert "aria-pressed={pressed}" in summary_item
+    assert "aria-pressed={filter.pressed}" in summary_item
+    assert "onClick={filter.onClick}" in summary_item
+    assert "filter?.disabled" in summary_item
+    assert "!filter?.pressed" in summary_item
+    assert 'value === 0 || value === "0"' in summary_item
+    assert "filter && !disabled" in summary_item
+    assert "disabled={disabled}" in summary_item
     assert "setView" in waivers_context_source
     assert "WaiversWorkbenchCreate" in waivers_sections_source
     assert "WaiversWorkbenchRegister" in waivers_sections_source

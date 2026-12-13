@@ -33,7 +33,9 @@ test("OSV report keeps the project and finding through acceptance and evidence",
   })
   await next.click()
   await expect(page.getByRole("heading", { name: "Add context" })).toBeVisible()
-  await page.getByText("Advanced provider data and reviewed ATT&CK context").click()
+  await page
+    .getByText("Advanced provider data and reviewed ATT&CK context")
+    .click()
   await page.getByRole("button", { name: "Use demo snapshot" }).click()
   await page.getByLabel("Lock provider data for deterministic replay").check()
   await next.click()
@@ -76,8 +78,8 @@ test("OSV report keeps the project and finding through acceptance and evidence",
     page.getByRole("heading", { name: "Report scope" }),
   ).toBeVisible()
   await expect(
-    page.getByText("All project findings", { exact: true }),
-  ).toBeVisible()
+    page.getByRole("combobox", { name: "Report run" }),
+  ).toContainText("Current project state · all findings")
   await expect(
     page.getByRole("combobox", { name: "Project", exact: true }),
   ).toContainText(name)

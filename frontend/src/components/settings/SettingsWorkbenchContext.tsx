@@ -42,7 +42,7 @@ export function SettingsContext({
   return (
     <VpwSection aria-label="Workspace settings">
       <VpwCommandPanel
-        variant="register"
+        variant="summary"
         actions={
           <>
             <Button

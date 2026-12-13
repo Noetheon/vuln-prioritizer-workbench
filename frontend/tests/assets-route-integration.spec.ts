@@ -301,6 +301,9 @@ test("narrow service cards pair values with labels and support keyboard drill-do
   await page.goto("/assets")
   await page.getByRole("button", { name: "By service" }).press("Enter")
   const groups = page.getByRole("region", { name: "Assets by service cards" })
+  await expect(page.getByText(/Sorted by high or critical assets/)).toHaveCount(
+    0,
+  )
   const card = groups.getByRole("article").filter({ hasText: longName })
   for (const label of [
     "Owners",
@@ -328,4 +331,66 @@ test("narrow service cards pair values with labels and support keyboard drill-do
   await expect(
     page.getByText("Linked findings 7", { exact: true }),
   ).toBeVisible()
+})
+
+test("asset filters keep search and exposure together without stranding Reset", async ({
+  page,
+}) => {
+  await routeWorkbenchShell(page, {
+    assets: [mockAsset],
+    findings: [mockFinding],
+    projects: [mockProject],
+  })
+  await page.goto("/assets")
+  const bar = page.locator(".assets-filter-bar")
+  await expect(bar).toBeVisible()
+  await page.evaluate(async () => {
+    await document.fonts.ready
+  })
+  for (const width of [
+    320, 390, 639, 640, 641, 714, 840, 879, 880, 900, 1024, 1280, 1366, 1440,
+    2560,
+  ]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve)),
+        ),
+    )
+    const { bottom, overflow } = await bar.evaluate((element) => {
+      const controls = Array.from(
+        element.querySelectorAll('input,button,[role="combobox"]'),
+      ).filter((c) => c.clientWidth > 0)
+      return {
+        bottom: controls.map((c) =>
+          Math.round(
+            (c.closest(".asset-switch") ?? c).getBoundingClientRect().bottom,
+          ),
+        ),
+        overflow: Math.max(
+          element.scrollWidth - element.clientWidth,
+          ...Array.from(element.querySelectorAll(".asset-switch")).map(
+            (control) => control.scrollWidth - control.clientWidth,
+          ),
+        ),
+      }
+    })
+    expect(overflow, String(width)).toBeLessThanOrEqual(1)
+    expect(bottom, String(width)).toHaveLength(6)
+    expect(Math.abs(bottom[0] - bottom[1]), String(width)).toBeLessThanOrEqual(
+      1,
+    )
+    const tools = bottom.slice(2)
+    expect(
+      Math.max(...tools) - Math.min(...tools),
+      String(width),
+    ).toBeLessThanOrEqual(1)
+    if (width >= 880)
+      expect(
+        Math.max(...bottom) - Math.min(...bottom),
+        String(width),
+      ).toBeLessThanOrEqual(1)
+    else expect(tools[0], String(width)).toBeGreaterThan(bottom[0])
+  }
 })

@@ -3,10 +3,8 @@ import { Button } from "@/components/ui/button"
 import {
   StatusLozenge,
   VpwKeyValueList,
-  VpwStatusBanner,
   VpwSurface,
   VpwSurfaceBody,
-  VpwSurfaceDescription,
   VpwSurfaceHeader,
   VpwSurfaceTitle,
 } from "@/components/vpw"
@@ -27,7 +25,7 @@ export type FindingGovernanceTabProps = {
   waiverEvidence: FindingWaiverEvidence | null
 }
 
-function findingVexStatus(
+function findingVexLabel(
   finding: FindingDetailPublic,
   occurrences: readonly FindingOccurrenceRow[],
 ) {
@@ -39,18 +37,15 @@ function findingVexStatus(
     .find(Boolean)
 
   if (finding.suppressed_by_vex) {
-    return { hasVex: true, label: "Suppressed by VEX" }
+    return "Suppressed by VEX"
   }
   if (occurrenceStatus) {
-    return { hasVex: true, label: labelize(occurrenceStatus) }
+    return labelize(occurrenceStatus)
   }
   if (occurrenceJustification) {
-    return { hasVex: true, label: labelize(occurrenceJustification) }
+    return labelize(occurrenceJustification)
   }
-  return {
-    hasVex: false,
-    label: "No VEX overlay recorded for this finding.",
-  }
+  return "None recorded"
 }
 
 export function FindingGovernanceTab({
@@ -60,30 +55,19 @@ export function FindingGovernanceTab({
 }: FindingGovernanceTabProps) {
   const projectSearch = selectedProjectRouteSearch(finding.project_id)
   const acceptanceState = waiverEvidence
-    ? `${optionalText(waiverEvidence.status)} · ${optionalText(
-        waiverEvidence.reason,
-      )}`
+    ? optionalText(waiverEvidence.status)
     : "No accepted risk record exists."
-  const vexStatus = findingVexStatus(finding, occurrences)
 
   return (
     <section aria-label="Governance state" className="finding-governance-tab">
-      <div className="finding-tab-intro">
-        <span>Governance</span>
-        <h3>SLA, ownership, acceptance, and review state</h3>
-        <p>
-          Governance context for defending the decision without changing the
-          base CVSS, EPSS, KEV, or reviewed ATT&amp;CK priority signals.
-        </p>
-      </div>
-
-      <VpwSurface className="finding-tab-card" aria-label="Governance summary">
+      <VpwSurface
+        className="finding-tab-card"
+        role="region"
+        aria-label="Governance summary"
+      >
         <VpwSurfaceHeader>
           <div className="finding-card-heading">
-            <div>
-              <VpwSurfaceDescription>Decision control</VpwSurfaceDescription>
-              <VpwSurfaceTitle>Governance summary</VpwSurfaceTitle>
-            </div>
+            <VpwSurfaceTitle>Ownership and SLA</VpwSurfaceTitle>
             <StatusLozenge status={finding.status} />
           </div>
         </VpwSurfaceHeader>
@@ -118,7 +102,7 @@ export function FindingGovernanceTab({
               },
               {
                 label: "VEX",
-                value: vexStatus.label,
+                value: findingVexLabel(finding, occurrences),
               },
               {
                 label: "Ticket / approval",
@@ -134,7 +118,6 @@ export function FindingGovernanceTab({
       {waiverEvidence ? (
         <VpwSurface className="finding-tab-card" aria-label="Risk acceptance">
           <VpwSurfaceHeader>
-            <VpwSurfaceDescription>Accepted risk</VpwSurfaceDescription>
             <VpwSurfaceTitle>Recorded acceptance</VpwSurfaceTitle>
           </VpwSurfaceHeader>
           <VpwSurfaceBody>
@@ -172,25 +155,6 @@ export function FindingGovernanceTab({
             />
           </VpwSurfaceBody>
         </VpwSurface>
-      ) : (
-        <VpwStatusBanner
-          className="finding-empty-panel"
-          title="Risk acceptance"
-          tone="info"
-        >
-          No accepted risk record exists. Use Risk acceptance when a documented
-          exception is approved instead of remediation.
-        </VpwStatusBanner>
-      )}
-
-      {!vexStatus.hasVex ? (
-        <VpwStatusBanner
-          className="finding-empty-panel"
-          title="VEX overlay"
-          tone="info"
-        >
-          No VEX overlay recorded for this finding.
-        </VpwStatusBanner>
       ) : null}
 
       <div className="finding-governance-actions">

@@ -35,23 +35,14 @@ export function ParserPreviewPanel({
   parserPreview: ParserPreview
   supportedFormats: readonly SupportedFormat[]
 }) {
-  if (parserPreview.state === "not-started") {
-    return (
-      <VpwStatusBanner title="Evidence file is required" tone="warning">
-        Choose a file before continuing.
-      </VpwStatusBanner>
-    )
-  }
-  if (parserPreview.state === "checking") {
-    return (
-      <VpwStatusBanner title="Checking file">
-        Preparing shallow parser preview.
-      </VpwStatusBanner>
-    )
-  }
+  if (parserPreview.state === "not-started") return null
+  if (parserPreview.state === "checking") return null
   if (parserPreview.state === "error") {
     return (
-      <VpwStatusBanner title="File cannot be prepared for import" tone="critical">
+      <VpwStatusBanner
+        title="File cannot be prepared for import"
+        tone="critical"
+      >
         {parserPreview.errors.join(" ")}
       </VpwStatusBanner>
     )
@@ -96,18 +87,10 @@ export function ParserPreviewPanel({
   ]
   return (
     <div>
-      <div>
-        <p className="font-semibold text-[var(--vpw-text-primary)]">
-          {parserPreview.warnings.length > 0
-            ? "Parser preview warning"
-            : "Parser preview"}
-        </p>
-        <p className="mt-1 text-sm text-[var(--vpw-text-secondary)]">
-          Full parser results will be available after import. If the file
-          structure does not match the selected format, import may create fewer
-          findings or skip rows.
-        </p>
-      </div>
+      <p className="text-sm text-[var(--vpw-text-secondary)]">
+        If the file structure does not match the selected format, import may
+        create fewer findings or skip rows.
+      </p>
       <dl className="mt-3 grid gap-px overflow-hidden rounded-[var(--vpw-radius-md)] border border-[var(--vpw-border-subtle)] bg-[var(--vpw-border-subtle)] text-sm md:grid-cols-2">
         {previewItems.map((item) => (
           <div

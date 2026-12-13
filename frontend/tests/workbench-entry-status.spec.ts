@@ -87,9 +87,7 @@ test("workbench frontend covers core Workbench E2E smoke", async ({ page }) => {
   await expect(page.getByLabel("No remediation queue items")).toContainText(
     "No findings",
   )
-  await expect(page.getByLabel("Open Critical summary card")).toContainText(
-    "0",
-  )
+  await expect(page.getByLabel("Open critical summary card")).toContainText("0")
   await expect(page.getByLabel("No findings yet")).toBeVisible()
   // A new project gets the setup checklist; the import is next.
   const checklist = page.getByRole("region", {
@@ -99,7 +97,9 @@ test("workbench frontend covers core Workbench E2E smoke", async ({ page }) => {
   await expect(
     checklist.getByRole("link", { name: "Import findings" }),
   ).toBeVisible()
-  await expect(page.getByRole("link", { name: "Generate evidence" })).toHaveCount(0)
+  await expect(
+    page.getByRole("link", { name: "Generate evidence" }),
+  ).toHaveCount(0)
 
   const importResponse = await page.request.post(
     `${backendBaseUrl}/api/v1/projects/${project.id}/imports`,
@@ -127,9 +127,7 @@ test("workbench frontend covers core Workbench E2E smoke", async ({ page }) => {
 
   await page.reload()
   await selectDashboardProject(page, project.name)
-  await expect(page.getByLabel("Open KEV summary card")).toContainText(
-    /[1-9]/,
-  )
+  await expect(page.getByLabel("Open KEV summary card")).toContainText(/[1-9]/)
   await expect(checklist).toContainText(/findings? from 1 import/)
   await expect(
     page.getByRole("link", { name: "Generate evidence" }).first(),
@@ -165,11 +163,19 @@ test("workbench frontend covers core Workbench E2E smoke", async ({ page }) => {
   await expect(
     page.getByRole("heading", { level: 1, name: "Data Sources" }),
   ).toBeVisible()
-  await expect(page.getByText("Provider freshness").first()).toBeVisible()
   await expect(
-    page.getByText("Replay behavior for reports").first(),
+    page.locator(".vpw-summary").getByText("Freshness", { exact: true }),
   ).toBeVisible()
-  await expect(page.getByText("Data source inventory").first()).toBeVisible()
+  await expect(
+    page
+      .locator(".vpw-summary")
+      .getByRole("button", { name: "Refresh status" }),
+  ).toHaveAccessibleDescription(
+    "Checks stored data without updating the sources.",
+  )
+  await expect(
+    page.getByRole("heading", { name: "Source inventory" }),
+  ).toBeVisible()
   await expect(
     page.getByRole("table", { name: "Data source inventory" }),
   ).toContainText("NVD")
@@ -187,7 +193,7 @@ test("workbench frontend covers core Workbench E2E smoke", async ({ page }) => {
     .click()
   await expect(page.getByText("Snapshot audit summary").first()).toBeVisible()
   await expect(
-    page.getByText("Recorded snapshot details").first(),
+    page.getByRole("heading", { name: "Reproducibility record" }),
   ).toBeVisible()
   await expect(page.getByText("Snapshot ID").first()).toBeVisible()
   await expect(
@@ -216,9 +222,7 @@ test("workbench frontend covers core Workbench E2E smoke", async ({ page }) => {
     page.getByRole("heading", { level: 1, name: "Evidence Center" }),
   ).toBeVisible()
   await expect(
-    page.getByText(
-      "Generate, verify, and download audit-ready evidence for an import run.",
-    ),
+    page.getByRole("heading", { name: "Report scope" }),
   ).toBeVisible()
   await expect(page.getByRole("combobox", { name: "Report run" })).toBeVisible()
   await expect(page.getByText("Analysis run").first()).toBeVisible()
@@ -299,7 +303,9 @@ test("workbench frontend covers core Workbench E2E smoke", async ({ page }) => {
   await expect(
     page.getByRole("heading", { level: 1, name: "Projects" }),
   ).toBeVisible()
-  await expect(page.getByText("Create Project").first()).toBeVisible()
+  await expect(
+    page.getByRole("heading", { name: "Projects directory" }),
+  ).toBeVisible()
   await page.getByRole("button", { name: "Create project" }).first().click()
   await page
     .getByRole("dialog", { name: "Create project" })
@@ -381,7 +387,9 @@ test("workbench frontend covers core Workbench E2E smoke", async ({ page }) => {
     mimeType: "text/csv",
     name: "import-wizard-occurrences.csv",
   })
-  await expect(page.getByText("B. File check").first()).toBeVisible()
+  await expect(
+    page.getByText("File check", { exact: true }).first(),
+  ).toBeVisible()
   await page.getByRole("button", { name: "Continue" }).click()
   await expect(page.getByRole("heading", { name: "Add context" })).toBeVisible()
   const assetContextInput = page.locator('input[name="assetContextFile"]')
@@ -407,9 +415,7 @@ test("workbench frontend covers core Workbench E2E smoke", async ({ page }) => {
     timeout: 15_000,
   })
   await expect(page).toHaveURL(/\/imports\/runs\/[0-9a-f-]{36}(?:\?.*)?$/)
-  await expect(
-    page.getByRole("link", { name: "Review findings" }).first(),
-  ).toBeVisible()
+  await expect(page.getByRole("link", { name: "Open Triage" })).toBeVisible()
   await page.waitForTimeout(1000)
   const importWizardFindingsResponse = await page.request.get(
     `${backendBaseUrl}/api/v1/projects/${project.id}/findings/?sort=cve`,
@@ -671,7 +677,9 @@ test("workbench frontend covers core Workbench E2E smoke", async ({ page }) => {
     mimeType: "text/csv",
     name: "invalid-occurrences.csv",
   })
-  await expect(page.getByText("B. File check").first()).toBeVisible()
+  await expect(
+    page.getByText("File check", { exact: true }).first(),
+  ).toBeVisible()
   await page.getByRole("button", { name: "Continue" }).click()
   await expect(page.getByRole("heading", { name: "Add context" })).toBeVisible()
   await page.getByRole("button", { name: "Continue" }).click()
@@ -718,7 +726,11 @@ test("workbench frontend covers core Workbench E2E smoke", async ({ page }) => {
   await expect(page.getByText("not-a-cve").first()).toBeVisible()
   await navigation.getByRole("link", { name: "Imports" }).click()
   await expect(importRuns).toContainText("invalid-occurrences.csv")
-  await expect(importRuns).toContainText("failed")
+  await expect(
+    importRuns
+      .getByRole("row", { name: /invalid-occurrences\.csv/ })
+      .getByText("Failed", { exact: true }),
+  ).toBeVisible()
   await importRuns
     .getByRole("row", { name: /invalid-occurrences\.csv/ })
     .getByRole("button", { name: /View diagnostics for run/ })
@@ -790,7 +802,10 @@ test("workbench frontend covers core Workbench E2E smoke", async ({ page }) => {
   expect(xssMarker).toBeNull()
   await page.getByRole("tab", { name: "Evidence" }).click()
   const dataQuality = page.getByLabel("Data quality notes")
-  await expect(dataQuality).toContainText("Provider data")
+  const evidenceSummary = page.getByRole("region", { name: "Evidence summary" })
+  await expect(evidenceSummary).toContainText("Provider snapshot")
+  await expect(evidenceSummary).toContainText("Data quality confidence")
+  await expect(dataQuality).not.toContainText("Provider data")
   await expect(dataQuality).toContainText(
     /Confidence|snapshot|No data quality|Asset Context Rescore Needed|Warning/i,
   )
@@ -883,7 +898,7 @@ test("workbench frontend covers core Workbench E2E smoke", async ({ page }) => {
   ).toBeVisible()
   await expect(
     page.getByRole("region", { exact: true, name: "Workspace settings" }),
-  ).toContainText("Backend connected")
+  ).toContainText("Backend Connected")
   await expect(
     page.getByRole("table", { name: "Workspace state" }),
   ).toContainText("Local workspace")

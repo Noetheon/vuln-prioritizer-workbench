@@ -91,14 +91,10 @@ export function WhyPriorityPanel({
       <div className="finding-decision-section__header">
         <div>
           <h3>Why this priority?</h3>
-          <p>
-            Thresholds and deadlines follow the project’s{" "}
-            <PriorityPolicyLink projectId={finding.project_id}>
-              priority policy
-            </PriorityPolicyLink>
-            .
-          </p>
         </div>
+        <PriorityPolicyLink projectId={finding.project_id}>
+          Priority policy
+        </PriorityPolicyLink>
       </div>
 
       <div className="finding-decision-brief">
@@ -135,8 +131,7 @@ export function WhyPriorityPanel({
       </div>
 
       <div className="finding-decision-reasons-heading">
-        <span>Decision drivers</span>
-        <strong>Ordered active signals</strong>
+        <strong>Decision drivers</strong>
       </div>
       <ol className="finding-decision-reasons">
         {decisionReasons.map((reason, index) => (

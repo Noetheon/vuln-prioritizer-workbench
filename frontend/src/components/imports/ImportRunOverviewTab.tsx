@@ -1,9 +1,10 @@
+import { nonFileRunLabel } from "@/lib/run-source"
 import { Link } from "@/lib/router"
 import {
+  CircleAlert,
   CheckCircle2,
   ChevronRight,
   FolderOpen,
-  ListChecks,
   UploadCloud,
 } from "lucide-react"
 import {
@@ -18,7 +19,7 @@ import {
   formatDisplayType,
   importRunTimelineItems,
   runAssetContextUpload,
-  runFileLabel,
+  runSourceFile,
   runInputUpload,
   runLockedProviderData,
   runProviderSnapshotFile,
@@ -47,27 +48,35 @@ export function OverviewTab({
   run: ImportRun
   summary: ImportRunSummary
 }) {
+  const file = runSourceFile(summary)
   const inputUpload = runInputUpload(summary)
   const assetContextUpload = runAssetContextUpload(summary)
   const vexUpload = runVexUpload(summary)
+  const attackSource =
+    runResultString(summary, "attack_source") ??
+    stringFromRecord(inputUpload, "attack_source")
   const lockedProviderData =
     booleanLabel(runLockedProviderData(summary)) ??
     booleanFromRecord(inputUpload, "locked_provider_data") ??
     "Not recorded"
   const timelineItems = importRunTimelineItems(run, summary)
+  const runLabel = nonFileRunLabel(summary.input_type) ?? "Import"
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      <VpwPanel>
+      <VpwPanel className="flex flex-col gap-3">
         <VpwSectionHeader title="Source details" />
         <RunDetailRows
           items={[
             { label: "Project", value: projectName ?? summary.project_id },
-            { label: "Input type", value: formatDisplayType(summary.input_type) },
+            {
+              label: "Input type",
+              value: formatDisplayType(summary.input_type),
+            },
             {
               label: "Workflow",
               value: workflowSummaryLabel(summary.workflow ?? run.workflow),
             },
-            { label: "Original file", value: runFileLabel(summary) },
+            ...(file ? [{ label: "Original file", value: file }] : []),
             {
               label: "Provider snapshot",
               value: summary.provider_snapshot_id ? (
@@ -84,12 +93,18 @@ export function OverviewTab({
             { label: "Finished", value: formatDateTime(summary.finished_at) },
             {
               label: "Run ID",
-              value: <CopyableValue label="Copy run ID" value={summary.id} visualMask />,
+              value: (
+                <CopyableValue
+                  label="Copy run ID"
+                  value={summary.id}
+                  visualMask
+                />
+              ),
             },
           ]}
         />
       </VpwPanel>
-      <VpwPanel>
+      <VpwPanel className="flex flex-col gap-3">
         <VpwSectionHeader title="Context overlays" />
         <RunDetailRows
           items={[
@@ -110,9 +125,7 @@ export function OverviewTab({
             {
               label: "ATT&CK context",
               value:
-                runResultString(summary, "attack_source") ??
-                stringFromRecord(inputUpload, "attack_source") ??
-                "None",
+                attackSource && attackSource !== "none" ? attackSource : "None",
             },
             {
               label: "Provider data",
@@ -128,36 +141,66 @@ export function OverviewTab({
           ]}
         />
       </VpwPanel>
-      <VpwPanel>
+      <VpwPanel className="flex flex-col gap-3">
         <VpwSectionHeader title="What happened" />
         {timelineItems.length > 0 ? (
           <ol className="grid gap-3 text-sm">
             {timelineItems.map((item) => {
+              const detail = timelineDetail(item, summary)
+              const time = timelineTime(item, summary)
+              const label =
+                item === "Import started"
+                  ? `${runLabel} started`
+                  : item === "Import completed"
+                    ? `${runLabel} finished`
+                    : item === "Findings created or updated"
+                      ? "Findings changed"
+                      : item
+              const hasError =
+                item === "Parser diagnostics recorded" ||
+                (item === "Import completed" &&
+                  ["failed", "cancelled", "completed_with_errors"].includes(
+                    summary.status,
+                  ))
               const maskTimelineDetail =
-                item === "Provider data applied" && Boolean(summary.provider_snapshot_id)
+                item === "Provider data applied" &&
+                Boolean(summary.provider_snapshot_id)
               return (
                 <li
                   className="grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-start gap-3"
                   key={item}
                 >
-                  <CheckCircle2
-                    aria-hidden="true"
-                    className="mt-0.5 size-4 text-[var(--vpw-green)]"
-                  />
+                  {hasError ? (
+                    <CircleAlert
+                      aria-hidden="true"
+                      className="mt-0.5 size-4 text-[var(--vpw-amber)]"
+                    />
+                  ) : (
+                    <CheckCircle2
+                      aria-hidden="true"
+                      className="mt-0.5 size-4 text-[var(--vpw-green)]"
+                    />
+                  )}
                   <span className="min-w-0">
                     <span className="block font-semibold text-[var(--vpw-text-primary)]">
-                      {item}
+                      {label}
                     </span>
-                    <span
-                      className="block text-sm text-[var(--vpw-text-secondary)]"
-                      data-vpw-visual-mask={maskTimelineDetail ? "true" : undefined}
-                    >
-                      {timelineDetail(item, summary)}
+                    {detail ? (
+                      <span
+                        className="block text-sm [overflow-wrap:anywhere] text-[var(--vpw-text-secondary)]"
+                        data-vpw-visual-mask={
+                          maskTimelineDetail ? "true" : undefined
+                        }
+                      >
+                        {detail}
+                      </span>
+                    ) : null}
+                  </span>
+                  {time ? (
+                    <span className="max-w-32 text-right text-sm text-[var(--vpw-text-secondary)]">
+                      {time}
                     </span>
-                  </span>
-                  <span className="text-sm text-[var(--vpw-text-secondary)]">
-                    {timelineTime(item, summary)}
-                  </span>
+                  ) : null}
                 </li>
               )
             })}
@@ -166,46 +209,35 @@ export function OverviewTab({
           <VpwEmptyState title="No timeline metadata recorded" />
         )}
       </VpwPanel>
-      <VpwPanel>
+      <VpwPanel className="flex flex-col gap-3">
         <VpwSectionHeader title="Next actions" />
         <div className="grid gap-3">
           {[
             {
-              description: "Open Triage with this project context preserved.",
-              href: "/triage" as const,
-              icon: ListChecks,
-              label: "Review findings",
-              search: { projectId: summary.project_id },
-            },
-            {
-              description: "Review imported file metadata and report artifacts.",
               href: "/evidence" as const,
               icon: FolderOpen,
               label: "Inspect evidence",
               search: { projectId: summary.project_id, runId: summary.id },
             },
             {
-              description: "Start another guided import.",
               href: "/imports/new" as const,
               icon: UploadCloud,
               label: "Import another file",
               search: { projectId: summary.project_id },
             },
-          ].map(({ description, href, icon: Icon, label, search }) => (
+          ].map(({ href, icon: Icon, label, search }) => (
             <Link
               className="group flex items-center gap-3 rounded-[var(--vpw-radius-md)] border border-[var(--vpw-border-subtle)] bg-[var(--vpw-bg-card)] px-3 py-3 text-sm transition-colors hover:border-[var(--vpw-border-strong)] hover:bg-[var(--vpw-bg-panel)]"
               key={label}
               search={search}
               to={href}
             >
-              <Icon aria-hidden="true" className="size-4 shrink-0 text-[var(--vpw-text-primary)]" />
-              <span className="min-w-0 flex-1">
-                <span className="block font-semibold text-[var(--vpw-text-primary)]">
-                  {label}
-                </span>
-                <span className="block text-sm text-[var(--vpw-text-secondary)]">
-                  {description}
-                </span>
+              <Icon
+                aria-hidden="true"
+                className="size-4 shrink-0 text-[var(--vpw-text-primary)]"
+              />
+              <span className="min-w-0 flex-1 font-semibold text-[var(--vpw-text-primary)]">
+                {label}
               </span>
               <ChevronRight
                 aria-hidden="true"

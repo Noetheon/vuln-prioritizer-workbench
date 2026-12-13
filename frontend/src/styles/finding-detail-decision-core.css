@@ -51,8 +51,7 @@
 .finding-decision-reasons dt,
 .finding-decision-definition-list dt,
 .finding-provider-reasons > span,
-.finding-evidence-summary-description,
-.finding-detection-note span {
+.finding-evidence-summary-description {
   color: var(--vpw-text-muted);
   font-size: 0.75rem;
   font-weight: 850;
@@ -67,8 +66,7 @@
 }
 
 .finding-decision-fact-grid p,
-.finding-evidence-grid p,
-.finding-detection-note p {
+.finding-evidence-grid p {
   color: var(--vpw-text-muted);
   font-size: 0.86rem;
   line-height: 1.45;
@@ -642,8 +640,7 @@
 }
 
 .finding-decision-owner-summary span,
-.finding-decision-reasons-heading span,
-.finding-tab-intro span {
+.finding-decision-reasons-heading span {
   color: var(--vpw-text-muted);
   font-size: 0.72rem;
   font-weight: 840;
@@ -780,7 +777,7 @@
 }
 
 .finding-provider-reasons__ledger-shell {
-  overflow: hidden;
+  overflow-x: auto;
   border: 1px solid var(--vpw-border-subtle);
   border-radius: var(--vpw-radius-md);
   background: var(--vpw-bg-card);
@@ -788,6 +785,7 @@
 
 .finding-provider-reasons__ledger {
   width: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
 }
 
@@ -802,6 +800,8 @@
 
 .finding-provider-reasons__ledger th,
 .finding-provider-reasons__ledger td {
+  white-space: normal;
+  overflow-wrap: anywhere;
   border-bottom: 1px solid var(--vpw-border-subtle);
   padding: 0.68rem 0.78rem;
   text-align: left;

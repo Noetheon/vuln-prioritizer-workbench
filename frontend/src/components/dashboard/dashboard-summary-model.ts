@@ -38,7 +38,9 @@ export function providerNeedsRefresh(
   }
 }
 
-export function providerRefreshDetail(providerStatus: ProviderStatusPublic | null) {
+export function providerRefreshDetail(
+  providerStatus: ProviderStatusPublic | null,
+) {
   return (
     providerStatus?.last_error ??
     providerStatus?.warnings?.[0] ??
@@ -72,16 +74,16 @@ export function buildDashboardMetricSummaries({
   const summaryMissing = summaryLoading || effectiveSummary === null
   return [
     {
-      detail: "Critical findings still open",
       icon: AlertTriangle,
-      label: "Open Critical",
+      label: "Open critical",
       tone: "critical",
       value: summaryMissing
         ? "—"
-        : String(kpis?.open_critical ?? priorityCount(effectiveSummary, "Critical")),
+        : String(
+            kpis?.open_critical ?? priorityCount(effectiveSummary, "Critical"),
+          ),
     },
     {
-      detail: "Known exploited (CISA KEV), still open",
       icon: ShieldAlert,
       label: "Open KEV",
       tone: "kev",
@@ -90,25 +92,22 @@ export function buildDashboardMetricSummaries({
         : String(kpis?.open_kev ?? effectiveSummary?.kev_hits ?? 0),
     },
     {
-      detail: "Open findings with EPSS ≥70%",
       icon: TrendingUp,
-      label: "High EPSS",
+      label: "Open EPSS ≥70%",
       tone: "high",
       value: signalLoading ? "—" : String(effectiveSignalCounts.highEpss),
     },
     {
-      detail: "Open internet-facing criticals",
       icon: Globe2,
-      label: "Internet Facing",
+      label: "Internet-facing criticals",
       tone: "exposure",
       value: signalLoading
         ? "—"
         : String(effectiveSignalCounts.internetFacingCriticals),
     },
     {
-      detail: "Accepted findings, not open work",
       icon: ShieldCheck,
-      label: "Accepted Risk",
+      label: "Accepted findings",
       tone: "accepted",
       value: summaryMissing
         ? "—"

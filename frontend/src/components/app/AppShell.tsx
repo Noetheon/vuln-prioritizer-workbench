@@ -1,4 +1,7 @@
 import { type ReactNode, useEffect, useRef, useState } from "react"
+import { LayoutGrid, Rows3 } from "lucide-react"
+import { VpwSegmentedControl } from "../vpw/VpwSegmentedControl"
+import { useSummaryDensity } from "./useSummaryDensity"
 import { cn } from "../../lib/utils"
 import type {
   NavigationGroup,
@@ -16,7 +19,6 @@ export type StatusSummaryItem = {
 }
 
 type PageHeaderProps = {
-  description: string
   eyebrow: string
   title: string
 }
@@ -69,7 +71,6 @@ function writeSidebarCollapsed(collapsed: boolean) {
 export function AppShell({
   activePath,
   children,
-  description,
   eyebrow,
   headerActions = null,
   healthLabel,
@@ -82,6 +83,7 @@ export function AppShell({
   workspaceLabel,
   workspaceStatusLabel = "Local workspace status",
 }: AppShellProps) {
+  const { density, selectDensity } = useSummaryDensity()
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [sidebarCollapsed, setSidebarCollapsed] = useState(readSidebarCollapsed)
   const contentRef = useRef<HTMLElement | null>(null)
@@ -125,6 +127,7 @@ export function AppShell({
     <TooltipProvider>
       <div
         className="vpw-app-shell flex h-dvh min-h-dvh overflow-hidden bg-[var(--vpw-bg-app)]"
+        data-summary-density={density}
         {...scrollOwnerHandlers}
       >
         <AppShellSidebar
@@ -139,9 +142,9 @@ export function AppShell({
         />
 
         <main className="flex h-dvh min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-          <header className="shrink-0 bg-[var(--vpw-bg-app)] pt-3 pb-1 sm:pt-6 sm:pb-4">
-            <div className="vpw-page-container flex min-w-0 flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-              <div className="flex min-w-0 items-start gap-3 sm:flex-1">
+          <header className="shrink-0 bg-[var(--vpw-bg-app)] pt-3 pb-1 sm:pt-5 sm:pb-3">
+            <div className="vpw-page-container vpw-shell-header">
+              <div className="vpw-shell-title">
                 <AppShellMobileNav
                   activePath={activePath}
                   mobileNavButtonRef={mobileNavButtonRef}
@@ -154,19 +157,26 @@ export function AppShell({
                 />
                 <div className="min-w-0">
                   <p className="sr-only">{eyebrow}</p>
-                  <h1 className="text-2xl font-semibold leading-tight text-[var(--vpw-text-primary)] sm:text-[1.625rem]">
+                  <h1 className="text-xl font-semibold leading-tight text-[var(--vpw-text-primary)] sm:text-[1.625rem]">
                     {title}
                   </h1>
-                  <p className="max-sm:sr-only mt-1 max-w-[52rem] text-sm leading-5 text-[var(--vpw-text-muted)] sm:leading-6">
-                    {description}
-                  </p>
                 </div>
               </div>
-              <div className="flex min-w-0 flex-col-reverse gap-2 sm:flex-row sm:items-center sm:gap-4">
+              <VpwSegmentedControl
+                className="vpw-summary-density"
+                label="Summary layout"
+                options={[
+                  { value: "full", label: "Full", icon: LayoutGrid },
+                  { value: "compact", label: "Compact", icon: Rows3 },
+                ]}
+                value={density}
+                onChange={selectDensity}
+              />
+              <div className="vpw-shell-tools">
                 {headerActions}
                 <div
                   aria-label={`Workspace health: ${healthLabel}`}
-                  className="flex min-w-0 shrink-0 items-center gap-1.5 sm:mt-1"
+                  className="flex min-w-0 shrink-0 items-center gap-1.5"
                   role="status"
                 >
                   <div
@@ -195,7 +205,8 @@ export function AppShell({
 
           <section
             aria-label="Workbench page content"
-            className="min-h-0 min-w-0 flex-1 overflow-y-auto"
+            // Scope visually hidden labels to the scroll region, including long mobile lists.
+            className="relative min-h-0 min-w-0 flex-1 overflow-y-auto"
             ref={contentRef}
             // biome-ignore lint/a11y/noNoninteractiveTabindex: This is the app's keyboard-scroll owner.
             tabIndex={0}

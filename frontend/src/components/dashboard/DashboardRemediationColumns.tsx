@@ -113,7 +113,6 @@ export function buildDashboardRemediationColumns(): readonly VpwDataTableColumn<
         <div className="vpw-table-actions">
           <DetailDrawer
             className="w-[calc(100vw-2rem)] max-w-[460px] sm:w-[460px]"
-            description="Quick view - open full detail for complete context."
             footer={
               <Button asChild className="w-full" size="sm" variant="outline">
                 <Link

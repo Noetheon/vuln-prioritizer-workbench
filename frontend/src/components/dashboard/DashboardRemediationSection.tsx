@@ -10,7 +10,6 @@ import {
   VpwSearchInput,
   VpwSurface,
   VpwSurfaceBody,
-  VpwSurfaceDescription,
   VpwSurfaceHeader,
   VpwSurfaceTitle,
 } from "@/components/vpw"
@@ -40,14 +39,11 @@ export function DashboardRemediationSection({
   const columns = buildDashboardRemediationColumns()
 
   return (
-    <VpwSurface className="gap-2 py-4">
+    <VpwSurface className="dashboard-queue gap-2 py-4">
       <VpwSurfaceHeader>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <VpwSurfaceTitle>Remediation queue</VpwSurfaceTitle>
-            <VpwSurfaceDescription>
-              Ranked by risk score; each row maps back to the risk reducers above.
-            </VpwSurfaceDescription>
           </div>
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:min-w-[30rem] sm:flex-row sm:items-center sm:justify-end">
             <VpwSearchInput

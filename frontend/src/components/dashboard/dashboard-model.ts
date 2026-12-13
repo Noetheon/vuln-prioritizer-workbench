@@ -63,7 +63,6 @@ export type QueueFilterState = {
 }
 
 export type DashboardMetricSummary = {
-  detail: ReactNode
   icon: LucideIcon
   label: string
   tone: string

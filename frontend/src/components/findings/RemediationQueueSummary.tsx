@@ -1,6 +1,13 @@
-import { VpwSummaryItem } from "@/components/vpw/VpwSummaryItem"
+import { MetricStrip } from "@/components/vpw"
 import { Link } from "@/lib/router"
-import { FileDown, Upload } from "lucide-react"
+import {
+  AlertTriangle,
+  ClockAlert,
+  FileDown,
+  ShieldAlert,
+  OctagonAlert,
+  Upload,
+} from "lucide-react"
 import type { ProjectPublic } from "@/api-client"
 import { Button } from "@/components/ui/button"
 import { selectedProjectRouteSearch } from "@/workbench/selected-project-search"
@@ -9,6 +16,7 @@ import { VpwCommandPanel, VpwSection } from "@/components/vpw"
 import type { RemediationQueueProps } from "./RemediationQueue"
 
 type RemediationQueueSummaryProps = {
+  filters: RemediationQueueProps["findingFilters"]
   onFilterChange: RemediationQueueProps["onFilterChange"]
   totalCount: number
   available: boolean
@@ -22,6 +30,7 @@ type RemediationQueueSummaryProps = {
 }
 
 export function RemediationQueueSummary({
+  filters,
   onFilterChange,
   totalCount,
   available,
@@ -36,25 +45,33 @@ export function RemediationQueueSummary({
   const shortcuts = [
     {
       label: "Critical",
+      icon: OctagonAlert,
       count: criticalCount,
-      apply: () => onFilterChange("priority", "critical"),
+      key: "priority",
+      value: "critical",
     },
     {
       label: "High",
+      icon: AlertTriangle,
       count: highCount,
-      apply: () => onFilterChange("priority", "high"),
+      key: "priority",
+      value: "high",
     },
     {
       label: "KEV",
+      icon: ShieldAlert,
       count: kevCount,
-      apply: () => onFilterChange("kev", "true"),
+      key: "kev",
+      value: "true",
     },
     {
       label: "Overdue",
+      icon: ClockAlert,
       count: overdueCount,
-      apply: () => onFilterChange("sla", "overdue"),
+      key: "sla",
+      value: "overdue",
     },
-  ]
+  ] as const
   return (
     <VpwSection>
       <VpwCommandPanel
@@ -74,7 +91,7 @@ export function RemediationQueueSummary({
             </Button>
           </>
         }
-        variant="register"
+        variant="summary"
         title={
           available
             ? `${totalCount} ${scope === "filtered" ? "matching" : "open"} ${totalCount === 1 ? "finding" : "findings"}`
@@ -83,23 +100,30 @@ export function RemediationQueueSummary({
               : "Open work"
         }
       >
-        {shortcuts.map(({ label, count, apply }) => (
-          <VpwSummaryItem
-            key={label}
-            label={label}
-            value={available ? count : "—"}
-            ariaLabel={`Filter by ${label} ${available ? count : "unavailable"}`}
-            disabled={!available || count === 0}
-            onClick={apply}
-            tone={
-              !available || !count
-                ? undefined
-                : label === "Critical"
-                  ? "critical"
-                  : "warning"
+        <MetricStrip
+          aria-label="Finding filters"
+          numeric
+          metrics={shortcuts.map(({ label, icon: Icon, count, key, value }) => {
+            const pressed = filters[key] === value
+            return {
+              label,
+              icon: <Icon aria-hidden="true" />,
+              value: available ? count : "—",
+              ariaLabel: `Filter by ${label} ${available ? count : "unavailable"}`,
+              filter: {
+                pressed,
+                disabled: !available,
+                onClick: () => onFilterChange(key, pressed ? "" : value),
+              },
+              tone:
+                !available || !count
+                  ? "neutral"
+                  : label === "Critical"
+                    ? "critical"
+                    : "warning",
             }
-          />
-        ))}
+          })}
+        />
       </VpwCommandPanel>
     </VpwSection>
   )

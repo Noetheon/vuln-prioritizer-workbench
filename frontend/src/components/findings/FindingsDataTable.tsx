@@ -1,9 +1,7 @@
 import type { FindingPublic } from "@/api-client"
 import { VpwDataTable } from "@/components/vpw"
-import {
-  buildFindingsDataTableColumns,
-  type FindingsTableSelection,
-} from "./FindingsDataTableColumns"
+import { buildFindingsDataTableColumns } from "./FindingsDataTableColumns"
+import type { FindingsTableSelection } from "./FindingsSelection"
 import { FindingsMobileCards } from "./FindingsMobileCards"
 import type { FindingsUrlSearch } from "./findings-search-state"
 import type { FindingsDirection, QueueSort } from "./remediation-queue-model"
@@ -41,6 +39,10 @@ export function FindingsDataTable({
   return (
     <>
       <FindingsMobileCards
+        selection={selection}
+        direction={findingDirection}
+        sort={queueSort}
+        onSort={onSort}
         findingSearch={findingSearch}
         findings={findings}
         onOpenSheet={onOpenSheet}

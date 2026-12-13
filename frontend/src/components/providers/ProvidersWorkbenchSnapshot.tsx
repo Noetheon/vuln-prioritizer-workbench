@@ -105,7 +105,6 @@ export function ProviderSnapshotDetails({
               ? "Provider snapshot available for evidence replay."
               : "No snapshot ID was recorded for the current provider data."
           }
-          eyebrow="Snapshot"
           title="Snapshot audit summary"
         />
         <div className="providers-summary-grid">
@@ -142,11 +141,7 @@ export function ProviderSnapshotDetails({
 
       <VpwGrid columns={2} className="providers-detail-grid">
         <VpwPanel className="providers-section-panel">
-          <VpwSectionHeader
-            description="Audit fields recorded with the provider snapshot."
-            eyebrow="Recorded snapshot details"
-            title="Reproducibility record"
-          />
+          <VpwSectionHeader title="Reproducibility record" />
           {snapshotChecksum ? (
             <VpwChecksum label="Content hash" value={snapshotChecksum} />
           ) : (
@@ -184,11 +179,7 @@ export function ProviderSnapshotDetails({
         </VpwPanel>
 
         <VpwPanel className="providers-section-panel">
-          <VpwSectionHeader
-            description="Local cache and source locations from the stored provider status."
-            eyebrow="Cache and source paths"
-            title="Provider cache paths"
-          />
+          <VpwSectionHeader title="Provider cache paths" />
           <VpwKeyValueList
             columns={2}
             items={[

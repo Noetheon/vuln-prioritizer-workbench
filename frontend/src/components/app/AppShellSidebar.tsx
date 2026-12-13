@@ -34,14 +34,14 @@ export function AppShellSidebar({
     <aside
       aria-label="Workbench sidebar"
       className={cn(
-        "hidden h-dvh max-h-dvh shrink-0 flex-col border-r border-[var(--vpw-border-default)] bg-[var(--vpw-bg-page)] transition-[width] duration-200 ease-out lg:flex",
+        "hidden h-dvh max-h-dvh shrink-0 flex-col border-r border-[var(--vpw-border-default)] bg-[var(--vpw-bg-page)] transition-[width] duration-200 ease-out xl:flex",
         sidebarCollapsed ? "w-[72px]" : "w-[248px]",
       )}
     >
       <div
         className={cn(
           "flex h-16 shrink-0 items-center border-b border-[var(--vpw-border-default)]",
-          sidebarCollapsed ? "justify-center px-0" : "gap-3 px-4",
+          sidebarCollapsed ? "justify-center px-0" : "gap-2.5 px-3",
         )}
       >
         <div

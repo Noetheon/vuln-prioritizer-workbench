@@ -1,5 +1,4 @@
 import { Link } from "@/lib/router"
-import { AlertTriangle, CheckCircle2, Clock3 } from "lucide-react"
 
 import type { AssetPublic } from "@/api-client"
 import { Button } from "@/components/ui/button"
@@ -67,9 +66,8 @@ export function WaiverForm({
           description={
             fixedFindings
               ? "Each finding gets its own acceptance with the decision below."
-              : "Anchor the decision to the narrowest scope that matches the accepted risk."
+              : undefined
           }
-          eyebrow="Scope"
           title={
             fixedFindings
               ? `${fixedFindings.length} finding${fixedFindings.length === 1 ? "" : "s"}`
@@ -94,12 +92,8 @@ export function WaiverForm({
       </VpwPanel>
 
       <VpwPanel className="flex flex-col gap-4 p-4">
-        <VpwSectionHeader
-          description="Capture the accountable owner and the reason this risk is accepted."
-          eyebrow="Decision"
-          title="Decision owner and rationale"
-        />
-        <VpwGrid columns={2}>
+        <VpwSectionHeader title="Decision" />
+        <div className="grid gap-3">
           <VpwField htmlFor="waiver-owner" label="Owner" required>
             <Input
               aria-label="Acceptance owner"
@@ -109,12 +103,7 @@ export function WaiverForm({
               value={waiverForm.owner}
             />
           </VpwField>
-          <VpwField
-            className="lg:col-span-2"
-            htmlFor="waiver-reason"
-            label="Reason"
-            required
-          >
+          <VpwField htmlFor="waiver-reason" label="Reason" required>
             <Textarea
               aria-label="Acceptance reason"
               id="waiver-reason"
@@ -124,15 +113,11 @@ export function WaiverForm({
               value={waiverForm.reason}
             />
           </VpwField>
-        </VpwGrid>
+        </div>
       </VpwPanel>
 
       <VpwPanel className="flex flex-col gap-4 p-4">
-        <VpwSectionHeader
-          description="Accepted risk must be time-boxed and reviewed before it expires."
-          eyebrow="Timebox"
-          title="Timebox"
-        />
+        <VpwSectionHeader title="Review and expiry" />
         <VpwGrid columns={2}>
           <VpwField htmlFor="waiver-review-at" label="Review date">
             <Input
@@ -159,20 +144,13 @@ export function WaiverForm({
         </VpwGrid>
         {timeWarning ? (
           <VpwStatusBanner title="Timebox needs review" tone="warning">
-            <span className="inline-flex items-start gap-2">
-              <Clock3 aria-hidden="true" className="mt-0.5 size-4" />
-              {timeWarning}
-            </span>
+            {timeWarning}
           </VpwStatusBanner>
         ) : null}
       </VpwPanel>
 
       <VpwPanel className="flex flex-col gap-4 p-4">
-        <VpwSectionHeader
-          description="Evidence is complete when an approval reference or ticket URL is recorded."
-          eyebrow="Evidence"
-          title="Evidence and approval"
-        />
+        <VpwSectionHeader title="Evidence and approval" />
         <VpwGrid columns={2}>
           <VpwField htmlFor="waiver-approval-ref" label="Approval reference">
             <Input
@@ -197,32 +175,23 @@ export function WaiverForm({
             />
           </VpwField>
         </VpwGrid>
-        <VpwStatusBanner
-          title={hasEvidence ? "Evidence complete" : "Evidence incomplete"}
-          tone={hasEvidence ? "success" : "warning"}
-        >
-          <span className="inline-flex items-start gap-2">
-            {hasEvidence ? (
-              <CheckCircle2 aria-hidden="true" className="mt-0.5 size-4" />
-            ) : (
-              <AlertTriangle aria-hidden="true" className="mt-0.5 size-4" />
-            )}
-            {hasEvidence
-              ? "This decision has approval evidence for audit review."
-              : "Add an approval reference or ticket URL before relying on this decision in governance evidence."}
-          </span>
-        </VpwStatusBanner>
+        {hasEvidence ? (
+          <VpwStatusBanner title="Evidence complete" tone="success" />
+        ) : (
+          <VpwStatusBanner inline title="Evidence incomplete" tone="warning">
+            Add an approval reference or a ticket URL to complete the evidence.
+          </VpwStatusBanner>
+        )}
       </VpwPanel>
 
       {fixedFindings ? null : (
         <VpwPanel className="flex flex-col gap-4 p-4">
-          <VpwSectionHeader
-            description={preview.description}
-            eyebrow="Match preview"
-            title={preview.title}
-          />
           {preview.findings.length > 0 ? (
             <div className="grid gap-2">
+              <VpwSectionHeader
+                title={preview.title}
+                description={preview.description || undefined}
+              />
               {preview.findings.slice(0, 4).map((finding) => (
                 <div
                   className="grid gap-3 rounded-[var(--vpw-radius-lg)] border border-[var(--vpw-border-subtle)] bg-[var(--vpw-bg-card)] p-3 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto] sm:items-center"
@@ -247,7 +216,10 @@ export function WaiverForm({
                     label={statusLabel(finding.status)}
                     status={finding.status}
                   />
-                  <CountBadge label="Risk score" value={finding.risk_score ?? 0} />
+                  <CountBadge
+                    label="Risk score"
+                    value={finding.risk_score ?? 0}
+                  />
                 </div>
               ))}
               {preview.findings.length > 4 ? (
@@ -268,7 +240,7 @@ export function WaiverForm({
         </VpwPanel>
       )}
 
-      <div className="sticky bottom-0 -mx-6 -mb-6 flex flex-wrap justify-end gap-2 border-t border-[var(--vpw-border-subtle)] bg-[var(--vpw-bg-page)] px-6 py-4">
+      <div className="sticky bottom-0 -mx-5 -mb-4 flex flex-wrap justify-end gap-2 border-t border-[var(--vpw-border-subtle)] bg-[var(--vpw-bg-page)] px-5 py-4">
         {onCancel ? (
           <Button
             disabled={waiverActionLoading}

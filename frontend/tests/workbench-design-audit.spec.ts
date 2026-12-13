@@ -99,9 +99,9 @@ const allAuditRoutes: AuditRoute[] = [
   {
     name: "Imports",
     path: ({ project_id }) => `/imports?projectId=${project_id}`,
-    readyText: /Recent Imports|Quick start/i,
+    readyText: /Recent runs|Quick start/i,
     slug: "imports",
-    stableText: /Recent Imports|Import history/i,
+    stableText: /Recent runs/i,
   },
   {
     name: "New Import",
@@ -157,16 +157,16 @@ const allAuditRoutes: AuditRoute[] = [
   {
     name: "Evidence Center",
     path: ({ project_id }) => `/evidence?projectId=${project_id}`,
-    readyText: /Evidence summary|Generated artifacts/i,
+    readyText: "Report scope",
     slug: "reports",
-    stableText: /Generated artifacts|evidence-bundle\.zip/,
+    stableText: "Recommended artifacts",
   },
   {
     name: "Workspace Settings",
     path: ({ project_id }) => `/settings?projectId=${project_id}`,
     readyText: "Workspace state",
     slug: "settings",
-    stableText: "Credentials are never displayed",
+    stableText: "Service workflow-worker",
   },
   {
     name: "Projects",
@@ -446,11 +446,7 @@ function uniqueScrollTargets(metrics: ScrollMetrics) {
     Math.round(metrics.clientHeight * screenshotStepRatio),
   )
   const candidates = [0]
-  for (
-    let target = step;
-    target < metrics.maxScroll;
-    target += step
-  ) {
+  for (let target = step; target < metrics.maxScroll; target += step) {
     candidates.push(target)
   }
   candidates.push(metrics.maxScroll)
@@ -548,8 +544,7 @@ function expectRouteCoverage(
       expect(
         routeEntries.some(
           (entry) =>
-            Math.abs(entry.scrollTop - maxScroll) <=
-            duplicateScrollTolerancePx,
+            Math.abs(entry.scrollTop - maxScroll) <= duplicateScrollTolerancePx,
         ),
         `${route.name} should include the terminal scroll position`,
       ).toBeTruthy()
@@ -570,8 +565,7 @@ function expectNoDuplicateAuditSegments(
       expect(
         seenScrollTops.some(
           (scrollTop) =>
-            Math.abs(scrollTop - entry.scrollTop) <=
-            duplicateScrollTolerancePx,
+            Math.abs(scrollTop - entry.scrollTop) <= duplicateScrollTolerancePx,
         ),
         `${entry.route} has a duplicate scroll segment at ${entry.scrollTop}px`,
       ).toBe(false)

@@ -1,5 +1,4 @@
 export { ProjectDirectory } from "./ProjectsWorkbenchDirectory"
-export { ActiveProjectPanel } from "./ProjectsWorkbenchActive"
 export { ProjectDetailDrawer } from "./ProjectsWorkbenchProjectDrawer"
 export {
   ProjectContext,

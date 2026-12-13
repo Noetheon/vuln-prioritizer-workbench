@@ -23,8 +23,6 @@ type HistoryProps = {
   onVerify: (report: ReportPublic) => void
   mode?: "inventory" | "history"
   emptyDescription?: string
-  panelDescription?: string
-  panelEyebrow?: string
   panelTitle?: string
 }
 
@@ -39,13 +37,13 @@ export function ReportHistory({
   verificationReport,
   verificationReportTarget,
   emptyDescription = "Use the artifact cards above to generate the first report for this run.",
-  panelDescription = "Previously generated reports for the selected run.",
-  panelEyebrow = "Generated artifacts",
   panelTitle = "Report History",
 }: HistoryProps) {
   const rows = reports
     .slice()
-    .sort(mode === "history" ? compareReportsByNewest : compareReportsForDisplay)
+    .sort(
+      mode === "history" ? compareReportsByNewest : compareReportsForDisplay,
+    )
   const columns = buildReportHistoryColumns({
     mode,
     onDownload,
@@ -58,12 +56,7 @@ export function ReportHistory({
 
   if (reportsLoading) {
     return (
-      <VpwTableCard
-        className="min-h-80"
-        description={panelDescription}
-        eyebrow={panelEyebrow}
-        title={panelTitle}
-      >
+      <VpwTableCard className="min-h-80" title={panelTitle}>
         <div className="flex flex-col gap-3">
           <Skeleton className="h-10 w-full" />
           <Skeleton className="h-10 w-full" />
@@ -74,12 +67,7 @@ export function ReportHistory({
   }
 
   return (
-    <VpwTableCard
-      className="min-h-80"
-      description={panelDescription}
-      eyebrow={panelEyebrow}
-      title={panelTitle}
-    >
+    <VpwTableCard className="min-h-80" title={panelTitle}>
       <VpwDataTable
         caption="Report history list"
         columns={columns}
@@ -93,7 +81,8 @@ export function ReportHistory({
           />
         }
         getRowKey={(report) => report.id}
-        minWidth={mode === "inventory" ? "1040px" : "960px"}
+        minWidth="0"
+        tableClassName="table-fixed"
       />
     </VpwTableCard>
   )

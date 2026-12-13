@@ -33,47 +33,6 @@
   }
 
   @media (min-width: 901px) and (max-width: 1320px) {
-    .waivers-kpi-strip {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-    }
-
-    .waivers-kpi-strip > * {
-      max-width: none;
-      min-height: 5rem;
-      aspect-ratio: auto;
-      gap: 0.55rem;
-      padding: 0.72rem 0.78rem;
-    }
-
-    .waivers-kpi-strip .vpw-compact-metric__icon {
-      width: 1.45rem;
-      height: 1.45rem;
-    }
-
-    .waivers-kpi-strip .vpw-compact-metric__icon svg {
-      width: 0.82rem;
-      height: 0.82rem;
-    }
-
-    .waivers-kpi-strip .vpw-compact-metric__body {
-      gap: 0.1rem;
-    }
-
-    .waivers-kpi-strip .vpw-label {
-      font-size: 0.68rem;
-      line-height: 0.9rem;
-    }
-
-    .waivers-kpi-strip .vpw-compact-metric__body strong {
-      font-size: 1rem;
-    }
-
-    .waivers-kpi-strip .vpw-compact-metric__body small {
-      font-size: 0.72rem;
-      line-height: 1.2;
-    }
-
     .waivers-filter-bar {
       gap: 0.425rem;
       padding: 0.65rem;
@@ -155,14 +114,12 @@
   .waivers-filter-bar .vpw-filter-bar__actions > button {
     width: 100%;
   }
-  .waivers-register-card .vpw-table-card__header {
-    flex-direction: row;
-    align-items: center;
-  }
-  .waivers-register-card .vpw-table-card__actions {
-    width: auto;
-  }
   .waivers-filter-bar .vpw-filter-bar__controls {
     display: contents;
   }
+}
+
+@media (width <= 24rem) {
+  .waivers-workbench .waivers-filter-bar { padding-inline: .75rem; gap: .5rem; }
+  .waivers-filter-bar .vpw-filter-toggle { padding-inline: .625rem; }
 }

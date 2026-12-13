@@ -78,6 +78,56 @@ test("the queue fits a 1,280 px laptop screen with every row action in view", as
   ).toBeVisible()
 })
 
+test("long CVEs and numeric signals remain readable at register breakpoints", async ({
+  page,
+}) => {
+  await routeWorkbenchShell(page, {
+    findings: [
+      queueFinding(1, {
+        cve_id: "CVE-2026-1010022",
+        epss: 0.006,
+        cvss_base_score: 9.8,
+        in_kev: false,
+        risk_score: 100,
+      }),
+      queueFinding(2, { epss: 0.999, in_kev: false }),
+    ],
+    projects: [mockProject],
+  })
+  await page.goto(`/triage?projectId=${mockProject.id}`)
+  const table = page.getByRole("table", { name: "Findings remediation queue" })
+  const link = table.getByRole("link", {
+    name: "CVE-2026-1010022",
+    exact: true,
+  })
+  await expect(link).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  for (const width of [
+    1000, 1024, 1200, 1210, 1220, 1279, 1280, 1366, 1440, 1480, 1520, 2560,
+  ]) {
+    await page.setViewportSize({ width, height: 900 })
+    await expect(table).toBeVisible()
+    await expect(table).toContainText("EPSS 0.6%")
+    await expect(table).toContainText("EPSS 99.9%")
+    const clipped = await table
+      .locator(".vpw-badge__label, .finding-cve-link")
+      .evaluateAll((els) =>
+        els
+          .filter((el) => el.clientWidth && el.scrollWidth - el.clientWidth > 1)
+          .map((el) => el.textContent),
+      )
+    expect(clipped, `${width}px`).toEqual([])
+    for (const text of [link, table.getByText("EPSS 99.9%", { exact: true })]) {
+      const lines = await text.evaluate((el) => {
+        const range = document.createRange()
+        range.selectNodeContents(el)
+        return range.getClientRects().length
+      })
+      expect(lines, `${width}px`).toBe(1)
+    }
+  }
+})
+
 test("SLA targets read in days, the date is labelled, and closed findings are not ranked", async ({
   page,
 }) => {
@@ -223,4 +273,55 @@ test("a wide queue shares the shell edges and exposes one active sort at a time"
       direction === "ascending" ? "descending" : "ascending",
     )
   }
+})
+
+test("card sorting and selection survive a switch to the desktop table", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 768, height: 1024 })
+  await routeWorkbenchShell(page, {
+    findings: [queueFinding(1), queueFinding(2), queueFinding(3)],
+    projects: [mockProject],
+  })
+  await page.goto(`/triage?projectId=${mockProject.id}`)
+  const cards = page.getByRole("region", { name: "Findings remediation cards" })
+  const order = cards.getByRole("combobox", { name: "Sort findings by" })
+  await order.click()
+  await page.getByRole("option", { name: "Component", exact: true }).click()
+  await expect(page).toHaveURL(/sort=component/)
+  await expect(order).toHaveText("Component")
+  await cards.getByRole("button", { name: /Switch to descending/ }).click()
+  await expect(page).toHaveURL(/direction=desc/)
+  const all = page.getByRole("checkbox", {
+    name: "Select all findings on this page",
+  })
+  await cards.getByText("All on page", { exact: true }).click()
+  await expect(all).toBeChecked()
+  const one = page.getByRole("checkbox", { name: /Select CVE-2024-1001/ })
+  await one.click()
+  await expect(all).toHaveAttribute("aria-checked", "mixed")
+  await expect(
+    page.getByRole("region", { name: "Bulk status change" }),
+  ).toBeVisible()
+  await page.getByRole("button", { name: "Compact", exact: true }).click()
+  await page.setViewportSize({ width: 320, height: 840 })
+  await expect(order).toHaveText("Component")
+  await expect(one).not.toBeChecked()
+  await expect(
+    cards.getByRole("button", { name: /Switch to ascending/ }),
+  ).toBeVisible()
+  await expect(cards).toBeVisible()
+  expect(
+    await cards.evaluate((el) => el.scrollWidth - el.clientWidth),
+  ).toBeLessThanOrEqual(1)
+  await page.setViewportSize(laptop)
+  const table = page.getByRole("table", { name: "Findings remediation queue" })
+  await expect(table.locator('th[aria-sort="descending"]')).toContainText(
+    "Component",
+  )
+  await expect(all).toHaveAttribute("aria-checked", "mixed")
+  await expect(one).not.toBeChecked()
+  await expect(
+    page.getByRole("checkbox", { name: /Select CVE-2024-1002/ }),
+  ).toBeChecked()
 })

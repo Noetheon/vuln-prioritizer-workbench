@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useState } from "react"
 import type {
   FindingPublic,
   FindingsSummaryPublic,
@@ -94,7 +94,6 @@ export function RemediationQueue({
   const [sheetFinding, setSheetFinding] = useState<FindingPublic | null>(null)
   const [sheetOpen, setSheetOpen] = useState(false)
   const [advancedFiltersOpen, setAdvancedFiltersOpen] = useState(false)
-  const sheetTriggerRef = useRef<HTMLElement | null>(null)
   const queueSort: QueueSort = findingSort
   const selectedFindingId = sheetOpen ? (sheetFinding?.id ?? null) : null
   const findingDetailQuery = useFindingDetailQuery(selectedFindingId)
@@ -160,20 +159,11 @@ export function RemediationQueue({
   }, [onFilterChange, queryDraft, queryFilter])
 
   function openSheet(finding: FindingPublic) {
-    if (
-      typeof document !== "undefined" &&
-      document.activeElement instanceof HTMLElement
-    ) {
-      sheetTriggerRef.current = document.activeElement
-    }
     setSheetFinding(finding)
     setSheetOpen(true)
   }
   function closeSheet() {
     setSheetOpen(false)
-    window.setTimeout(() => {
-      sheetTriggerRef.current?.focus({ preventScroll: true })
-    }, 0)
   }
 
   function updateColumnSort(sort: QueueSort) {

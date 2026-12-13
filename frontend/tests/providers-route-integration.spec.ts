@@ -155,7 +155,9 @@ test("providers route presents health-first data source diagnostics", async ({
   await expect(page.getByText("Runtime facts").first()).toBeVisible()
   await expect(page.getByText("Status check").first()).toBeVisible()
   await expect(page.getByText("provider-job-1").first()).toBeVisible()
-  await expect(page.getByText("Evidence readiness: 35%").first()).toBeVisible()
+  await expect(
+    page.getByRole("progressbar", { name: "Evidence readiness" }),
+  ).toHaveAttribute("aria-valuenow", "35")
   await expect(page.getByText("/var/tmp/vpw/cache").first()).toBeVisible()
   await expect(page.getByText("/var/tmp/vpw/snapshots").first()).toBeVisible()
   await expect(page.getByText("FIRST EPSS source error").first()).toBeVisible()

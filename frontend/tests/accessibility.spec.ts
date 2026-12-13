@@ -4,6 +4,7 @@ import type { ProviderStatusPublic } from "../src/api-client"
 import { openWorkbench } from "./workbench-runtime-helpers"
 import {
   mockAsset,
+  holdMockResponse,
   mockFinding,
   mockProject,
   mockWaiver,
@@ -377,17 +378,22 @@ test("data source tabs have no serious accessibility violations", async ({
 test("findings busy state has no serious accessibility violations", async ({
   page,
 }) => {
+  const response = holdMockResponse()
   await routeWorkbenchShell(page, {
     findings: [mockFinding],
-    findingsDelayMs: 500,
+    findingsReady: response.ready,
     projects: [mockProject],
   })
 
-  await page.goto("/triage")
-  await expect(
-    page.getByRole("status", { name: "Loading findings" }),
-  ).toBeVisible()
-  await expectNoSeriousA11yViolations(page, "findings busy state")
+  try {
+    await page.goto("/triage")
+    await expect(
+      page.getByRole("status", { name: "Loading findings" }),
+    ).toBeVisible()
+    await expectNoSeriousA11yViolations(page, "findings busy state")
+  } finally {
+    response.release()
+  }
   await expect(
     page.getByRole("button", { name: "Filter by Critical 1", exact: true }),
   ).toBeEnabled()

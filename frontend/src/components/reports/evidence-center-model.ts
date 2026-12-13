@@ -7,20 +7,18 @@ import type {
   ReportVerificationPublic,
 } from "../../api-client"
 import type { ArtifactCard } from "../../lib/report-capability-catalog.ts"
-import type {
-  VpwBadgeTone,
-  VpwCompactTone,
-  VpwStatusBannerTone,
-} from "../vpw"
+import type { VpwBadgeTone, VpwCompactTone, VpwStatusBannerTone } from "../vpw"
 import { objectRecord } from "../../lib/app-errors.ts"
 import {
   compareReportsByNewest,
   formatReportDateTime,
-  reportFormatLabel,
   type ReportFormat,
 } from "../../lib/report-format.ts"
 import { runStatusTone } from "../../lib/risk-format.ts"
-import { workflowNeedsPolling, workflowStageLabel } from "../../workbench/workflow-model.ts"
+import {
+  workflowNeedsPolling,
+  workflowStageLabel,
+} from "../../workbench/workflow-model.ts"
 import { reportRunName, runFileLabel } from "./report-run-scope-model.ts"
 
 export { runFileLabel }
@@ -37,11 +35,7 @@ export function evidenceBundleReport(reports: readonly ReportPublic[]) {
 }
 
 export function newestReport(reports: readonly ReportPublic[]) {
-  return (
-    reports
-      .slice()
-      .sort(compareReportsByNewest)[0] ?? null
-  )
+  return reports.slice().sort(compareReportsByNewest)[0] ?? null
 }
 
 export function generatedArtifactsDetail(reports: readonly ReportPublic[]) {
@@ -106,7 +100,6 @@ export function verificationTone(label: string): VpwBadgeTone {
   }
   return "neutral"
 }
-
 
 export function priorityCount(
   summary: ProjectDecisionSummaryPublic | AnalysisRunSummaryPublic | null,
@@ -282,21 +275,11 @@ function stringRecordValue(record: Record<string, unknown>, key: string) {
   return typeof value === "string" && value.trim() ? value : null
 }
 
-export function reportHistoryAction(report: ReportPublic) {
-  if (report.format === "zip") return "Built bundle"
-  if (report.format === "csv" || report.format === "json") return "Exported"
-  return "Generated"
-}
-
 export function reportRunLabel(
   report: ReportPublic,
   runs: readonly AnalysisRunPublic[] = [],
 ) {
   return reportRunName(report.analysis_run_id, runs)
-}
-
-export function artifactFormatLabel(report: ReportPublic) {
-  return reportFormatLabel(report.format)
 }
 
 export function runBadgeTone(
@@ -317,7 +300,13 @@ export function runMetricTone(run: AnalysisRunPublic | null): VpwCompactTone {
 export function reportFormatTone(format: string): VpwBadgeTone {
   if (format === "zip") return "success"
   if (format === "html" || format === "markdown") return "info"
-  if (format === "attack-navigator" || format === "sarif" || format === "openvex" || format === "cyclonedx-vex") return "support"
+  if (
+    format === "attack-navigator" ||
+    format === "sarif" ||
+    format === "openvex" ||
+    format === "cyclonedx-vex"
+  )
+    return "support"
   return "neutral"
 }
 

@@ -1,3 +1,4 @@
+import { nonFileRunLabel } from "../../lib/run-source.ts"
 import type { AnalysisRunPublic, AnalysisRunSummaryPublic } from "@/api-client"
 import {
   runAssetContextUpload,
@@ -38,7 +39,7 @@ export function importRunTimelineItems(
     items.push("File uploaded")
   }
 
-  if (hasParserEvidence(summary)) {
+  if (!nonFileRunLabel(summary.input_type) && hasParserEvidence(summary)) {
     items.push(
       (summary.parse_errors ?? []).length > 0
         ? "Parser diagnostics recorded"
@@ -100,7 +101,7 @@ function hasProviderEvidence(
   inputUpload: Record<string, unknown>,
 ) {
   return Boolean(
-      summary.provider_snapshot_id ||
+    summary.provider_snapshot_id ||
       run?.provider_snapshot_id ||
       runProviderSnapshotFile(summary) ||
       runProviderSnapshotHash(summary) ||
@@ -121,7 +122,9 @@ function hasOptionalContextEvidence(
   const vexUpload = runVexUpload(summary)
   const assetContext = runResultRecord(summary, "asset_context")
   const vex = runResultRecord(summary, "vex")
-  const attackSource = runResultString(summary, "attack_source") ?? stringValue(inputUpload.attack_source)
+  const attackSource =
+    runResultString(summary, "attack_source") ??
+    stringValue(inputUpload.attack_source)
   return (
     hasStringRecordValue(assetContextUpload, [
       "original_filename",

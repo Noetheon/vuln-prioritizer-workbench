@@ -1,3 +1,4 @@
+import { nonFileRunLabel } from "../../lib/run-source.ts"
 import type {
   AnalysisRunPublic,
   AnalysisRunSummaryPublic,
@@ -90,54 +91,73 @@ export type ImportsWorkbenchProps = {
   supportedFormats: readonly SupportedFormat[]
 }
 
-export function runFileLabel(run: {
-  filename?: string | null
-  input_type: string
-  uploads?: { input?: unknown } | null
-}) {
-  const upload = runInputUpload(run)
-  const uploadFilename =
-    stringValue(upload.original_filename) ??
-    stringValue(upload.stored_filename) ??
-    stringValue(upload.filename)
-  return run.filename ?? uploadFilename ?? `${run.input_type} upload`
-}
+export { runFileLabel, runSourceFile } from "../../lib/run-source.ts"
 
-export function runInputUpload(run: {
-  uploads?: { input?: unknown } | null
-} | null | undefined) {
+export function runInputUpload(
+  run:
+    | {
+        uploads?: { input?: unknown } | null
+      }
+    | null
+    | undefined,
+) {
   return objectRecord(run?.uploads?.input)
 }
 
-export function runAssetContextUpload(run: {
-  uploads?: { asset_context?: unknown } | null
-} | null | undefined) {
+export function runAssetContextUpload(
+  run:
+    | {
+        uploads?: { asset_context?: unknown } | null
+      }
+    | null
+    | undefined,
+) {
   return objectRecord(run?.uploads?.asset_context)
 }
 
-export function runVexUpload(run: {
-  uploads?: { vex?: unknown } | null
-} | null | undefined) {
+export function runVexUpload(
+  run:
+    | {
+        uploads?: { vex?: unknown } | null
+      }
+    | null
+    | undefined,
+) {
   return objectRecord(run?.uploads?.vex)
 }
 
-export function runProviderSnapshotFile(run: {
-  provider_snapshot?: { file?: string | null } | null
-} | null | undefined) {
+export function runProviderSnapshotFile(
+  run:
+    | {
+        provider_snapshot?: { file?: string | null } | null
+      }
+    | null
+    | undefined,
+) {
   if (!run) return null
   return run.provider_snapshot?.file ?? null
 }
 
-export function runProviderSnapshotHash(run: {
-  provider_snapshot?: { hash?: string | null } | null
-} | null | undefined) {
+export function runProviderSnapshotHash(
+  run:
+    | {
+        provider_snapshot?: { hash?: string | null } | null
+      }
+    | null
+    | undefined,
+) {
   if (!run) return null
   return run.provider_snapshot?.hash ?? null
 }
 
-export function runLockedProviderData(run: {
-  provider_snapshot?: { locked?: boolean | null } | null
-} | null | undefined) {
+export function runLockedProviderData(
+  run:
+    | {
+        provider_snapshot?: { locked?: boolean | null } | null
+      }
+    | null
+    | undefined,
+) {
   if (!run) return undefined
   if (typeof run.provider_snapshot?.locked === "boolean") {
     return run.provider_snapshot.locked
@@ -146,13 +166,16 @@ export function runLockedProviderData(run: {
 }
 
 export function runResultRecord(
-  run: {
-    evidence?: {
-      asset_context?: unknown
-      vex?: unknown
-      analysis_semantics?: unknown
-    } | null
-  } | null | undefined,
+  run:
+    | {
+        evidence?: {
+          asset_context?: unknown
+          vex?: unknown
+          analysis_semantics?: unknown
+        } | null
+      }
+    | null
+    | undefined,
   key: string,
 ) {
   if (key === "asset_context") return objectRecord(run?.evidence?.asset_context)
@@ -164,12 +187,15 @@ export function runResultRecord(
 }
 
 export function runResultString(
-  run: {
-    evidence?: {
-      attack?: { source?: unknown } | null
-      analysis_semantics?: Record<string, unknown>
-    } | null
-  } | null | undefined,
+  run:
+    | {
+        evidence?: {
+          attack?: { source?: unknown } | null
+          analysis_semantics?: Record<string, unknown>
+        } | null
+      }
+    | null
+    | undefined,
   key: string,
 ) {
   if (key === "attack_source") {
@@ -179,11 +205,7 @@ export function runResultString(
 }
 
 export function runCount(
-  run:
-    | AnalysisRunPublic
-    | AnalysisRunSummaryPublic
-    | null
-    | undefined,
+  run: AnalysisRunPublic | AnalysisRunSummaryPublic | null | undefined,
   key:
     | "created_findings"
     | "updated_findings"
@@ -228,11 +250,7 @@ export function failedRunCause(
 ) {
   if (!run && !summary) return "No failure detail available."
   const typedMessage =
-    run?.error_message ??
-    failureMessage(
-      summary?.diagnostics,
-      run?.diagnostics,
-    )
+    run?.error_message ?? failureMessage(summary?.diagnostics, run?.diagnostics)
   if (typedMessage) return typedMessage
   return "No failure detail available."
 }
@@ -281,7 +299,7 @@ export function formatExpectedFields(
 }
 
 export function formatDisplayType(value: string) {
-  return value.replaceAll("-", " ")
+  return nonFileRunLabel(value) ?? value.replaceAll("-", " ")
 }
 
 export function fileSizeLabel(file: File | null | undefined) {
@@ -295,18 +313,20 @@ export function selectedFormat(
   return formats.find((format) => format.inputType === inputType)
 }
 
-export function optionalContextLabels(wizard: ImportWizardStateLike) {
-  const labels: string[] = []
-  if (wizard.assetContextFile) labels.push("Asset context CSV")
-  if (wizard.vexFile) labels.push("VEX sidecar")
-  if (wizard.attackSource && wizard.attackSource !== "none") {
-    labels.push("Reviewed ATT&CK mapping")
+export function optionalContextItems(
+  wizard: ImportWizardStateLike,
+  sources: readonly Pick<AttackSourceCapabilityPublic, "value" | "label">[],
+) {
+  const items: { label: string; value: string; muted?: boolean }[] = []
+  if (wizard.assetContextFile) {
+    items.push({ label: "Asset context", value: wizard.assetContextFile.name })
   }
-  return labels
-}
-
-export function hasOptionalContext(wizard: ImportWizardStateLike) {
-  return optionalContextLabels(wizard).length > 0
+  if (wizard.vexFile) items.push({ label: "VEX", value: wizard.vexFile.name })
+  if (wizard.attackSource && wizard.attackSource !== "none") {
+    const source = sources.find((option) => option.value === wizard.attackSource)
+    items.push({ label: "ATT&CK source", value: source?.label ?? wizard.attackSource })
+  }
+  return items
 }
 
 export function uploadProgress(wizard: ImportWizardStateLike) {
@@ -315,7 +335,10 @@ export function uploadProgress(wizard: ImportWizardStateLike) {
   if (wizard.file) value += 30
   if (wizard.assetContextFile) value += 15
   if (wizard.vexFile) value += 15
-  if (wizard.providerSnapshotFile || (wizard.attackSource && wizard.attackSource !== "none")) {
+  if (
+    wizard.providerSnapshotFile ||
+    (wizard.attackSource && wizard.attackSource !== "none")
+  ) {
     value += 5
   }
   return Math.min(value, 100)
@@ -343,6 +366,10 @@ export function importSubmitDisabled({
     !selectedProjectId ||
     !wizard.inputType ||
     !wizard.file ||
-    !fileMatchesAcceptedExtension(supportedFormats, wizard.file, wizard.inputType)
+    !fileMatchesAcceptedExtension(
+      supportedFormats,
+      wizard.file,
+      wizard.inputType,
+    )
   )
 }

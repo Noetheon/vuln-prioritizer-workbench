@@ -135,6 +135,7 @@ export function RemediationQueueView({
         className="findings-remediation-layout vpw-page-stack"
       >
         <RemediationQueueSummary
+          filters={findingFilters}
           totalCount={totalCount}
           available={Boolean(findingsSummary) && !hasError && !isLoading}
           onFilterChange={onFilterChange}

@@ -17,20 +17,23 @@ export function findingWhyNow(finding: FindingPublic) {
       signals.length > 0
         ? `${summaryList(signals)} ${signals.length === 1 ? "is" : "are"} active`
         : "Asset context raises operational urgency"
-    const contextText =
-      context.length > 0 ? ` on ${summaryList(context)}` : ""
+    const contextText = context.length > 0 ? ` on ${summaryList(context)}` : ""
     const statusText = status ? `; ${status}` : ""
     return `${lead}${contextText}${statusText}.`
   }
 
-  return textOr(finding.rationale, "No priority rationale has been recorded yet.")
+  return textOr(
+    finding.rationale,
+    "No priority rationale has been recorded yet.",
+  )
 }
 
-export function findingWhyNowCompact(finding: FindingPublic) {
-  const why = findingWhyNow(finding)
-  const firstSentence = why.match(/^(.+?[.!?])(?:\s|$)/)?.[1] ?? why
-  if (firstSentence.length <= 118) return firstSentence
-  return `${firstSentence.slice(0, 115).trimEnd()}...`
+/** Short facts for a long explanation. The recorded text remains available
+ * in the drawer and is the fallback when the finding has no signal data. */
+export function findingPriorityFactors(finding: FindingPublic) {
+  const governance = governanceWhyNow(finding)
+  if (governance) return governance
+  return [...signalDrivers(finding), ...contextDrivers(finding)].join(" · ")
 }
 
 function governanceWhyNow(finding: FindingPublic) {

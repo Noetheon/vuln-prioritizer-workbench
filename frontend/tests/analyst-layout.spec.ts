@@ -96,7 +96,7 @@ test("a missing reference shortcut respects tickets and the normal evidence filt
   })
   await page.goto("/risk-acceptance")
   const shortcut = page.getByRole("button", {
-    name: "1 decision without approval reference or ticket",
+    name: "Missing reference · 1 decision without approval reference or ticket",
   })
   await shortcut.press("Enter")
   await expect(shortcut).toHaveAttribute("aria-pressed", "true")

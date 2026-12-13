@@ -1,3 +1,5 @@
+import { Database, FileCheck2, Server } from "lucide-react"
+import { MetricStrip } from "@/components/vpw"
 import type { ProviderStatusPublic, WorkbenchStatus } from "@/api-client"
 import { formatCacheAge } from "@/lib/provider-format"
 import { evidenceReadiness, providerHealth } from "./settings-workbench-model"
@@ -22,25 +24,37 @@ export function SettingsStatusGrid({
     statusError,
   )
   return (
-    <div role="status" className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-      <span>
-        {statusError
-          ? "Backend unavailable"
-          : status
-            ? "Backend connected"
-            : "Checking backend…"}
-      </span>
-      {providerStatusError ? (
-        <span>Provider status unavailable</span>
-      ) : (
-        provider.tone !== "success" && (
-          <span>
-            Provider data · {provider.label} ·{" "}
-            {formatCacheAge(providerStatus?.cache_age_seconds)}
-          </span>
-        )
-      )}
-      {evidence.tone !== "success" && <span>Evidence · {evidence.label}</span>}
-    </div>
+    <MetricStrip
+      role="status"
+      aria-label="Connection status"
+      metrics={[
+        {
+          label: "Backend",
+          value: statusError
+            ? "Unavailable"
+            : status
+              ? "Connected"
+              : "Checking…",
+          tone: statusError ? "critical" : status ? "success" : "neutral",
+          icon: <Server aria-hidden="true" />,
+        },
+        {
+          label: "Provider data",
+          value: providerStatusError ? "Unavailable" : provider.label,
+          description:
+            !providerStatusError && providerStatus?.cache_age_seconds != null
+              ? `${formatCacheAge(providerStatus.cache_age_seconds)} old`
+              : undefined,
+          tone: providerStatusError ? "critical" : provider.tone,
+          icon: <Database aria-hidden="true" />,
+        },
+        {
+          label: "Evidence",
+          value: evidence.label,
+          tone: evidence.tone,
+          icon: <FileCheck2 aria-hidden="true" />,
+        },
+      ]}
+    />
   )
 }

@@ -1,6 +1,7 @@
 import { expect, type Locator, test } from "@playwright/test"
 import { evidenceScreenshotPath } from "./evidence-paths"
 import {
+  holdMockResponse,
   mockFinding,
   mockProject,
   routeWorkbenchShell,
@@ -94,30 +95,38 @@ test("shared controls show tokenized busy state separately from disabled", async
   page,
 }) => {
   await page.setViewportSize({ height: 1000, width: 1440 })
+  const response = holdMockResponse()
   await routeWorkbenchShell(page, {
-    providerStatusDelayMs: 3_000,
+    providerStatusReady: response.ready,
     projects: [mockProject],
   })
 
-  await page.goto("/data-sources")
   const refreshButton = page
     .getByLabel("Provider actions")
     .getByRole("button", { name: "Refresh status" })
-  await expect(refreshButton).toBeVisible()
-  await expect(refreshButton).toBeDisabled()
-  await expect(refreshButton).toHaveAttribute("aria-busy", "true")
-  await expectButtonStateTokens(refreshButton, {
-    background: "--vpw-bg-busy",
-    border: "--vpw-border-busy",
-    text: "--vpw-text-busy",
-  })
+  try {
+    await page.goto("/data-sources")
+    await expect(refreshButton).toBeVisible()
+    await expect(refreshButton).toBeDisabled()
+    await expect(refreshButton).toHaveAttribute("aria-busy", "true")
+    await expectButtonStateTokens(refreshButton, {
+      background: "--vpw-bg-busy",
+      border: "--vpw-border-busy",
+      text: "--vpw-text-busy",
+    })
 
-  await page.screenshot({
-    fullPage: true,
-    path: evidenceScreenshotPath(
-      "ui-productization",
-      "screenshots",
-      "vpw-aud-205-button-busy-providers-1440.png",
-    ),
-  })
+    await page.screenshot({
+      fullPage: true,
+      path: evidenceScreenshotPath(
+        "ui-productization",
+        "screenshots",
+        "vpw-aud-205-button-busy-providers-1440.png",
+      ),
+    })
+  } finally {
+    response.release()
+  }
+
+  await expect(refreshButton).toBeEnabled()
+  await expect(refreshButton).not.toHaveAttribute("aria-busy", "true")
 })

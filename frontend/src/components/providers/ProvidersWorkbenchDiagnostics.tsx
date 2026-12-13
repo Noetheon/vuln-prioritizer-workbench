@@ -23,7 +23,10 @@ import {
   sourceDisplayName,
   snapshotModeLabel,
 } from "./providers-workbench-model"
-import { workflowStageLabel, workflowStatusLabel } from "@/workbench/workflow-model"
+import {
+  workflowStageLabel,
+  workflowStatusLabel,
+} from "@/workbench/workflow-model"
 
 export function ProviderDiagnosticsSection({
   providerStatus,
@@ -41,11 +44,7 @@ export function ProviderDiagnosticsSection({
     <VpwSection>
       <VpwGrid columns={2} className="providers-detail-grid">
         <VpwPanel className="providers-section-panel">
-          <VpwSectionHeader
-            description="Operational provider state from the stored local status response."
-            eyebrow="Runtime status"
-            title="Runtime facts"
-          />
+          <VpwSectionHeader title="Runtime facts" />
           <VpwKeyValueList
             columns={2}
             items={[
@@ -97,11 +96,7 @@ export function ProviderDiagnosticsSection({
         </VpwPanel>
 
         <VpwPanel className="providers-section-panel">
-          <VpwSectionHeader
-            description="Latest status check and warning/error counts from stored provider state."
-            eyebrow="Last provider status check"
-            title="Status check"
-          />
+          <VpwSectionHeader title="Status check" />
           <VpwKeyValueList
             columns={2}
             items={[
@@ -157,11 +152,15 @@ export function ProviderDiagnosticsSection({
                 },
                 {
                   label: "Workflow status",
-                  value: workflowStatusLabel(providerStatus.latest_update_job.workflow),
+                  value: workflowStatusLabel(
+                    providerStatus.latest_update_job.workflow,
+                  ),
                 },
                 {
                   label: "Workflow stage",
-                  value: workflowStageLabel(providerStatus.latest_update_job.workflow),
+                  value: workflowStageLabel(
+                    providerStatus.latest_update_job.workflow,
+                  ),
                 },
               ]}
             />
@@ -183,18 +182,12 @@ export function ProviderDiagnosticsSection({
       </VpwGrid>
 
       <VpwPanel className="providers-section-panel">
-        <VpwSectionHeader
-          description="Whether provider metadata can be attached to reproducible evidence bundles."
-          eyebrow="Evidence readiness"
-          title="Evidence readiness"
-        />
         <VpwProgress
           label="Evidence readiness"
           tone={evidenceReadinessTone(providerStatus)}
           value={readinessScore}
         />
         <p className="text-sm leading-6 text-[var(--vpw-text-secondary)]">
-          Evidence readiness: {readinessScore}%.{" "}
           {evidenceReadinessExplanation(providerStatus)}
         </p>
         {warnings.length > 0 ? (

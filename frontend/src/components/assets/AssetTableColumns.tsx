@@ -89,6 +89,7 @@ export function buildAssetColumns({
       className: "min-w-36",
       header: "Environment / Exposure",
       id: "environment-exposure",
+      mobileFullWidth: true,
       width: "16%",
     },
     {

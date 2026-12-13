@@ -8,7 +8,6 @@ import type {
   ReportVerificationPublic,
 } from "@/api-client"
 import {
-  VpwBadge,
   VpwEmptyState,
   VpwSection,
   VpwSectionHeader,
@@ -82,10 +81,7 @@ export function EvidenceCenterTabs({
       className="evidence-tabs flex flex-col gap-4"
       defaultValue="artifacts"
     >
-      <TabsList
-        aria-label="Evidence Center sections"
-        className="evidence-tabs-list flex h-auto flex-wrap justify-start gap-2 rounded-[var(--vpw-radius-lg)] border border-[var(--vpw-border-default)] bg-[var(--vpw-bg-panel)] p-1"
-      >
+      <TabsList aria-label="Evidence Center sections">
         <TabsTrigger value="artifacts">Artifacts</TabsTrigger>
         <TabsTrigger value="decision">Decision Summary</TabsTrigger>
         <TabsTrigger value="manifest">Manifest & Verification</TabsTrigger>
@@ -94,15 +90,9 @@ export function EvidenceCenterTabs({
       </TabsList>
 
       <TabsContent className="mt-0 flex flex-col gap-4" value="artifacts">
-        {currentStateSelected ? (
+        {!currentStateSelected && !selectedReportRun ? (
           <VpwEmptyState
-            description="Generate evidence to make the export formats available."
-            title="No report on the current state yet"
-          />
-        ) : !selectedReportRun ? (
-          <VpwEmptyState
-            action={<VpwBadge tone="neutral">Select run</VpwBadge>}
-            description="Select a completed import run to generate evidence artifacts."
+            description="Select a completed import run to generate evidence."
             title="No import run selected"
           />
         ) : null}
@@ -113,14 +103,12 @@ export function EvidenceCenterTabs({
             generated.
           </VpwStatusBanner>
         ) : null}
-        {hasArtifacts ? (
+        {hasArtifacts || reportsLoading ? (
           <ReportHistory
             emptyDescription="No artifacts generated yet. Generate an executive report, technical report, or evidence bundle for this run."
             mode="inventory"
             onDownload={onDownloadReport}
             onVerify={onVerifyReport}
-            panelDescription="What exists now and what can be downloaded or verified."
-            panelEyebrow="Artifact inventory"
             panelTitle="Generated artifacts"
             reports={reports}
             reportsLoading={reportsLoading}
@@ -140,30 +128,11 @@ export function EvidenceCenterTabs({
           selectedReportRun={selectedReportRun}
           selectedRunSummary={selectedRunSummary}
         />
-        {!hasArtifacts ? (
-          <ReportHistory
-            emptyDescription="Generate an executive report, technical report, or evidence bundle for this run."
-            mode="inventory"
-            onDownload={onDownloadReport}
-            onVerify={onVerifyReport}
-            panelDescription="What exists now and what can be downloaded or verified."
-            panelEyebrow="Artifact inventory"
-            panelTitle="Generated artifacts"
-            reports={reports}
-            reportsLoading={reportsLoading}
-            verificationLoading={verificationLoading}
-            verificationReport={verificationReport}
-            verificationReportTarget={verificationReportTarget}
-          />
-        ) : null}
       </TabsContent>
 
       <TabsContent className="mt-0" value="decision">
         <VpwSection>
-          <VpwSectionHeader
-            description="Decision-ready wording derived from the selected run summary."
-            title="Executive Decision"
-          />
+          <VpwSectionHeader title="Executive Decision" />
           {hasDecisionContext ? (
             <ExecutiveDecision
               onCreateReport={onCreateReport}
@@ -179,8 +148,8 @@ export function EvidenceCenterTabs({
             <VpwEmptyState
               description={
                 currentStateSelected
-                  ? "Decision language appears once a report records the current project state."
-                  : "Select a completed run to populate executive decision language."
+                  ? "Generate a report to see decisions for the current project."
+                  : "Select a completed run to see its decisions."
               }
               title="No decision context selected"
             />
@@ -223,13 +192,9 @@ export function EvidenceCenterTabs({
           mode="history"
           onDownload={onDownloadReport}
           onVerify={onVerifyReport}
-          panelDescription={
-            currentStateSelected
-              ? "Every report generated for this project, newest first. The Run column names the import or recorded state each report covers."
-              : "Previously generated reports for the selected run."
+          panelTitle={
+            currentStateSelected ? "Project artifacts" : "Run artifacts"
           }
-          panelEyebrow={currentStateSelected ? "Project" : "Import run"}
-          panelTitle="Generated artifact history"
           reports={currentStateSelected ? historyReports : reports}
           reportsLoading={
             currentStateSelected ? historyReportsLoading : reportsLoading
@@ -243,10 +208,6 @@ export function EvidenceCenterTabs({
 
       <TabsContent className="mt-0" value="quality">
         <VpwSection>
-          <VpwSectionHeader
-            description="Operational evidence metadata for audit review."
-            title="Data Quality"
-          />
           <QualityFacts
             providerStatus={providerStatus}
             reports={reports}

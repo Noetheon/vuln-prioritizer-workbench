@@ -16,14 +16,6 @@ export function FindingHistoryTab({
 }: FindingHistoryTabProps) {
   return (
     <section className="finding-history-tab-layout">
-      <div className="finding-tab-intro">
-        <span>History</span>
-        <h3>Lifecycle and evidence timeline</h3>
-        <p>
-          First seen, last seen, current status, status changes with their
-          reasons, and the VEX or waiver state recorded for this finding.
-        </p>
-      </div>
       <FindingLifecycleHistory
         key={`lifecycle:${findingId}`}
         findingId={findingId}

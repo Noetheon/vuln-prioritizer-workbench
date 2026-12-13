@@ -7,11 +7,8 @@ import {
   RefreshCw,
   RotateCcw,
 } from "lucide-react"
-import type { ProviderStatusPublic } from "@/api-client"
 import { Button } from "@/components/ui/button"
 import { selectedProjectRouteSearch } from "@/workbench/selected-project-search"
-import type { ProviderFreshnessSummary } from "@/lib/provider-format"
-import { ProviderStatusBadge } from "../risk/ProviderStatusBadge"
 
 type DashboardContextActionsProps = {
   demoWorkspaceEnabled: boolean
@@ -113,33 +110,5 @@ export function DashboardContextActions({
         Refresh
       </Button>
     </>
-  )
-}
-
-export function DashboardFreshness({
-  effectiveProviderStatus,
-  freshness,
-  providerStatusLoading,
-}: {
-  effectiveProviderStatus: ProviderStatusPublic | null
-  freshness: ProviderFreshnessSummary
-  providerStatusLoading: boolean
-}) {
-  return (
-    <div className="flex flex-wrap items-center gap-3">
-      <ProviderStatusBadge
-        status={
-          effectiveProviderStatus?.status ??
-          (providerStatusLoading ? "loading" : "unknown")
-        }
-      />
-      <span className="text-sm text-[var(--vpw-text-secondary)]">
-        {freshness.value}
-      </span>
-      <span className="text-[var(--vpw-text-muted)]">/</span>
-      <span className="text-xs text-[var(--vpw-text-muted)]">
-        {freshness.detail}
-      </span>
-    </div>
   )
 }

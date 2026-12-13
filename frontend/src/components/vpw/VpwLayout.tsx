@@ -1,3 +1,5 @@
+import { Check, Funnel } from "lucide-react"
+import { Button } from "@/components/ui/button"
 import type { CSSProperties, ComponentPropsWithoutRef, ReactNode } from "react"
 
 import { cn } from "@/lib/utils"
@@ -36,7 +38,7 @@ export type VpwCompactTone =
   | "support"
 
 export type VpwCommandPanelProps = Omit<VpwPanelProps, "children" | "title"> & {
-  variant?: "standard" | "register"
+  variant?: "standard" | "summary"
   actions?: ReactNode
   children?: ReactNode
   description?: ReactNode
@@ -51,7 +53,15 @@ export type VpwMetricStripProps = ComponentPropsWithoutRef<"section"> & {
   minCardWidth?: string
 }
 
+export type MetricFilter = {
+  onClick: () => void
+  pressed: boolean
+  disabled?: boolean
+  title?: string
+}
+
 export type VpwCompactMetricProps = ComponentPropsWithoutRef<"div"> & {
+  filter?: MetricFilter
   description?: ReactNode
   icon?: ReactNode
   label: string
@@ -225,19 +235,15 @@ export function VpwCommandPanel({
   const hasBody =
     children !== undefined && children !== null && children !== false
 
-  if (variant === "register") {
-    return (
-      <VpwPanel className={cn("vpw-register", className)} {...props}>
-        <div className="vpw-register__main">
-          <h2>{title}</h2>
-          {hasBody && <div className="vpw-register__metrics">{children}</div>}
-        </div>
-        {actions && <div className="vpw-register__actions">{actions}</div>}
-      </VpwPanel>
-    )
-  }
   return (
-    <VpwPanel className={cn("vpw-command-panel", className)} {...props}>
+    <VpwPanel
+      className={cn(
+        "vpw-command-panel",
+        variant === "summary" && "vpw-summary",
+        className,
+      )}
+      {...props}
+    >
       <div className="vpw-command-panel__header">
         <VpwSectionHeader
           className="vpw-command-panel__copy"
@@ -286,6 +292,7 @@ export function VpwMetricStrip({
 export function VpwCompactMetric({
   className,
   description,
+  filter,
   icon,
   label,
   tone = "neutral",
@@ -293,19 +300,21 @@ export function VpwCompactMetric({
   visualMaskValue = false,
   ...props
 }: VpwCompactMetricProps) {
-  return (
-    <div
-      className={cn(
-        "vpw-compact-metric",
-        !icon && "vpw-compact-metric--plain",
-        className,
-      )}
-      data-tone={tone}
-      {...props}
-    >
-      {icon ? <span className="vpw-compact-metric__icon">{icon}</span> : null}
-      <div className="vpw-compact-metric__body">
-        <span className="vpw-label">{label}</span>
+  const metricClass = cn(
+    "vpw-compact-metric",
+    !icon && "vpw-compact-metric--plain",
+    className,
+  )
+  // An empty shortcut should not lead to an empty list. A selected shortcut
+  // must still be removable when other filters bring its count down to zero.
+  const disabled =
+    filter?.disabled || (!filter?.pressed && (value === 0 || value === "0"))
+  const Indicator = filter?.pressed ? Check : Funnel
+  const content = (
+    <>
+      {icon && <span className="vpw-compact-metric__icon">{icon}</span>}
+      <span className="vpw-compact-metric__body">
+        <span className="vpw-label">{label}</span>{" "}
         <strong
           className={
             visualMaskValue ? "inline-block min-w-[7.5rem]" : undefined
@@ -314,8 +323,36 @@ export function VpwCompactMetric({
         >
           {value}
         </strong>
-        {description ? <small>{description}</small> : null}
-      </div>
+        {description && <small>{description}</small>}
+      </span>
+      {filter && !disabled && (
+        <Indicator
+          aria-hidden="true"
+          className="vpw-metric-indicator size-3.5"
+        />
+      )}
+    </>
+  )
+  if (filter) {
+    return (
+      <Button
+        className={metricClass}
+        variant="ghost"
+        type="button"
+        data-tone={tone}
+        aria-label={props["aria-label"]}
+        aria-pressed={filter.pressed}
+        title={filter.title}
+        onClick={filter.onClick}
+        disabled={disabled}
+      >
+        {content}
+      </Button>
+    )
+  }
+  return (
+    <div className={metricClass} data-tone={tone} {...props}>
+      {content}
     </div>
   )
 }

@@ -195,9 +195,20 @@ export function WaiverRegister({
               Refresh
             </Button>
           }
-          description={`${filteredWaivers.length} of ${waivers.length} ${waivers.length === 1 ? "decision" : "decisions"}`}
-          className="waivers-register-card"
-          title="Decision register"
+          className="waivers-register-card vpw-table-card--inline-actions"
+          title={
+            <>
+              Decision register
+              {!waiversLoading && filteredWaivers.length !== waivers.length && (
+                <span
+                  className="ml-2 text-sm font-medium text-[var(--vpw-text-muted)]"
+                  role="status"
+                >
+                  {filteredWaivers.length} of {waivers.length}
+                </span>
+              )}
+            </>
+          }
         >
           {waiversLoading ? (
             <VpwSkeletonStack rows={5} />
@@ -248,6 +259,7 @@ export function WaiverRegister({
               }
               getRowKey={(waiver) => waiver.id}
               minWidth="900px"
+              mobileCards="paired"
               tableClassName="table-fixed"
             />
           )}

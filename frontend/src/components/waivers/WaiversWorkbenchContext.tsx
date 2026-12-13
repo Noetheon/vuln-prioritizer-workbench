@@ -1,9 +1,20 @@
-import { VpwSummaryItem } from "@/components/vpw/VpwSummaryItem"
 import { Link } from "@/lib/router"
-import { ExternalLink, Plus } from "lucide-react"
+import {
+  FileWarning,
+  CalendarClock,
+  CalendarCheck,
+  ExternalLink,
+  Plus,
+  ShieldCheck,
+} from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { selectedProjectRouteSearch } from "@/workbench/selected-project-search"
-import { VpwCommandPanel, VpwSection } from "@/components/vpw"
+import {
+  MetricStrip,
+  type MetricStripMetric,
+  VpwCommandPanel,
+  VpwSection,
+} from "@/components/vpw"
 import type { WaiversWorkbenchProps } from "./waivers-workbench-model"
 
 type WaiverMetricValues = Pick<WaiversWorkbenchProps, "waiversLoading"> & {
@@ -40,10 +51,57 @@ export function WaiversContext({
   WaiverMetricValues) {
   const projectSearch = selectedProjectRouteSearch(selectedProjectId)
 
+  const metrics: MetricStripMetric[] = []
+  if (missingApprovals > 0 || evidenceView === "missing") {
+    metrics.push({
+      icon: <FileWarning aria-hidden="true" />,
+      label: "Missing reference",
+      value: missingApprovals,
+      tone: missingApprovals ? "warning" : "neutral",
+      ariaLabel: `Missing reference · ${missingApprovals} ${missingApprovals === 1 ? "decision" : "decisions"} without approval reference or ticket`,
+      filter: {
+        title: "No approval reference or ticket",
+        pressed: evidenceView === "missing",
+        onClick: () =>
+          setEvidenceView(evidenceView === "missing" ? "all" : "missing"),
+      },
+    })
+  }
+  metrics.push(
+    {
+      icon: <CalendarCheck aria-hidden="true" />,
+      label: "Review due",
+      value: reviewDue,
+      tone: Number(reviewDue) > 0 ? "warning" : "neutral",
+      ariaLabel: `Review due · ${reviewDue}`,
+      filter: {
+        pressed: view === "needs-review",
+        onClick: () =>
+          setView(view === "needs-review" ? "all" : "needs-review"),
+      },
+    },
+    {
+      icon: <CalendarClock aria-hidden="true" />,
+      label: "Expiring in 30 days",
+      value: expiringSoon,
+      tone: Number(expiringSoon) > 0 ? "warning" : "neutral",
+      ariaLabel: `Expiring in 30 days · ${expiringSoon}`,
+      filter: {
+        pressed: view === "expiring",
+        onClick: () => setView(view === "expiring" ? "all" : "expiring"),
+      },
+    },
+    {
+      icon: <ShieldCheck aria-hidden="true" />,
+      label: "Accepted findings",
+      value: acceptedFindings,
+      tone: "info",
+    },
+  )
   return (
     <VpwSection>
       <VpwCommandPanel
-        variant="register"
+        variant="summary"
         actions={
           <>
             <Button
@@ -71,38 +129,12 @@ export function WaiversContext({
             : `${activeWaivers} active ${activeWaivers === 1 ? "decision" : "decisions"}`
         }
       >
-        {missingApprovals > 0 && !waiversLoading && (
-          <VpwSummaryItem
-            label="Missing reference"
-            value={missingApprovals}
-            tone="warning"
-            ariaLabel={`${missingApprovals} ${missingApprovals === 1 ? "decision" : "decisions"} without approval reference or ticket`}
-            title="No approval reference or ticket"
-            pressed={evidenceView === "missing"}
-            onClick={() =>
-              setEvidenceView(evidenceView === "missing" ? "all" : "missing")
-            }
-          />
-        )}
-        <VpwSummaryItem
-          label="Review due"
-          ariaLabel={`Review due · ${reviewDue}`}
-          value={reviewDue}
-          disabled={waiversLoading}
-          pressed={view === "needs-review"}
-          onClick={() =>
-            setView(view === "needs-review" ? "all" : "needs-review")
-          }
+        <MetricStrip
+          aria-label="Decision summary"
+          numeric
+          loading={waiversLoading}
+          metrics={metrics}
         />
-        <VpwSummaryItem
-          label="Expiring in 30 days"
-          ariaLabel={`Expiring in 30 days · ${expiringSoon}`}
-          value={expiringSoon}
-          disabled={waiversLoading}
-          pressed={view === "expiring"}
-          onClick={() => setView(view === "expiring" ? "all" : "expiring")}
-        />
-        <VpwSummaryItem label="Accepted findings" value={acceptedFindings} />
       </VpwCommandPanel>
     </VpwSection>
   )

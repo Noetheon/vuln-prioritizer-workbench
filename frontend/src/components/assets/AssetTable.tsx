@@ -41,6 +41,7 @@ export function AssetTable({
         density="compact"
         getRowKey={(asset) => asset.id}
         minWidth="880px"
+        mobileCards="paired"
       />
     </VpwTableCard>
   )

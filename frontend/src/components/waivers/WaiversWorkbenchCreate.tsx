@@ -34,7 +34,6 @@ export function CreateWaiverSection({
         <VpwPanel className="flex flex-col gap-5 p-5">
           <VpwSectionHeader
             description="Record an accepted-risk decision only when remediation cannot happen immediately."
-            eyebrow="Governance form"
             title="Record accepted risk"
           />
           <WaiverForm

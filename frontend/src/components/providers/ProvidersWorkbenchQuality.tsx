@@ -59,11 +59,7 @@ function ProviderDataQualityNotes({
 
   return (
     <VpwPanel className="providers-section-panel">
-      <VpwSectionHeader
-        description="Operational warnings and interpretation rules for provider signals."
-        eyebrow="Provider data quality"
-        title="Provider data quality notes"
-      />
+      <VpwSectionHeader title="Provider data quality notes" />
       <section
         className="providers-quality-group"
         aria-labelledby="provider-active-warnings"

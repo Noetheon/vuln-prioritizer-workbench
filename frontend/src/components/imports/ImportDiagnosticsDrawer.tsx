@@ -8,6 +8,7 @@ import {
   VpwSkeletonStack,
   VpwStatusBanner,
 } from "@/components/vpw"
+import { CopyableValue } from "./ImportDiagnosticsDrawerParts"
 import { ImportDiagnosticsDrawerTabs } from "./ImportDiagnosticsDrawerTabs"
 
 type ImportDiagnosticsDrawerProps = {
@@ -38,7 +39,15 @@ export function ImportDiagnosticsDrawer({
   return (
     <DetailDrawer
       className="w-screen max-w-none max-sm:left-0 max-sm:right-0 max-sm:w-auto max-sm:max-w-none sm:w-[600px] sm:max-w-[640px]"
-      description={`Run ID ${diagnosticsRunId ? diagnosticsRunId.slice(0, 8) : "not selected"}`}
+      description={
+        diagnosticsRunId ? (
+          <CopyableValue
+            label="Copy run ID"
+            value={diagnosticsRunId}
+            visualMask
+          />
+        ) : undefined
+      }
       footer={
         selectedRunSummary ? (
           <>

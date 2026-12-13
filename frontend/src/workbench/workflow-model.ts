@@ -15,7 +15,9 @@ const TERMINAL_WORKFLOW_STATUSES = new Set<WorkflowRunStatus>([
 export function workflowNeedsPolling(
   workflow: WorkflowRunPublic | null | undefined,
 ) {
-  return Boolean(workflow?.status && ACTIVE_WORKFLOW_STATUSES.has(workflow.status))
+  return Boolean(
+    workflow?.status && ACTIVE_WORKFLOW_STATUSES.has(workflow.status),
+  )
 }
 
 export function workflowIsTerminal(
@@ -44,7 +46,10 @@ export function workflowProgressLabel(
   workflow: WorkflowRunPublic | null | undefined,
 ) {
   if (!workflow) return "Not recorded"
-  if (typeof workflow.progress_total === "number" && workflow.progress_total > 0) {
+  if (
+    typeof workflow.progress_total === "number" &&
+    workflow.progress_total > 0
+  ) {
     return `${workflow.progress_current ?? 0}/${workflow.progress_total}`
   }
   return workflowStatusLabel(workflow)
@@ -53,7 +58,7 @@ export function workflowProgressLabel(
 export function workflowSummaryLabel(
   workflow: WorkflowRunPublic | null | undefined,
 ) {
-  if (!workflow) return "Workflow not recorded"
+  if (!workflow) return "Not recorded"
   const stage = workflowStageLabel(workflow)
   const progress = workflowProgressLabel(workflow)
   return `${workflowStatusLabel(workflow)} · ${stage} · ${progress}`

@@ -28,7 +28,6 @@ export function CreateProjectDrawer({
   return (
     <DetailDrawer
       className="project-drawer w-[min(100vw,40rem)] sm:max-w-none"
-      description="Create a bounded workspace before importing scanner, SBOM, or CVE-list data."
       onOpenChange={onCreateProjectDrawerOpenChange}
       open={createProjectDrawerOpen}
       title="Create project"
@@ -64,7 +63,6 @@ function CreateProjectForm({
   return (
     <form className="projects-create-panel__form" onSubmit={onCreateProject}>
       <VpwField
-        description="Use an application, service, environment, or assessment name."
         error={createProjectError}
         htmlFor="create-project-name"
         label="Project name"
@@ -77,11 +75,7 @@ function CreateProjectForm({
           value={createProjectForm.name}
         />
       </VpwField>
-      <VpwField
-        description="Optional context shown in project lists and evidence workflows."
-        htmlFor="create-project-desc"
-        label="Description"
-      >
+      <VpwField htmlFor="create-project-desc" label="Description">
         <Textarea
           id="create-project-desc"
           maxLength={4096}
@@ -93,10 +87,7 @@ function CreateProjectForm({
         />
       </VpwField>
       <div className="projects-create-panel__footer">
-        <p>
-          New projects become the active scope after creation, so imports,
-          triage, and evidence actions stay aligned.
-        </p>
+        <p>The new project becomes active immediately.</p>
         <Button
           aria-busy={projectActionLoading}
           className="w-full"

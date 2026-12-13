@@ -1,13 +1,7 @@
 import { Download } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 
 import { VpwBadge } from "./VpwBadge"
@@ -62,7 +56,6 @@ export function VpwEvidenceManifestCard({
     <Card className={cn("vpw-card py-0", className)}>
       <CardHeader className="pb-3 pt-6">
         <CardTitle className="text-lg">Evidence Manifest</CardTitle>
-        <CardDescription>Audit trail and bundle integrity</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-5 pb-6">
         <VpwKeyValueList columns={2} items={rows} />

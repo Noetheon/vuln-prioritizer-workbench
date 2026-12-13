@@ -112,14 +112,16 @@ export function AssetsWorkbench(state: AssetsWorkbenchProps) {
     <VpwPageContainer className="assets-workbench vpw-page-stack px-0 py-0">
       <VpwSection>
         <VpwCommandPanel
-          variant="register"
+          variant="summary"
           title={
             <span role="status">
               {state.assetsUnavailable
                 ? "Assets unavailable"
                 : state.assetsLoading || state.projectLoading
                   ? "Loading assets…"
-                  : `${state.assetSummary.total} of ${state.assetRecordsTotal} ${state.assetRecordsTotal === 1 ? "asset" : "assets"}`}
+                  : state.assetSummary.total === state.assetRecordsTotal
+                    ? `${state.assetRecordsTotal} ${state.assetRecordsTotal === 1 ? "asset" : "assets"}`
+                    : `${state.assetSummary.total} of ${state.assetRecordsTotal} ${state.assetRecordsTotal === 1 ? "asset" : "assets"}`}
             </span>
           }
           actions={

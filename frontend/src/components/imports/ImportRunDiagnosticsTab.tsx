@@ -1,9 +1,5 @@
 import { runStatusLabel } from "@/lib/risk-format"
-import {
-  VpwPanel,
-  VpwSectionHeader,
-  VpwStatusBanner,
-} from "@/components/vpw"
+import { VpwPanel, VpwSectionHeader, VpwStatusBanner } from "@/components/vpw"
 import { ParserErrorsTable } from "./ImportsWorkbenchResults"
 import {
   failedRunCause,
@@ -11,7 +7,7 @@ import {
   jsonPreview,
   runInputUpload,
   runProviderSnapshotFile,
-  runFileLabel,
+  runSourceFile,
 } from "./imports-workbench-model"
 import {
   CopyableValue,
@@ -36,6 +32,7 @@ export function DiagnosticsTab({
   summary: ImportRunSummary
 }) {
   const parseErrors = summary.parse_errors ?? []
+  const file = runSourceFile(summary)
   const inputUpload = runInputUpload(summary)
   const warnings = summary.warnings ?? []
   const rawJson = jsonPreview({ run, summary })
@@ -46,49 +43,59 @@ export function DiagnosticsTab({
         <RunDetailRows
           items={[
             { label: "Status", value: runStatusLabel(summary.status) },
-            { label: "Rows read", value: recordedValue(numberFromSummary(summary, "rows_read")) },
+            {
+              label: "Rows read",
+              value: recordedValue(numberFromSummary(summary, "rows_read")),
+            },
             { label: "Candidate findings", value: candidateFindings(summary) },
             { label: "Findings created", value: summary.created_findings ?? 0 },
             { label: "Findings updated", value: summary.updated_findings ?? 0 },
-            { label: "Findings resolved", value: summary.resolved_findings ?? 0 },
-            { label: "Findings reopened", value: summary.reopened_findings ?? 0 },
+            {
+              label: "Findings resolved",
+              value: summary.resolved_findings ?? 0,
+            },
+            {
+              label: "Findings reopened",
+              value: summary.reopened_findings ?? 0,
+            },
             { label: "Ignored lines", value: summary.ignored_lines ?? 0 },
             { label: "Parser errors", value: parseErrors.length },
             { label: "Warnings", value: warningCount(warnings) },
           ]}
         />
-        <div className="flex flex-col gap-3">
-          <h3 className="text-sm font-medium text-[var(--vpw-text-primary)]">
-            Parser messages
-          </h3>
-          {parseErrors.length > 0 ? (
-            <ParserErrorsTable errors={parseErrors} />
-          ) : (
-            <p className="rounded-[var(--vpw-radius-md)] border border-[var(--vpw-border-subtle)] bg-[var(--vpw-bg-card)] px-3 py-2 text-sm text-[var(--vpw-text-secondary)]">
-              No parser errors recorded.
-            </p>
-          )}
-          {warnings.length > 0 ? (
-            <ul className="grid gap-2 text-sm text-[var(--vpw-text-secondary)]">
-              {warnings.map((warning) => (
-                <li
-                  className="rounded-[var(--vpw-radius-md)] border border-[var(--vpw-border-subtle)] bg-[var(--vpw-bg-card)] px-3 py-2"
-                  key={warning}
-                >
-                  {warning}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </div>
+        {parseErrors.length > 0 || warnings.length > 0 ? (
+          <div className="flex flex-col gap-3">
+            <h3 className="text-sm font-medium text-[var(--vpw-text-primary)]">
+              Parser messages
+            </h3>
+            {parseErrors.length > 0 ? (
+              <ParserErrorsTable errors={parseErrors} />
+            ) : null}
+            {warnings.length > 0 ? (
+              <ul className="grid gap-2 text-sm text-[var(--vpw-text-secondary)]">
+                {warnings.map((warning) => (
+                  <li
+                    className="rounded-[var(--vpw-radius-md)] border border-[var(--vpw-border-subtle)] bg-[var(--vpw-bg-card)] px-3 py-2"
+                    key={warning}
+                  >
+                    {warning}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        ) : null}
       </VpwPanel>
       <div className="grid gap-4">
         <VpwPanel className="flex flex-col gap-4">
           <VpwSectionHeader title="Upload and provider" />
           <RunDetailRows
             items={[
-              { label: "Filename", value: runFileLabel(summary) },
-              { label: "Input type", value: formatDisplayType(summary.input_type) },
+              ...(file ? [{ label: "Filename", value: file }] : []),
+              {
+                label: "Input type",
+                value: formatDisplayType(summary.input_type),
+              },
               {
                 label: "File hash",
                 value: stringFromRecord(inputUpload, "sha256") ? (

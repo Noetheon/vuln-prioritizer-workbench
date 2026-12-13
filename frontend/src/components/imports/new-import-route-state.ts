@@ -1,7 +1,6 @@
-import {
-  readinessBlocksImport,
-  type ImportReadinessCheck,
-  type ParserPreview,
+import type {
+  ImportReadinessCheck,
+  ParserPreview,
 } from "../../lib/import-format-metadata.ts"
 import type { ImportsWorkbenchProps } from "./imports-workbench-model"
 
@@ -16,12 +15,33 @@ export type OptionalContextValidationState = {
 export const stepLabels: Array<{
   id: StepId
   label: string
+  shortLabel: string
   description: string
 }> = [
-  { id: 1, label: "Choose source", description: "Project and input type" },
-  { id: 2, label: "Upload file", description: "Main evidence file" },
-  { id: 3, label: "Add context", description: "Optional local context" },
-  { id: 4, label: "Review import", description: "Readiness and submit" },
+  {
+    id: 1,
+    shortLabel: "Source",
+    label: "Choose source",
+    description: "Project and input type",
+  },
+  {
+    id: 2,
+    shortLabel: "File",
+    label: "Upload file",
+    description: "Main evidence file",
+  },
+  {
+    id: 3,
+    shortLabel: "Context",
+    label: "Add context",
+    description: "Optional local context",
+  },
+  {
+    id: 4,
+    shortLabel: "Review",
+    label: "Review import",
+    description: "Readiness and submit",
+  },
 ]
 
 export function disabledReasonForStep({
@@ -51,22 +71,23 @@ export function disabledReasonForStep({
   }
   if (step === 2) {
     if (sbomTargetMissing) return "Enter a stable SBOM subject before scanning."
-    if (!evidenceFile)
-      return "Continue is unavailable until an evidence file is selected."
+    if (!evidenceFile) return "Choose an evidence file to continue."
     if (parserPreview.state === "not-started")
       return "File check has not started yet."
     if (parserPreview.state === "checking")
       return "File check is still running."
     if (parserPreview.state === "error") {
-      return parserPreview.errors[0] ?? "Fix the file before continuing."
+      return "Fix or replace the file to continue."
     }
     return ""
   }
   if (step === 3) {
-    if (!canStartImport) return "Resolve optional context checks before continuing."
+    if (!canStartImport)
+      return "Resolve optional context checks before continuing."
     return ""
   }
-  if (!canStartImport) return "Fix blocking readiness items before starting import."
+  if (!canStartImport)
+    return "Fix blocking readiness items before starting import."
   return ""
 }
 
@@ -77,16 +98,16 @@ export function optionalContextReadiness({
   assetContextValidation,
   vexFile,
   vexValidation,
-}: Pick<
-  ImportsWorkbenchProps["importWizard"],
-  "assetContextFile" | "vexFile"
-> &
+}: Pick<ImportsWorkbenchProps["importWizard"], "assetContextFile" | "vexFile"> &
   Partial<
-    Pick<ImportsWorkbenchProps["importWizard"], "attackMappingFile" | "attackSource">
+    Pick<
+      ImportsWorkbenchProps["importWizard"],
+      "attackMappingFile" | "attackSource"
+    >
   > & {
-  assetContextValidation?: OptionalContextValidationState | null
-  vexValidation?: OptionalContextValidationState | null
-}): Partial<Record<ImportReadinessCheck["id"], ImportReadinessCheck>> {
+    assetContextValidation?: OptionalContextValidationState | null
+    vexValidation?: OptionalContextValidationState | null
+  }): Partial<Record<ImportReadinessCheck["id"], ImportReadinessCheck>> {
   return {
     "asset-context": optionalFileReadiness({
       file: assetContextFile,
@@ -109,89 +130,18 @@ export function optionalContextReadiness({
   }
 }
 
-export function readinessCopyForStep(
-  step: StepId,
-  readiness: readonly ImportReadinessCheck[],
-  importFailed = false,
-) {
-  if (importFailed) return "Failed"
-  const projectMissing = checkHasStatus(readiness, "project", "missing")
-  const inputMissing = checkHasStatus(readiness, "input-type", "missing")
-  const evidenceMissing = checkHasStatus(readiness, "evidence-file", "missing")
-  const parserPending = checkHasStatus(readiness, "parser-preview", "pending")
-  const blocked = readinessBlocksImport(readiness)
-
-  if (step === 1) {
-    if (projectMissing || inputMissing) return "Needs input type"
-    return "Can continue"
-  }
-  if (step === 2) {
-    if (checkHasStatus(readiness, "sbom-target", "missing"))
-      return "Needs SBOM subject"
-    if (evidenceMissing || parserPending || blocked)
-      return "Needs evidence file"
-    return "Can continue"
-  }
-  if (step === 3) {
-    if (blocked) return "Needs context"
-    return "Can continue"
-  }
-  if (
-    blocked &&
-    readiness.some(
-      (check) =>
-        check.targetStep === 3 &&
-        (check.status === "error" || check.status === "missing"),
-    )
-  ) {
-    return "Needs context"
-  }
-  return blocked ? "Needs evidence file" : "Ready to import"
-}
-
-export function readinessToneForStep(
-  step: StepId,
-  readiness: readonly ImportReadinessCheck[],
-  importFailed = false,
-) {
-  if (importFailed) return "critical" as const
-  const projectMissing = checkHasStatus(readiness, "project", "missing")
-  const inputMissing = checkHasStatus(readiness, "input-type", "missing")
-  const evidenceMissing = checkHasStatus(readiness, "evidence-file", "missing")
-  const parserPending = checkHasStatus(readiness, "parser-preview", "pending")
-  if (step === 4 && !readinessBlocksImport(readiness)) return "success" as const
-  if (step === 1 && !projectMissing && !inputMissing) return "success" as const
-  if (
-    step === 2 &&
-    !evidenceMissing &&
-    !parserPending &&
-    !readinessBlocksImport(readiness)
-  )
-    return "success" as const
-  if (step === 3 && !readinessBlocksImport(readiness)) return "success" as const
-  if (
-    readiness.some(
-      (check) => check.status === "missing" || check.status === "error",
-    )
-  ) {
-    return "critical" as const
-  }
-  if (readiness.some((check) => check.status === "warning")) {
-    return "warning" as const
-  }
-  return "neutral" as const
-}
-
 function attackContextReadiness({
   attackMappingFile,
   attackSource,
-}: Pick<
-  ImportsWorkbenchProps["importWizard"],
-  "attackMappingFile" | "attackSource"
-> | {
-  attackMappingFile?: string
-  attackSource?: string
-}): ImportReadinessCheck {
+}:
+  | Pick<
+      ImportsWorkbenchProps["importWizard"],
+      "attackMappingFile" | "attackSource"
+    >
+  | {
+      attackMappingFile?: string
+      attackSource?: string
+    }): ImportReadinessCheck {
   if (!attackSource || attackSource === "none") {
     return {
       id: "attack-context",
@@ -206,7 +156,8 @@ function attackContextReadiness({
       id: "attack-context",
       label: "ATT&CK context",
       status: "error",
-      message: "Mapping file is required for CTID JSON or local curated ATT&CK context.",
+      message:
+        "Mapping file is required for CTID JSON or local curated ATT&CK context.",
       targetStep: 3,
     }
   }
@@ -239,7 +190,8 @@ export function blockedStepReason(
   canReachStep2: boolean,
   canReachStep3: boolean,
 ) {
-  if (stepId === 2 && !canReachStep2) return "Select project and input type first."
+  if (stepId === 2 && !canReachStep2)
+    return "Select project and input type first."
   if ((stepId === 3 || stepId === 4) && !canReachStep3) {
     return "Upload a valid evidence file first."
   }
@@ -281,7 +233,10 @@ function optionalFileReadiness({
       targetStep: 3,
     }
   }
-  if (validation?.fileKey === fileKey(file) && validation.status === "checking") {
+  if (
+    validation?.fileKey === fileKey(file) &&
+    validation.status === "checking"
+  ) {
     return {
       id,
       label,
@@ -303,7 +258,8 @@ function optionalFileReadiness({
     id,
     label,
     status: "passed",
-    message: validation?.fileKey === fileKey(file) ? validation.message : file.name,
+    message:
+      validation?.fileKey === fileKey(file) ? validation.message : file.name,
     targetStep: 3,
   }
 }

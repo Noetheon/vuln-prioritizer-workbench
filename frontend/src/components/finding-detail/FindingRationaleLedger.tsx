@@ -65,7 +65,7 @@ export function FindingRationaleLedger({
       cell: (row) => <strong>{row.label}</strong>,
       header: "Reason",
       id: "reason",
-      width: "16rem",
+      width: "20%",
     },
     {
       cell: (row) => (
@@ -80,16 +80,16 @@ export function FindingRationaleLedger({
       id: "statement",
     },
     {
-      cell: (row) => <SourceMark source={row.source} />,
+      cell: (row) => <SourceMark source={row.source} overflow="wrap" />,
       header: "Source",
       id: "source",
-      width: "12rem",
+      width: "23%",
     },
     {
       cell: (row) => row.impact,
       header: "Impact on priority",
       id: "impact",
-      width: "12rem",
+      width: "21%",
     },
   ]
 
@@ -97,12 +97,7 @@ export function FindingRationaleLedger({
     <details className="finding-provider-reasons">
       <summary>
         <div>
-          <span>Stored rationale ledger</span>
           <strong>Provider decision audit trail</strong>
-          <p>
-            Audit trail from the provider decision payload. This explains why
-            the finding was ranked. It is not additional remediation work.
-          </p>
         </div>
         <div className="finding-provider-reasons__summary-action">
           <span className="finding-provider-reasons__count">
@@ -144,7 +139,7 @@ export function FindingRationaleLedger({
           data={rows}
           density="compact"
           getRowKey={(row, index) => `${row.label}:${index}`}
-          minWidth="860px"
+          minWidth="0px"
           tableClassName="finding-provider-reasons__ledger"
           variant="detail"
         />

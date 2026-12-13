@@ -23,11 +23,7 @@ export function ProviderRuntimeFactsPanel({
 
   return (
     <VpwPanel className="flex flex-col gap-4 p-5">
-      <VpwSectionHeader
-        description="Runtime provider facts from the current stored status response."
-        eyebrow="Diagnostics"
-        title="Provider runtime facts"
-      />
+      <VpwSectionHeader title="Provider runtime facts" />
       <VpwKeyValueList
         columns={2}
         items={[

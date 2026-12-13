@@ -7,7 +7,6 @@ import {
   LockKeyhole,
   Signal,
 } from "lucide-react"
-import type { ReactNode } from "react"
 import type { ProviderStatusPublic } from "@/api-client"
 import { Button } from "@/components/ui/button"
 import {
@@ -42,28 +41,6 @@ type ProviderStatusAlertsProps = Pick<
   providerStatus: ProviderStatusPublic | null
 }
 
-function ProviderContextItem({
-  detail,
-  icon,
-  label,
-  tone,
-  value,
-}: {
-  detail: string
-  icon: ReactNode
-  label: string
-  tone: VpwCompactTone
-  value: string
-}): MetricStripMetric {
-  return {
-    description: detail,
-    icon,
-    label,
-    tone,
-    value,
-  }
-}
-
 export function ProvidersContext({
   onRefreshProviderStatus,
   providerStatus,
@@ -71,51 +48,53 @@ export function ProvidersContext({
   selectedProjectId,
 }: ProvidersWorkbenchProps) {
   const evidenceReadiness = evidenceReadinessLabel(providerStatus)
+  const refreshHelp = providerStatus?.snapshot.locked_provider_data
+    ? "Checks the locked snapshot without changing replay data."
+    : "Checks stored data without updating the sources."
   const projectSearch = selectedProjectRouteSearch(selectedProjectId)
   const snapshotTone: VpwCompactTone = providerStatus?.snapshot
     .locked_provider_data
     ? "support"
     : "info"
   const metrics: MetricStripMetric[] = [
-    ProviderContextItem({
-      detail: "Provider signals for prioritization",
+    {
       icon: <Signal aria-hidden="true" />,
       label: "Provider health",
       tone: providerHealthTone(providerStatus),
       value: providerHealthLabel(providerStatus),
-    }),
-    ProviderContextItem({
-      detail: "Stored cache age and sync state",
+    },
+    {
       icon: <Database aria-hidden="true" />,
       label: "Freshness",
       tone: providerFreshnessTone(providerStatus),
       value: providerFreshnessLabel(providerStatus),
-    }),
-    ProviderContextItem({
-      detail: "Replay behavior for reports",
+    },
+    {
       icon: <LockKeyhole aria-hidden="true" />,
       label: "Snapshot",
       tone: snapshotTone,
       value: snapshotModeLabel(providerStatus),
-    }),
-    ProviderContextItem({
-      detail: "Report artifact metadata",
+    },
+    {
       icon: <FileCheck2 aria-hidden="true" />,
       label: "Evidence readiness",
       tone: evidenceReadinessCardTone(providerStatus),
       value: evidenceReadiness,
-    }),
+    },
   ]
 
   return (
     <VpwSection>
       <VpwCommandPanel
+        variant="summary"
         className="providers-context-panel"
         actions={
           <VpwToolbar label="Provider actions" variant="plain">
             <VpwToolbarGroup>
               <Button
                 aria-busy={providerStatusLoading}
+                aria-description={refreshHelp}
+                title={refreshHelp}
                 disabled={providerStatusLoading}
                 onClick={onRefreshProviderStatus}
                 type="button"
@@ -131,11 +110,6 @@ export function ProvidersContext({
               </Button>
             </VpwToolbarGroup>
           </VpwToolbar>
-        }
-        description={
-          providerStatus?.snapshot.locked_provider_data
-            ? "Locked snapshot · status refresh keeps replay data unchanged."
-            : "Refresh status checks stored data. It does not update the sources."
         }
         title="Provider status"
       >
@@ -178,7 +152,8 @@ function providerStatusSummary(
       return {
         body: providerStatus.snapshot.locked_provider_data
           ? `${warning?.split(". ")[0] ?? "The provider data is stale"}. This replay uses a locked snapshot. Check source timestamps before relying on the recorded priorities.`
-          : `${warning ?? "Provider data is older than the freshness threshold."} Review the affected sources before updating data.`,
+          : (warning ??
+            "Provider data is older than the freshness threshold. Import again or update the affected sources."),
         consumedWarning: warning,
         title: "Provider data is stale",
         tone: "warning",
@@ -237,13 +212,18 @@ export function ProviderStatusAlerts({
       ) : null}
 
       {summary ? (
-        <VpwStatusBanner title={summary.title} tone={summary.tone}>
+        <VpwStatusBanner inline title={summary.title} tone={summary.tone}>
           {summary.body}
         </VpwStatusBanner>
       ) : null}
 
       {providerWarnings.map((warning) => (
-        <VpwStatusBanner key={warning} title="Provider warning" tone="warning">
+        <VpwStatusBanner
+          inline
+          key={warning}
+          title="Provider warning"
+          tone="warning"
+        >
           {warning}
         </VpwStatusBanner>
       ))}

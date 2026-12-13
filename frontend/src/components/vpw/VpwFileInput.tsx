@@ -1,5 +1,10 @@
 import { FileCheck2, UploadCloud } from "lucide-react"
-import type { ChangeEvent, ReactNode } from "react"
+import {
+  useState,
+  type ChangeEvent,
+  type DragEvent,
+  type ReactNode,
+} from "react"
 
 import { cn } from "@/lib/utils"
 import { Button } from "../ui/button"
@@ -59,7 +64,34 @@ export function VpwFileInput({
           .join(", ")
       : ""
 
+  const [dragging, setDragging] = useState(false)
+  const [dropError, setDropError] = useState(false)
+  const help =
+    (file && selectedDescription) ||
+    (showAcceptedText && acceptedText ? `Accepted: ${acceptedText}` : null)
+
+  function handleDragOver(event: DragEvent<HTMLLabelElement>) {
+    if (!event.dataTransfer.types.includes("Files")) return
+    event.preventDefault()
+    event.dataTransfer.dropEffect = disabled ? "none" : "copy"
+    if (!disabled) setDragging(true)
+  }
+
+  function handleDrop(event: DragEvent<HTMLLabelElement>) {
+    event.preventDefault()
+    setDragging(false)
+    if (disabled) return
+    const files = event.dataTransfer.files
+    if (files.length !== 1) {
+      setDropError(true)
+      return
+    }
+    setDropError(false)
+    onFileChange(files[0])
+  }
+
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
+    setDropError(false)
     onFileChange(event.target.files?.[0] ?? null)
     event.target.value = ""
   }
@@ -72,7 +104,7 @@ export function VpwFileInput({
         aria-errormessage={ariaErrorMessage}
         aria-label={label}
         aria-invalid={ariaInvalid}
-        className="sr-only"
+        className="peer sr-only"
         disabled={disabled}
         id={id}
         name={name}
@@ -90,7 +122,8 @@ export function VpwFileInput({
             ? "flex-col items-center justify-center gap-3 text-center"
             : "items-center gap-3",
           "hover:border-[var(--vpw-blue)] hover:bg-[var(--vpw-bg-info)]",
-          "focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--vpw-focus-ring)]",
+          "peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--vpw-focus-ring)]",
+          dragging && "border-[var(--vpw-blue)] bg-[var(--vpw-bg-info)]",
           file &&
             selectedTone === "accepted" &&
             "border-[color-mix(in_srgb,var(--vpw-green)_34%,var(--vpw-border-default))] bg-[var(--vpw-bg-success)]",
@@ -98,6 +131,15 @@ export function VpwFileInput({
             "cursor-not-allowed border-[var(--vpw-border-disabled)] bg-[var(--vpw-bg-disabled)] text-[var(--vpw-text-disabled)]",
         )}
         htmlFor={id}
+        onDragOver={handleDragOver}
+        onDragLeave={(event) => {
+          if (
+            !(event.relatedTarget instanceof Node) ||
+            !event.currentTarget.contains(event.relatedTarget)
+          )
+            setDragging(false)
+        }}
+        onDrop={handleDrop}
       >
         <span
           className={cn(
@@ -107,32 +149,28 @@ export function VpwFileInput({
               "bg-[var(--vpw-green)] text-[var(--vpw-bg-card)]",
           )}
         >
-          {file ? (
-            (fileIcon ?? <FileCheck2 aria-hidden="true" className="size-5" />)
-          ) : (
-            (emptyIcon ?? <UploadCloud aria-hidden="true" className="size-5" />)
-          )}
+          {file
+            ? (fileIcon ?? <FileCheck2 aria-hidden="true" className="size-5" />)
+            : (emptyIcon ?? (
+                <UploadCloud aria-hidden="true" className="size-5" />
+              ))}
         </span>
         <span className="min-w-0">
-          <span className="block font-semibold text-[var(--vpw-text-primary)]">
+          <span className="block font-semibold text-[var(--vpw-text-primary)] [overflow-wrap:anywhere]">
             {file ? file.name : "Choose or drop a file"}
           </span>
-          <span className="mt-1 block text-xs leading-5 text-[var(--vpw-text-muted)]">
-            {file
-              ? selectedDescription ??
-                (showAcceptedText
-                  ? acceptedText
-                    ? `Accepted: ${acceptedText}`
-                    : "Selected file"
-                  : "Accepted for upload.")
-              : showAcceptedText
-                ? acceptedText
-                  ? `Accepted: ${acceptedText}`
-                  : "Supported workbench input"
-                : "Select evidence from disk."}
-          </span>
+          {help ? (
+            <span className="mt-1 block text-xs leading-5 text-[var(--vpw-text-muted)]">
+              {help}
+            </span>
+          ) : null}
         </span>
       </label>
+      {dropError ? (
+        <p role="alert" className="text-sm text-[var(--vpw-red)]">
+          Drop one file at a time.
+        </p>
+      ) : null}
       {file && showSelectedFileActions ? (
         <div className="flex flex-wrap gap-2">
           <Button asChild size="sm" variant="outline">
@@ -141,7 +179,10 @@ export function VpwFileInput({
             </label>
           </Button>
           <Button
-            onClick={() => onFileChange(null)}
+            onClick={() => {
+              setDropError(false)
+              onFileChange(null)
+            }}
             size="sm"
             type="button"
             variant="outline"

@@ -44,14 +44,9 @@ export function ProviderAttackOptions({
 
   return (
     <div className="grid gap-4">
-      <p className="max-w-3xl text-sm leading-6 text-[var(--vpw-text-secondary)]">
-        Keep defaults unless this import needs a repeatable provider snapshot or
-        reviewed ATT&CK mapping artifacts.
-      </p>
-
-      <section className="grid gap-3 border-t border-[var(--vpw-border-subtle)] pt-3">
+      <section className="grid gap-3">
         <AdvancedOptionHeading
-          description="Imports fetch live NVD, EPSS, and KEV data and cache it, unless you select a snapshot."
+          description="Leave the filename blank to use the provider settings shown in the import summary."
           icon={<Database aria-hidden="true" className="size-4" />}
           title="Provider data"
         />
@@ -111,7 +106,7 @@ export function ProviderAttackOptions({
 
       <section className="grid gap-3 border-t border-[var(--vpw-border-subtle)] pt-3">
         <AdvancedOptionHeading
-          description="Add reviewed defensive mappings only. This does not auto-map or change base priority."
+          description="Only reviewed mappings apply. Unmapped CVEs stay unmapped. Base priority stays the same."
           icon={<ShieldCheck aria-hidden="true" className="size-4" />}
           title="Reviewed ATT&CK mapping"
         />

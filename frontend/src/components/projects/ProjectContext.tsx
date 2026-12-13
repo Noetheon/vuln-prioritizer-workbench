@@ -21,7 +21,7 @@ export function ProjectContext({
   return (
     <VpwSection>
       <VpwCommandPanel
-        variant="register"
+        variant="summary"
         title={
           projectListLoading
             ? "Loading projects…"
@@ -49,10 +49,12 @@ export function ProjectContext({
           </>
         }
       >
-        <ProjectMetrics
-          projectSummaryById={projectSummaryById}
-          projects={projects}
-        />
+        {!projectListLoading && projects.length > 0 && (
+          <ProjectMetrics
+            projectSummaryById={projectSummaryById}
+            projects={projects}
+          />
+        )}
       </VpwCommandPanel>
     </VpwSection>
   )

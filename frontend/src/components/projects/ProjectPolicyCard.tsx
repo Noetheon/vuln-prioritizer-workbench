@@ -174,29 +174,6 @@ export function ProjectPolicyCard({
   )
   return (
     <PolicyCardFrame>
-      <VpwCommandPanel
-        variant="register"
-        title={projectName ?? "Priority policy"}
-        actions={
-          <Button
-            disabled={saving || policyFormsEqual(form, defaults)}
-            onClick={() => {
-              setForm(defaults)
-              setMessage("")
-              setError("")
-            }}
-            type="button"
-            variant="outline"
-          >
-            Use defaults
-          </Button>
-        }
-      >
-        <VpwBadge tone={policy.is_default ? "neutral" : "info"}>
-          {policy.is_default ? "Defaults" : `Version ${policy.version}`}
-        </VpwBadge>
-        {dirty && <VpwBadge tone="warning">Unsaved changes</VpwBadge>}
-      </VpwCommandPanel>
       <form
         className="policy-layout"
         onSubmit={(event) => {
@@ -204,11 +181,35 @@ export function ProjectPolicyCard({
           void save()
         }}
       >
-        <VpwPanel className="policy-rules">
-          <h2>Priority rules</h2>
+        <VpwCommandPanel
+          className="policy-rules"
+          title={
+            <span className="flex flex-wrap items-center gap-3">
+              <span>Priority rules</span>
+              <VpwBadge tone={policy.is_default ? "neutral" : "info"}>
+                {policy.is_default ? "Defaults" : `Version ${policy.version}`}
+              </VpwBadge>
+              {dirty && <VpwBadge tone="warning">Unsaved changes</VpwBadge>}
+            </span>
+          }
+          actions={
+            <Button
+              disabled={saving || policyFormsEqual(form, defaults)}
+              onClick={() => {
+                setForm(defaults)
+                setMessage("")
+                setError("")
+              }}
+              type="button"
+              variant="outline"
+            >
+              Use defaults
+            </Button>
+          }
+        >
           <p>
-            Apply the first matching rule from top to bottom. SLA time starts
-            when a finding is first seen.
+            First matching rule wins. SLA time starts when a finding is first
+            seen.
           </p>
           <div className="policy-row policy-head" aria-hidden="true">
             <span>Priority</span>
@@ -269,13 +270,15 @@ export function ProjectPolicyCard({
               </fieldset>
             )
           })}
-        </VpwPanel>
+        </VpwCommandPanel>
         <VpwPanel className="policy-review">
           <h2>Review changes</h2>
-          <p>
-            Saving creates a new version and re-evaluates this project’s
-            findings. Past decisions retain their original policy.
-          </p>
+          {projectName ? (
+            <dl className="policy-target">
+              <dt>Project</dt>
+              <dd>{projectName}</dd>
+            </dl>
+          ) : null}
           {dirty ? (
             <dl className="policy-diff">
               {changes.map((change) => (
@@ -287,9 +290,7 @@ export function ProjectPolicyCard({
                 </div>
               ))}
             </dl>
-          ) : (
-            <div className="policy-clean">No pending changes</div>
-          )}
+          ) : null}
           <div className="grid gap-2">
             <Label htmlFor={`${idPrefix}-reason`}>Reason (optional)</Label>
             <Input
@@ -313,6 +314,12 @@ export function ProjectPolicyCard({
           {message ? (
             <p className="text-sm" role="status">
               {message}
+            </p>
+          ) : null}
+          {dirty ? (
+            <p className="text-sm text-[var(--vpw-text-secondary)]">
+              Saving creates a version and re-evaluates this project. Previous
+              decisions keep their original policy.
             </p>
           ) : null}
           <div className="flex flex-wrap gap-2">

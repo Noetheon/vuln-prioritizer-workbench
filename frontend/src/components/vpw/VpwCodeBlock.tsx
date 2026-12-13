@@ -21,7 +21,7 @@ export function VpwCodeBlock({
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-[var(--vpw-radius-lg)] border border-[var(--vpw-border-default)] bg-[var(--vpw-bg-card)]",
+        "min-w-0 max-w-full overflow-hidden rounded-[var(--vpw-radius-lg)] border border-[var(--vpw-border-default)] bg-[var(--vpw-bg-card)]",
         className,
       )}
     >
@@ -36,7 +36,7 @@ export function VpwCodeBlock({
           ) : null}
         </div>
       ) : null}
-      <pre className="overflow-x-auto p-4 font-mono text-xs leading-5 text-[var(--vpw-text-primary)]">
+      <pre className="overflow-x-auto whitespace-pre-wrap [overflow-wrap:anywhere] p-4 font-mono text-xs leading-5 text-[var(--vpw-text-primary)]">
         <code>{code}</code>
       </pre>
     </div>

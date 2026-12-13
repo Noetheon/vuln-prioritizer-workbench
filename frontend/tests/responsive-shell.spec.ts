@@ -11,10 +11,17 @@ async function expectNoPageOverflow(page: Page) {
   const dimensions = await page.evaluate(() => ({
     bodyScrollWidth: document.body.scrollWidth,
     viewportWidth: document.documentElement.clientWidth,
+    rootScrollHeight: document.documentElement.scrollHeight,
+    viewportHeight: document.documentElement.clientHeight,
   }))
 
   expect(dimensions.bodyScrollWidth).toBeLessThanOrEqual(
     dimensions.viewportWidth + 1,
+  )
+  // The page content should be the only vertical scroll area, even when
+  // screen-reader labels in rows sit below the fold.
+  expect(dimensions.rootScrollHeight).toBeLessThanOrEqual(
+    dimensions.viewportHeight + 1,
   )
 }
 
@@ -119,28 +126,16 @@ async function expectFindingsTableScrollContainment(
   expect(metrics.regionClientWidth).toBeLessThanOrEqual(
     metrics.viewportWidth + 1,
   )
-  if (viewport.width >= 1200) {
-    expect(
-      metrics.tableScrollWidth,
-      JSON.stringify(metrics),
-    ).toBeLessThanOrEqual(metrics.regionClientWidth + 2)
-    expect(
-      metrics.regionScrollWidth,
-      JSON.stringify(metrics),
-    ).toBeLessThanOrEqual(metrics.regionClientWidth + 2)
-    expect(
-      metrics.regionScrollLeft,
-      JSON.stringify(metrics),
-    ).toBeLessThanOrEqual(1)
-  } else {
-    expect(metrics.tableScrollWidth, JSON.stringify(metrics)).toBeGreaterThan(
-      metrics.regionClientWidth,
-    )
-    expect(metrics.regionScrollWidth, JSON.stringify(metrics)).toBeGreaterThan(
-      metrics.regionClientWidth,
-    )
-    expect(metrics.regionScrollLeft, JSON.stringify(metrics)).toBeGreaterThan(0)
-  }
+  expect(metrics.tableScrollWidth, JSON.stringify(metrics)).toBeLessThanOrEqual(
+    metrics.regionClientWidth + 2,
+  )
+  expect(
+    metrics.regionScrollWidth,
+    JSON.stringify(metrics),
+  ).toBeLessThanOrEqual(metrics.regionClientWidth + 2)
+  expect(metrics.regionScrollLeft, JSON.stringify(metrics)).toBeLessThanOrEqual(
+    1,
+  )
 
   await page.screenshot({
     fullPage: true,
@@ -203,8 +198,14 @@ async function expectFindingsMobileCards(page: Page) {
   await expect(card).toContainText("Owner")
   await expect(card).toContainText("platform")
   await expect(card).toContainText("Status")
-  await expect(card).toContainText("CISA KEV, EPSS 92%, and CVSS 10.0")
-  await expect(card).toContainText("remediation work is open")
+  await expect(
+    card.getByRole("link", { name: mockFinding.cve_id, exact: true }),
+  ).toHaveAccessibleDescription(
+    /CISA KEV, EPSS 92%, and CVSS 10.0.*remediation work is open/,
+  )
+  await expect(card).not.toContainText("remediation work is open")
+  await expect(card).toContainText("EPSS")
+  await expect(card).toContainText("CVSS")
 
   await page
     .getByRole("button", {
@@ -359,25 +360,89 @@ test("mobile shell exposes drawer navigation without page-width overflow", async
   await expectNoPageOverflow(page)
 })
 
-test("Workbench routes keep content within desktop, tablet, and mobile viewports", async ({
+test("narrow tab panels and drawer bodies contain long identifiers and commands", async ({
   page,
 }) => {
-  test.setTimeout(180_000)
-  await openWorkbench(page)
-
-  for (const viewport of responsiveViewports) {
-    await page.setViewportSize(viewport)
-    for (const route of workbenchRoutes) {
-      await page.goto(route)
-      await expect(page.getByRole("main")).toBeVisible()
-      await page.keyboard.press("Tab")
-      await expect(page.locator(":focus")).toBeVisible()
-      await expectNoPageOverflow(page)
-      await expectNoGlobalStatusStrip(page)
-      await expectWqhdContainerBehavior(page, viewport)
-    }
+  const project = {
+    ...mockProject,
+    id: "12345678-1234-1234-1234-123456789012",
+    description: "x".repeat(220),
+  }
+  await routeWorkbenchShell(page, { projects: [project] })
+  async function checkWidths() {
+    const over = await page.evaluate(() =>
+      Array.from(
+        document.querySelectorAll<HTMLElement>(
+          '[aria-label="Workbench page content"],[aria-label="Drawer content"],[role="tabpanel"],[role="tablist"]',
+        ),
+      )
+        .filter(
+          (el) => el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 2,
+        )
+        .map((el) => [
+          el.getAttribute("aria-label") ?? el.getAttribute("role"),
+          el.scrollWidth - el.clientWidth,
+        ]),
+    )
+    expect(over).toEqual([])
+    await expectNoPageOverflow(page)
+  }
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 844 })
+    await page.goto("/projects")
+    await page
+      .getByRole("button", { name: `Settings for ${project.name}` })
+      .click()
+    const drawer = page.getByRole("dialog", { name: project.name })
+    await expect(drawer.getByText(project.id, { exact: true })).toBeVisible()
+    await expect(drawer.getByText("Readiness score")).toHaveCount(0)
+    await expect(
+      drawer.getByText("Open findings", { exact: true }),
+    ).toBeVisible()
+    await checkWidths()
+    await drawer.getByRole("tab", { name: "Configuration" }).click()
+    await expect(
+      drawer.getByRole("button", { name: "Delete project" }),
+    ).toBeDisabled()
+    await checkWidths()
+    await page.keyboard.press("Escape")
+    await page.goto("/settings?tab=diagnostics")
+    await page.getByText("Preview JSON").click()
+    await expect(
+      page.getByText("Diagnostics JSON", { exact: true }),
+    ).toBeVisible()
+    await checkWidths()
+    await page.goto("/evidence")
+    await page.getByRole("tab", { name: "Data Quality" }).click()
+    await expect(
+      page.getByText("Report completeness", { exact: true }),
+    ).toBeVisible()
+    await checkWidths()
   }
 })
+
+// Give each size its own browser context. This bounds navigation history
+// and lets the report identify both the failing viewport and the route.
+for (const viewport of responsiveViewports) {
+  test(`Workbench routes fit ${viewport.width} × ${viewport.height}`, async ({
+    page,
+  }) => {
+    test.setTimeout(60_000)
+    await openWorkbench(page)
+    await page.setViewportSize(viewport)
+    for (const route of workbenchRoutes) {
+      await test.step(route, async () => {
+        await page.goto(route)
+        await expect(page.getByRole("main")).toBeVisible()
+        await page.keyboard.press("Tab")
+        await expect(page.locator(":focus")).toBeVisible()
+        await expectNoPageOverflow(page)
+        await expectNoGlobalStatusStrip(page)
+        await expectWqhdContainerBehavior(page, viewport)
+      })
+    }
+  })
+}
 
 test("dense evidence and risk tables do not clip internal table content", async ({
   page,
@@ -479,7 +544,7 @@ test("desktop shell keeps sidebar pinned while long content scrolls internally",
   expect(metrics.sidebarIsAtBottom).toBe(true)
 })
 
-test("findings table keeps horizontal scroll contained at desktop, tablet, and mobile widths", async ({
+test("wide tables fit at the sidebar boundary and compact queues use cards", async ({
   page,
 }) => {
   await routeWorkbenchShell(page, {
@@ -489,12 +554,29 @@ test("findings table keeps horizontal scroll contained at desktop, tablet, and m
 
   for (const viewport of [
     { height: 900, width: 1440 },
-    { height: 1024, width: 768 },
+    { height: 800, width: 1280 },
+    { height: 800, width: 1279 },
+    { height: 768, width: 1024 },
+    { height: 768, width: 1000 },
   ]) {
     await page.setViewportSize(viewport)
     await page.goto("/triage")
     await expect(page.getByRole("main")).toBeVisible()
     await expectFindingsTableScrollContainment(page, viewport)
+    await expect(
+      page.getByRole("button", { name: /Quick view CVE-/ }).first(),
+    ).toBeInViewport()
+  }
+
+  for (const width of [999, 768]) {
+    await page.setViewportSize({ width, height: 1024 })
+    await expect(
+      page.getByRole("region", { name: "Findings remediation cards" }),
+    ).toBeVisible()
+    await expect(
+      page.getByRole("table", { name: "Findings remediation queue" }),
+    ).toBeHidden()
+    await expectNoPageOverflow(page)
   }
 
   await page.setViewportSize({ height: 844, width: 390 })

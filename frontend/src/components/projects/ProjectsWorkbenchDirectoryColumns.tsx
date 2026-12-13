@@ -18,6 +18,7 @@ import {
   openFindings,
   type ProjectsWorkbenchProps,
   runTone,
+  shortId,
 } from "./projects-workbench-model"
 
 type BuildProjectDirectoryColumnsArgs = Pick<
@@ -61,9 +62,11 @@ export function buildProjectDirectoryColumns({
               <VpwBadge tone="success">Active</VpwBadge>
             ) : null}
           </div>
-          <p className="mt-1 whitespace-normal [overflow-wrap:anywhere] text-sm text-[var(--vpw-text-secondary)]">
-            {project.description || "No description"}
-          </p>
+          {project.description ? (
+            <p className="mt-1 whitespace-normal [overflow-wrap:anywhere] text-sm text-[var(--vpw-text-secondary)]">
+              {project.description}
+            </p>
+          ) : null}
         </div>
       ),
       header: "Project",
@@ -76,19 +79,20 @@ export function buildProjectDirectoryColumns({
           <div className="flex flex-col gap-1">
             <p className="font-medium">
               {summary?.latest_run_id ? (
-                <span
-                  className="inline-block w-[5.75rem]"
-                  data-vpw-visual-mask="true"
-                >
-                  {latestRunLabel(summary)}
+                <span className="font-mono" data-vpw-visual-mask="true">
+                  {shortId(summary.latest_run_id)}
                 </span>
-              ) : (
+              ) : summary ? (
                 latestRunLabel(summary)
+              ) : (
+                "Unavailable"
               )}
             </p>
-            <VpwBadge tone={runTone(summary?.latest_run_status)}>
-              {latestRunStatus(summary)}
-            </VpwBadge>
+            {summary?.latest_run_status ? (
+              <VpwBadge tone={runTone(summary.latest_run_status)}>
+                {latestRunStatus(summary)}
+              </VpwBadge>
+            ) : null}
           </div>
         )
       },
@@ -125,9 +129,12 @@ export function buildProjectDirectoryColumns({
       cell: (project) => (
         <div className="min-w-36">
           <p>{formatDateTime(project.updated_at)}</p>
-          <p className="text-xs text-[var(--vpw-text-muted)]">
-            Created {formatDateTime(project.created_at)}
-          </p>
+          {formatDateTime(project.updated_at) !==
+          formatDateTime(project.created_at) ? (
+            <p className="text-xs text-[var(--vpw-text-muted)]">
+              Created {formatDateTime(project.created_at)}
+            </p>
+          ) : null}
         </div>
       ),
       header: "Updated",

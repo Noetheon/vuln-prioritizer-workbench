@@ -25,9 +25,6 @@ export function buildProviderSourceColumns({
       cell: (row) => (
         <div className="min-w-40">
           <SourceMark label={row.name} source={row.name} />
-          <p className="mt-1 text-xs text-[var(--vpw-text-muted)]">
-            {row.technicalName}
-          </p>
         </div>
       ),
       header: "Source",

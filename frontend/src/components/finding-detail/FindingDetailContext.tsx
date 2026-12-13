@@ -1,3 +1,4 @@
+import { Clock3, Gauge, ShieldAlert, TrendingUp } from "lucide-react"
 import type {
   FindingDetailPublic,
   FindingExplanationPublic,
@@ -39,38 +40,36 @@ export function FindingDetailContext({
   const due = slaDueSummary(finding)
   const riskMetrics: MetricStripMetric[] = [
     {
-      description: governanceStatus
-        ? "Residual signal score"
-        : "Operational priority",
+      description: governanceStatus ? "Residual signal score" : undefined,
+      icon: <Gauge aria-hidden="true" />,
       label: "Risk score",
-      tone: governanceStatus ? "info" : "critical",
+      tone:
+        governanceStatus || finding.risk_score == null
+          ? "neutral"
+          : finding.priority === "critical"
+            ? "critical"
+            : finding.priority === "high"
+              ? "warning"
+              : "info",
       value: formatNullableNumber(finding.risk_score),
     },
     {
-      description: "Probability signal",
+      icon: <TrendingUp aria-hidden="true" />,
       label: "EPSS",
-      tone: "warning",
+      tone: finding.epss == null ? "neutral" : "info",
       value: formatEpss(finding.epss),
     },
     {
-      description: "Impact signal",
+      icon: <ShieldAlert aria-hidden="true" />,
       label: "CVSS",
-      tone: "info",
+      tone: finding.cvss_base_score == null ? "neutral" : "info",
       value: formatNullableNumber(finding.cvss_base_score),
     },
     {
-      description: due
-        ? due.label
-        : governanceStatus
-          ? "Governance state"
-          : "Response target",
+      description: due?.label,
+      icon: <Clock3 aria-hidden="true" />,
       label: "SLA",
-      tone:
-        due?.tone === "critical"
-          ? "critical"
-          : due?.tone === "warning"
-            ? "warning"
-            : "success",
+      tone: due?.tone ?? "neutral",
       value: (
         <PriorityPolicyLink projectId={finding.project_id}>
           {findingSlaLabel(finding)}
@@ -81,6 +80,7 @@ export function FindingDetailContext({
 
   return (
     <VpwCommandPanel
+      variant="summary"
       actions={
         <div className="finding-decision-badges">
           <RiskBadge level={finding.priority} />
@@ -98,7 +98,6 @@ export function FindingDetailContext({
           {compactFindingText(findingHeroSummary(finding, explanation), 220)}
         </>
       }
-      eyebrow="Triage decision"
       note={
         governanceNote ? (
           <>

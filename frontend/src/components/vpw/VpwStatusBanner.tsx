@@ -18,6 +18,8 @@ export type AlertProps = ComponentPropsWithoutRef<"div"> & {
 
 export type VpwStatusBannerProps = {
   title: string
+  /** Name the status without printing a heading that repeats the adjacent summary. */
+  inline?: boolean
   children?: ReactNode
   action?: ReactNode
   className?: string
@@ -114,12 +116,15 @@ export function VpwStatusBanner({
   children,
   className,
   title,
+  inline = false,
   tone = "info",
 }: VpwStatusBannerProps) {
   const Icon = toneIcon[tone]
+  const bodyOnly = inline && Boolean(children)
 
   return (
     <Alert
+      aria-label={bodyOnly ? title : undefined}
       className={cn(
         "flex flex-col gap-3 rounded-[var(--vpw-radius-xl)] border px-4 py-3 text-sm sm:flex-row sm:items-start sm:justify-between",
         toneClass[tone],
@@ -131,9 +136,11 @@ export function VpwStatusBanner({
       <div className="flex min-w-0 gap-3">
         <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
         <div className="min-w-0">
-          <AlertTitle>{title}</AlertTitle>
+          {bodyOnly ? null : <AlertTitle>{title}</AlertTitle>}
           {children ? (
-            <AlertDescription className="mt-1">{children}</AlertDescription>
+            <AlertDescription className={bodyOnly ? undefined : "mt-1"}>
+              {children}
+            </AlertDescription>
           ) : null}
         </div>
       </div>

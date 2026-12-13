@@ -6,7 +6,7 @@ import {
   Target,
   TrendingDown,
 } from "lucide-react"
-import type { CSSProperties } from "react"
+import type { CSSProperties, ReactNode } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { useEffect, useMemo, useRef, useState } from "react"
 
@@ -23,7 +23,6 @@ import {
   EmptyState,
   VpwSurface,
   VpwSurfaceBody,
-  VpwSurfaceDescription,
   VpwSurfaceHeader,
   VpwSurfaceTitle,
 } from "@/components/vpw"
@@ -46,6 +45,7 @@ import {
 } from "./dashboard-risk-reduction-model"
 
 type DashboardRiskReductionPanelProps = {
+  evaluationControl?: ReactNode
   isLoading: boolean
   kpis?: ProjectRiskKpisPublic | null
   projectSummary: ProjectDecisionSummaryPublic | null
@@ -54,6 +54,7 @@ type DashboardRiskReductionPanelProps = {
 }
 
 export function DashboardRiskReductionPanel({
+  evaluationControl,
   isLoading,
   kpis = null,
   projectSummary,
@@ -108,13 +109,11 @@ export function DashboardRiskReductionPanel({
     >
       <VpwSurfaceHeader className="dashboard-risk-posture-header">
         <div className="dashboard-risk-posture-heading">
-          <div>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <VpwSurfaceTitle className="dashboard-risk-posture-title">
               Risk posture
             </VpwSurfaceTitle>
-            <VpwSurfaceDescription>
-              Observed scores and simulated changes from the selected fixes.
-            </VpwSurfaceDescription>
+            {evaluationControl}
           </div>
           {!isLoading && summary.hasOpportunities && (
             <div className="flex flex-wrap items-center gap-3">
@@ -302,7 +301,7 @@ function RiskPostureSummary({
         </span>
       </div>
       <dl aria-label="Open work KPIs" className="dashboard-risk-posture-kpis">
-        {riskPostureFacts(kpis).map((fact) => (
+        {riskPostureFacts(kpis, openFindingCount).map((fact) => (
           <div className="dashboard-risk-posture-kpi" key={fact.label}>
             <dt>{fact.label}</dt>
             <dd>{fact.value}</dd>
@@ -312,8 +311,8 @@ function RiskPostureSummary({
       <RiskPostureSeverityStrip kpis={kpis} projectSummary={projectSummary} />
       <div className="dashboard-risk-posture-scope-line">
         <span className="dashboard-risk-posture-scope-item">
-          Average score {formatRiskReductionScore(summary.currentRiskIndex)}{" "}
-          across {formatRiskReductionScore(openFindingCount)} open findings
+          Average open score{" "}
+          {formatRiskReductionScore(summary.currentRiskIndex)}
         </span>
         <span
           className="dashboard-risk-posture-scope-item"
@@ -330,14 +329,19 @@ function RiskPostureSummary({
   )
 }
 
-function riskPostureFacts(kpis: ProjectRiskKpisPublic | null) {
+function riskPostureFacts(
+  kpis: ProjectRiskKpisPublic | null,
+  openFindingCount: number,
+) {
   const window = kpis?.closure_window_days ?? 90
   const compliance = kpis?.sla_compliance_rate
   const mttr = kpis?.mttr_days
   return [
-    { label: "Open critical", value: String(kpis?.open_critical ?? 0) },
-    { label: "Open KEV", value: String(kpis?.open_kev ?? 0) },
-    { label: "Overdue", value: String(kpis?.overdue ?? 0) },
+    {
+      label: "Open findings",
+      value: formatRiskReductionScore(openFindingCount),
+    },
+    { label: "Overdue", value: kpis?.overdue ?? "—" },
     {
       label: `SLA met (${window} d)`,
       value:
@@ -807,7 +811,7 @@ function RiskPostureReducers({
           <TrendingDown aria-hidden="true" className="size-4" />
           <span>Top risk reducers</span>
         </div>
-        <p>Expected reduction if completed - toggle to simulate</p>
+        <p>Select fixes to simulate their impact.</p>
       </div>
       <ol>
         {reducers.map((opportunity, index) => {

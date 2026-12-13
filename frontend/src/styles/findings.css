@@ -299,17 +299,6 @@
   font-size: 0.82rem;
 }
 
-.finding-why-now {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  color: var(--vpw-text-secondary);
-  font-size: 0.8rem;
-  line-height: 1.35;
-  overflow-wrap: break-word;
-}
-
 .finding-table-scroll-shell {
   container: queue / inline-size;
 }
@@ -319,6 +308,14 @@
 }
 .findings-queue-panel .finding-actions-column {
   padding-inline: .5rem;
+}
+
+.finding-table-scroll-shell .vpw-badge--compact {
+  padding-inline: .3125rem;
+}
+
+:where(.findings-queue-panel) .vpw-signal-cluster .vpw-badge {
+  padding-inline: .375rem;
 }
 
 @container queue (width < 69rem) {
@@ -673,18 +670,42 @@
   min-width: 0;
 }
 
-@media (max-width: 820px) {
-  .findings-queue-panel .vpw-table-wrap {
-    box-shadow: inset -16px 0 18px -18px var(--vpw-text-muted);
-  }
-}
-
 .findings-mobile-cards {
   display: grid;
   gap: 10px;
 }
 
+.findings-card-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.findings-card-controls > div {
+  flex: 1 1 8rem;
+  max-width: 14rem;
+}
+
+.findings-card-controls .vpw-select-trigger {
+  height: var(--vpw-action-height);
+  padding-inline: .5rem;
+  font-size: var(--vpw-label-size);
+}
+
+.findings-mobile-grid {
+  display: grid;
+  min-width: 0;
+  gap: .75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+}
+.findings-mobile-card-header > .vpw-badge {
+  flex: none;
+}
 .findings-mobile-card {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   border: 1px solid var(--findings-analyst-border);
   border-radius: var(--vpw-radius-xl);
@@ -774,28 +795,17 @@
 
 .findings-mobile-signals {
   margin-top: 9px;
-}
-
-.findings-mobile-why {
-  display: -webkit-box;
-  margin-top: 9px;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  color: var(--vpw-text-secondary);
-  font-size: 0.83rem;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
+  margin-bottom: 9px;
 }
 
 .findings-mobile-card-actions {
   align-items: center;
-  margin-top: 9px;
+  margin-top: auto;
   border-top: 1px solid var(--findings-analyst-soft-border);
   padding-top: 9px;
 }
 
-@media (min-width: 760px) {
+@media (width >= 62.5rem) {
   .findings-mobile-cards {
     display: none;
   }
@@ -858,6 +868,14 @@
   .findings-filter-actions .vpw-button {
     padding-inline: 0.7rem;
   }
+}
+
+@media (900px < width < 1000px) {
+  .findings-filter-grid { gap: .375rem; }
+  .findings-filter-field--search,
+  .findings-filter-field--owner { min-width: 9.125rem; }
+  .findings-filter-actions .vpw-button { padding-inline: .5rem; }
+  .findings-filter-actions { gap: .375rem; }
 }
 
 @media (max-width: 900px) {

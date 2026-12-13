@@ -95,15 +95,3 @@ export function evidenceState(summary: ProjectDecisionSummaryPublic | null) {
     tone: "info" as VpwBadgeTone,
   }
 }
-
-export function readinessProgress(
-  selectedProject: ProjectPublic | null,
-  summary: ProjectDecisionSummaryPublic | null,
-) {
-  if (!selectedProject) return 0
-  let value = 25
-  if (summary?.latest_run_id) value += 30
-  if ((summary?.finding_count ?? 0) > 0) value += 25
-  if (!summary?.provider_degraded) value += 20
-  return Math.min(value, 100)
-}

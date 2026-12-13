@@ -175,13 +175,13 @@ export function AssetInventoryShell({
               variant="outline"
             >
               <RotateCcw aria-hidden="true" />
-              Reset
+              <span className="max-sm:sr-only">Reset</span>
             </Button>
           }
           onSearchChange={setAssetSearchFilter}
           searchClassName="vpw-filter-field--md"
           searchLabel="Asset search"
-          searchPlaceholder="Asset, target, service or owner"
+          searchPlaceholder="Name or key"
           searchTitle="Asset"
           searchValue={assetSearchFilter}
         >
@@ -201,8 +201,13 @@ export function AssetInventoryShell({
             aria-controls="asset-more"
             onClick={() => setExpanded(!expanded)}
           >
-            {expanded ? "Fewer filters" : "More filters"}
-            {applied.length > 0 ? ` (${applied.length})` : ""}
+            <span>
+              <span className="max-sm:hidden">
+                {expanded ? "Fewer filters" : "More filters"}
+              </span>
+              <span className="sm:hidden">Filters</span>
+              {applied.length > 0 ? ` (${applied.length})` : ""}
+            </span>
           </Button>
           <fieldset className="asset-switch" aria-label="Inventory view">
             <Button

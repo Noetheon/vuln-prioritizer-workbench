@@ -1,3 +1,4 @@
+import { ArrowDown } from "lucide-react"
 import { VpwDataTable, type VpwDataTableColumn } from "../vpw"
 import type { ServiceRollup } from "./asset-model"
 import { formatLabel } from "../../lib/ui-copy"
@@ -32,6 +33,7 @@ export function AssetServiceRollup({
     },
     {
       id: "owner",
+      mobileFullWidth: true,
       header: "Owners",
       className: "whitespace-normal break-words",
       cell: (group) => group.owner,
@@ -49,7 +51,15 @@ export function AssetServiceRollup({
     { id: "assets", header: "Assets", cell: (group) => group.assetCount },
     {
       id: "high",
-      header: "High or critical assets",
+      header: (
+        <span
+          className="inline-flex items-center gap-1"
+          title="Highest count first, then most linked findings"
+        >
+          High or critical assets
+          <ArrowDown className="shrink-0" size={14} aria-hidden="true" />
+        </span>
+      ),
       ariaSort: "descending",
       cell: (group) => group.criticalAssets,
     },
@@ -62,10 +72,6 @@ export function AssetServiceRollup({
   return (
     <div className="grid min-w-0 gap-2">
       <h2 className="font-semibold">Assets by service</h2>
-      <p className="text-sm text-muted-foreground">
-        Sorted by high or critical assets, then by linked findings, highest
-        first.
-      </p>
       <VpwDataTable
         caption="Assets by service"
         columns={columns}
@@ -73,6 +79,7 @@ export function AssetServiceRollup({
         density="compact"
         getRowKey={(group) => `service-${group.id}`}
         minWidth="820px"
+        mobileCards="paired"
       />
     </div>
   )

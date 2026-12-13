@@ -1,6 +1,6 @@
 # Workbench UI System
 
-Status: canonical UI system documentation for the Workbench frontend. This document defines the target UI contract. It does not migrate route code.
+This is the UI contract for the Workbench frontend.
 
 Scope: React/Vite/TypeScript Workbench UI using the current local route adapter, `WorkbenchShell`, route containers, shared components, shared CSS tokens, and TanStack Query. The product is a local-first, single-user vulnerability prioritization and evidence workbench for already-known CVEs from supplied evidence.
 
@@ -20,7 +20,9 @@ These rules are mandatory for Workbench route UI.
 - Definition lists are the default for object metadata.
 - Decision summaries are the default for remediation rationale.
 - Evidence rows are the default for proof, source lineage, and provenance.
-- Cards are allowed only for bounded summaries, warnings, right-rail summaries, drawer summaries, or empty states.
+- Use cards for bounded summaries, warnings, right-rail or drawer summaries,
+  empty states and the narrow layout of the shared register. Render a record
+  once per viewport and preserve the actions and context of its table row.
 - No decorative review cards.
 - No route-local page headers.
 - No route-local card variants.
@@ -52,9 +54,9 @@ Typography must be shared and token-driven. Route files should not create their 
 
 | Text role | Canonical usage | Target treatment | Examples |
 | --- | --- | --- | --- |
-| Page eyebrow | Short route family or object type shown by the shell-owned page header. | Uppercase or small label style, muted color, compact line height. | `Operate`, `Evidence center`, `Finding detail`. |
+| Route family | Announced by the shell to assistive technology. | Visually hidden. | `Operate`, `Report` |
 | Page title | One shell-owned title per route from route metadata. | Highest page text size, semibold, no negative tracking, no route-local duplicate. | `Findings`, `Providers`, `Risk acceptance`. |
-| Page description | Optional shell-owned sentence for essential context. | Muted body text, one to two lines, no marketing copy. | "Prioritize known findings using supplied evidence and provider signals." |
+| Operational context | Only include facts that change interpretation or a decision. | Place beside the affected control or in the relevant notice. | Report scope, stale sources, validation errors. |
 | Section title | Title for a bounded page section below the page header. | Medium heading, semibold, compact margin. | `Remediation queue`, `Provider sources`, `Evidence artifacts`. |
 | Subsection title | Title for a small group inside a drawer, rail, form, or detail section. | Small heading, semibold, tight spacing. | `Decision basis`, `Source evidence`, `Runtime facts`. |
 | Body text | Explanatory copy, descriptions, rationale, and caveats. | Standard body size, normal line height, muted when secondary. | Rationale body in a decision summary. |
@@ -76,8 +78,7 @@ Every Workbench route should follow this structure.
 Workbench shell
   Page header
   Route body
-    Optional context bar
-    Optional metric strip
+    Optional summary with actions, divider and metric strip
     Primary content
       Tables, lists, detail sections, forms, or report/evidence sections
     Optional right rail
@@ -88,38 +89,40 @@ Workbench shell
 
 Owned by `frontend/src/workbench/WorkbenchShell.tsx` and `frontend/src/components/app/AppShell.tsx`.
 
-- Provides navigation, shell scroll ownership, global page title, route description, and route boundary.
+- Provides navigation, shell scroll ownership, page title, summary layout control where applicable, project switcher, data status and route boundary.
 - Must remain mounted once in `frontend/src/AppRouter.tsx`.
 - Must not be bypassed by route-level page shells.
 
 ### Page Header
 
-Owned by the shell and route metadata.
+The shell gets its single page title from `frontend/src/lib/app-route-config.ts`.
+Keep the project selector and provider status in the shell. Add a local heading
+only when it identifies a different object or section. Show a result count once.
+A filtered subset may need a second, explicitly scoped count. Keep the project
+name, dataset and count out of explanatory subtitles that repeat the header.
 
-- Source: `frontend/src/lib/app-route-config.ts`.
-- One page title per route.
-- Route components must not render large hero headers that repeat the page title.
-- Route components may render a context bar or section title when the content needs local context.
+### Summary and actions
 
-### Optional Context Bar
+Use `VpwCommandPanel variant="summary"` with `MetricStrip` on pages that show
+KPIs. The heading identifies the scope. Commands share its row above a horizontal
+rule. Keep the data in a single DOM tree across layouts.
 
-Use when a route needs current object/context state before the primary content.
+- **Full** is the default. Use evenly spaced, lightly shaded cells with icons,
+  labels and prominent values as in Evidence Center.
+- **Compact** keeps the divider, groups short values with their labels and
+  uses thin separators. Long names and important details can wrap.
+- Keep the same facts, order, commands, filter behavior and pressed states.
+  Filterable counts are buttons with accessible names. Keep read-only facts static.
+- `AppShell` uses `useSummaryDensity` to retain the choice in this browser.
+  Keep editors without KPIs free of the layout control.
+- The shared `TabsList` wraps to its intrinsic height. On phones verify the
+  last tab is clickable and the active panel begins below every tab.
+- The work area owns scrolling. At narrow widths, preserve sort direction,
+  selection, links and quick view when switching from a table to cards.
 
-- Good for active project, provider freshness, import run, selected finding, selected asset, report run, waiver scope, or runtime health.
-- Should be compact and row-based.
-- Should include one primary action at most unless the route requires a small action group.
-
-### Optional Metric Strip
-
-Choose the lightest representation that helps the next action. A route can
-omit this region entirely. A sparse inventory can show one scoped count. A
-dense queue can use buttons that reveal the counted records. Read-only
-measurements use the shared MetricStrip when each has distinct value.
-See [page patterns](https://github.com/Noetheon/vuln-prioritizer-workbench/blob/main/frontend/VPW_PAGE_PATTERNS.md) for examples.
-
-- Use a horizontal metric strip, not a grid of decorative metric cards.
-- Keep values compact.
-- Prefer status/signal badges for state rather than color-heavy cards.
+See the [page patterns](../frontend/VPW_PAGE_PATTERNS.md) for workflow and
+review steps. Tokens live in `layout-tokens.css` and `tokens.css`. Shared
+presentation lives in `vpw-summary.css` and `vpw-components.css`.
 
 ### Primary Content
 
@@ -157,9 +160,9 @@ Canonical components should be introduced as shared Workbench/VPW components or 
 
 | Component | Use when | Required content | Must not be used for |
 | --- | --- | --- | --- |
-| `PageHeader` | The shell renders the title. Supporting text and labels are optional. | Eyebrow, title, description, optional top-level action. | Route-local heroes, duplicate h1/h2 page headers, marketing-style copy. |
-| `ContextBar` | Current route context changes how the user reads the page. | Object/context label, key facts, freshness/state, primary action. | Repeated records, dashboards, decorative summaries. |
-| `MetricStrip` | Showing compact counts, status totals, freshness totals, or operational counters. | 2-6 metrics with label, value, optional trend/status. | Large KPI cards, per-record metadata, repeated table content. |
+| `AppShell` | Every route. | One heading, workspace actions and state. | Repeating a route subtitle. |
+| `VpwCommandPanel` | A route has scoped commands. | Scope title and actions. Use the summary variant for a metric strip. | Repeating a project switcher or a table introduction. |
+| `MetricStrip` | Operational counts, freshness or run state. | Named values with optional filter actions and meaningful context. | Per-record metadata or filler metrics. |
 | `PageSection` | Grouping a primary content area. | Optional section title, description, actions, body slot, loading/empty slot. | Creating card chrome around every page block. |
 | `FilterBar` | Filtering or searching a queue/registry/table. | Search, select/toggle controls, reset, result count when useful. | Route-specific toolbar layouts, unrelated page actions. |
 | `DataTableFrame` | Rendering queue, registry, history, source, finding, asset, project, waiver, provider, or artifact rows. | Header slot, action slot, table, loading, empty, pagination, responsive row mode. | One-off metric panels or narrative content. |
@@ -211,7 +214,7 @@ Import the canonical contract from the VPW barrel:
 ```tsx
 import {
   Callout,
-  ContextBar,
+  VpwCommandPanel,
   DataTableFrame,
   DecisionSummary,
   DefinitionList,
@@ -221,57 +224,43 @@ import {
   EvidenceRow,
   FilterBar,
   MetricStrip,
-  PageHeader,
   PageSection,
   SignalBadge,
   StatusBadge,
 } from "@/components/vpw"
 ```
 
-Use `PageHeader` only where the shell owns route metadata, not inside route-local hero blocks:
+Use the shared command panel and metric strip for a queue.
 
 ```tsx
-<PageHeader
-  eyebrow="Operate"
-  title="Findings"
-  description="Prioritize known findings using supplied evidence and provider signals."
-  status={<StatusBadge status="fresh" label="Local data ready" />}
-/>
-```
-
-Use `ContextBar` for compact project, provider, run, or object context before primary content:
-
-```tsx
-<ContextBar
-  title="Active project"
-  description="Local context used for this queue."
-  items={[
-    { label: "Project", value: projectName },
-    { label: "Provider data", value: "NVD", status: { status: "fresh" } },
-    { label: "Import run", value: runId, signal: { kind: "provider", value: "CSV" } },
-  ]}
-/>
-```
-
-Use `MetricStrip` for three to five compact facts. Do not replace it with large dashboard cards:
-
-```tsx
-<MetricStrip
-  metrics={[
-    { label: "Open", value: openCount, tone: "info" },
-    { label: "KEV", value: kevCount, tone: "critical" },
-    { label: "Accepted", value: acceptedCount, tone: "success" },
-  ]}
-/>
+<VpwCommandPanel variant="summary" title={scopeLabel} actions={actions}>
+  <MetricStrip
+    aria-label="Queue signals"
+    numeric
+    metrics={[
+      {
+        label: "Critical",
+        value: criticalCount,
+        icon: criticalIcon,
+        tone: criticalCount > 0 ? "critical" : "neutral",
+      },
+      {
+        label: "KEV",
+        value: kevCount,
+        icon: kevIcon,
+        ariaLabel: `Filter by KEV ${kevCount}`,
+        filter: kevFilter,
+      },
+      { label: "Overdue", value: overdueCount, icon: clockIcon },
+    ]}
+  />
+</VpwCommandPanel>
 ```
 
 Use `PageSection`, `FilterBar`, and `DataTableFrame` for queues and registries:
 
 ```tsx
-<PageSection
-  title="Remediation queue"
-  description="Known findings ordered by local prioritization signals."
->
+<PageSection>
   <DataTableFrame
     title="Findings"
     filters={

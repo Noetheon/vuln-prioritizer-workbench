@@ -6,9 +6,7 @@ import type {
 import type { VpwDataTableColumn } from "@/components/vpw"
 import { formatReportDateTime, reportSizeLabel } from "@/lib/report-format"
 import {
-  artifactFormatLabel,
   artifactVerificationLabel,
-  reportHistoryAction,
   reportRunLabel,
   verificationSummary,
 } from "./evidence-center-model"
@@ -68,27 +66,10 @@ export function buildReportHistoryColumns({
         width: "14%",
       },
       {
-        cell: (report) => reportHistoryAction(report),
-        header: "Action",
-        id: "action",
-        width: "12%",
-      },
-      {
         cell: (report) => <ReportArtifactCell report={report} />,
-        className: "min-w-52",
         header: "Artifact",
         id: "artifact",
-        width: "21%",
-      },
-      {
-        cell: (report) => (
-          <span className="vpw-table-cell-nowrap">
-            {artifactFormatLabel(report)}
-          </span>
-        ),
-        header: "Format",
-        id: "format",
-        width: "10%",
+        width: "23%",
       },
       {
         cell: (report) => (
@@ -96,13 +77,13 @@ export function buildReportHistoryColumns({
         ),
         header: "Status",
         id: "status",
-        width: "11%",
+        width: "14%",
       },
       {
         cell: (report) => <ReportChecksumCell report={report} />,
         header: "Checksum",
         id: "checksum",
-        width: "15%",
+        width: "14%",
       },
       {
         cell: (report) => (
@@ -115,7 +96,7 @@ export function buildReportHistoryColumns({
         ),
         header: "Run",
         id: "run",
-        width: "12%",
+        width: "17%",
       },
       actionColumn({
         onDownload,
@@ -129,20 +110,9 @@ export function buildReportHistoryColumns({
   return [
     {
       cell: (report) => <ReportArtifactCell report={report} />,
-      className: "min-w-52",
       header: "Artifact",
       id: "artifact",
-      width: "23%",
-    },
-    {
-      cell: (report) => (
-        <span className="vpw-table-cell-nowrap">
-          {artifactFormatLabel(report)}
-        </span>
-      ),
-      header: "Format",
-      id: "format",
-      width: "10%",
+      width: "18%",
     },
     {
       cell: (report) => (
@@ -150,7 +120,7 @@ export function buildReportHistoryColumns({
       ),
       header: "Status",
       id: "status",
-      width: "11%",
+      width: "13%",
     },
     {
       cell: (report) => (
@@ -160,7 +130,7 @@ export function buildReportHistoryColumns({
       ),
       header: "Size",
       id: "size",
-      width: "9%",
+      width: "8%",
     },
     {
       cell: (report) => (
@@ -175,13 +145,13 @@ export function buildReportHistoryColumns({
       ),
       header: "Verification",
       id: "verification",
-      width: "14%",
+      width: "15%",
     },
     {
       cell: (report) => <ReportChecksumCell report={report} />,
       header: "Checksum",
       id: "checksum",
-      width: "15%",
+      width: "14%",
     },
     {
       cell: (report) => (
@@ -246,10 +216,10 @@ function actionColumn({
         verificationReportTarget={verificationReportTarget}
       />
     ),
-    className: "min-w-28 text-right",
+    className: "text-right",
     header: "Actions",
     headerClassName: "text-right",
     id: "actions",
-    width: "7rem",
+    width: "8.75rem",
   }
 }

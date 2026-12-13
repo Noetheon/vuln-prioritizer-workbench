@@ -1,10 +1,6 @@
 import type { AnalysisRunPublic, AnalysisRunSummaryPublic } from "@/api-client"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import {
-  VpwEmptyState,
-  VpwPanel,
-  VpwStatusBanner,
-} from "@/components/vpw"
+import { VpwEmptyState, VpwPanel, VpwStatusBanner } from "@/components/vpw"
 import { runStatusLabel } from "@/lib/risk-format"
 import {
   CompactRows,
@@ -22,7 +18,7 @@ import {
   jsonPreview,
   metadataRows,
   runCount,
-  runFileLabel,
+  runSourceFile,
   runInputUpload,
   runLockedProviderData,
 } from "./imports-workbench-model"
@@ -38,6 +34,7 @@ export function ImportDiagnosticsDrawerTabs({
 }: ImportDiagnosticsDrawerTabsProps) {
   const parseErrors = summary.parse_errors ?? []
   const rawJson = jsonPreview({ run, summary })
+  const file = runSourceFile(summary)
   const inputUpload = runInputUpload(summary)
   const uploadRows = metadataRows(inputUpload).map(([label, value]) => ({
     label,
@@ -73,32 +70,18 @@ export function ImportDiagnosticsDrawerTabs({
     <Tabs defaultValue="summary">
       <TabsList
         aria-label="Run diagnostics tabs"
-        className="grid h-auto w-full grid-cols-5 overflow-visible whitespace-nowrap sm:inline-flex sm:w-auto sm:justify-start"
+        className="vpw-tab-list--compact"
       >
-        <TabsTrigger className="min-w-0 px-1.5 text-xs sm:px-3 sm:text-sm" value="summary">
-          Summary
-        </TabsTrigger>
-        <TabsTrigger className="min-w-0 px-1.5 text-xs sm:px-3 sm:text-sm" value="parser">
-          Parser
-        </TabsTrigger>
-        <TabsTrigger className="min-w-0 px-1.5 text-xs sm:px-3 sm:text-sm" value="upload">
-          Upload
-        </TabsTrigger>
-        <TabsTrigger className="min-w-0 px-1.5 text-xs sm:px-3 sm:text-sm" value="provider">
-          Provider
-        </TabsTrigger>
-        <TabsTrigger className="min-w-0 px-1.5 text-xs sm:px-3 sm:text-sm" value="raw">
-          Raw
-        </TabsTrigger>
+        <TabsTrigger value="summary">Summary</TabsTrigger>
+        <TabsTrigger value="parser">Parser</TabsTrigger>
+        <TabsTrigger value="upload">Upload</TabsTrigger>
+        <TabsTrigger value="provider">Provider</TabsTrigger>
+        <TabsTrigger value="raw">Raw</TabsTrigger>
       </TabsList>
       <TabsContent value="summary">
         <VpwPanel className="flex flex-col gap-4">
           <CompactRows
             items={[
-              {
-                label: "Run ID",
-                value: <CopyableValue label="Copy run ID" value={summary.id} visualMask />,
-              },
               {
                 label: "Status",
                 value: runStatusLabel(summary.status),
@@ -107,10 +90,7 @@ export function ImportDiagnosticsDrawerTabs({
                 label: "Input type",
                 value: formatDisplayType(summary.input_type),
               },
-              {
-                label: "Filename",
-                value: runFileLabel(summary),
-              },
+              ...(file ? [{ label: "Filename", value: file }] : []),
               {
                 label: "Started",
                 value: formatDateTime(summary.started_at),
@@ -153,24 +133,41 @@ export function ImportDiagnosticsDrawerTabs({
           <CompactRows
             items={[
               { label: "Parser status", value: runStatusLabel(summary.status) },
-              { label: "Rows read", value: recordedValue(runCount(summary, "rows_read")) },
-              { label: "Created findings", value: runCount(summary, "created_findings") },
-              { label: "Updated findings", value: runCount(summary, "updated_findings") },
-              { label: "Resolved findings", value: runCount(summary, "resolved_findings") },
-              { label: "Reopened findings", value: runCount(summary, "reopened_findings") },
-              { label: "Finding count", value: runCount(summary, "finding_count") },
-              { label: "Ignored lines", value: runCount(summary, "ignored_lines") },
+              {
+                label: "Rows read",
+                value: recordedValue(runCount(summary, "rows_read")),
+              },
+              {
+                label: "Created findings",
+                value: runCount(summary, "created_findings"),
+              },
+              {
+                label: "Updated findings",
+                value: runCount(summary, "updated_findings"),
+              },
+              {
+                label: "Resolved findings",
+                value: runCount(summary, "resolved_findings"),
+              },
+              {
+                label: "Reopened findings",
+                value: runCount(summary, "reopened_findings"),
+              },
+              {
+                label: "Finding count",
+                value: runCount(summary, "finding_count"),
+              },
+              {
+                label: "Ignored lines",
+                value: runCount(summary, "ignored_lines"),
+              },
               { label: "Parser errors", value: parseErrors.length },
               { label: "Warnings", value: warningCount(summary.warnings) },
             ]}
           />
           {parseErrors.length > 0 ? (
             <ParserErrorsTable errors={parseErrors} />
-          ) : (
-            <p className="rounded-[var(--vpw-radius-md)] border border-[var(--vpw-border-subtle)] bg-[var(--vpw-bg-card)] px-3 py-2 text-sm text-[var(--vpw-text-secondary)]">
-              No parser errors recorded.
-            </p>
-          )}
+          ) : null}
         </VpwPanel>
       </TabsContent>
       <TabsContent value="upload">

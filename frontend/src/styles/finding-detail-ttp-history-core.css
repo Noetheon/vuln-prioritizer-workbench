@@ -266,23 +266,6 @@
   background: color-mix(in srgb, var(--vpw-bg-info) 42%, var(--vpw-bg-card));
 }
 
-.finding-detection-note {
-  display: grid;
-  gap: 6px;
-  margin-top: 14px;
-  border: 1px solid color-mix(in srgb, var(--vpw-amber) 38%, var(--vpw-bg-card));
-  background: var(--vpw-bg-warning);
-}
-
-.finding-defensive-note {
-  margin-top: 12px;
-  border: 1px solid color-mix(in srgb, var(--vpw-blue) 24%, var(--vpw-bg-card));
-  background: var(--vpw-bg-info);
-  color: color-mix(in srgb, var(--vpw-blue) 72%, var(--vpw-text-primary));
-  font-size: 0.86rem;
-  font-weight: 700;
-}
-
 .finding-ttp-card {
   border-radius: var(--vpw-radius-lg);
 }
@@ -376,13 +359,6 @@
   border-color: var(--vpw-border-subtle);
   border-radius: var(--vpw-radius-md);
   padding: 0;
-  background: var(--vpw-bg-card);
-}
-
-.finding-defensive-note,
-.finding-detection-note {
-  margin-top: 0;
-  border-radius: var(--vpw-radius-md);
   background: var(--vpw-bg-card);
 }
 

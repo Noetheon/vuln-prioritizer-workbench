@@ -3,7 +3,6 @@ import type { FindingDetailPublic, FindingPublic } from "@/api-client"
 import {
   attackConfidenceLabel,
   attackTacticsLabel,
-  compactFindingText,
   type FindingAttackContext,
   type FindingDetailRow,
   type FindingOccurrenceRow,
@@ -19,10 +18,12 @@ import {
   DefinitionList,
   EvidenceRow,
   RiskBadge,
+  riskScoreTone,
   StatusLozenge,
   VpwBadge,
 } from "@/components/vpw"
 import { Link } from "@/lib/router"
+import { findingPriorityFactors } from "@/lib/finding-urgency-summary"
 import { formatLabel as labelize, optionalText } from "@/lib/ui-copy"
 import type { ProjectUrlSearch } from "@/workbench/selected-project-search"
 import {
@@ -71,14 +72,17 @@ function signalItems(finding: QuickViewFinding) {
               ? "Elevated exploitation probability."
               : "Provider probability signal recorded.",
           label: `EPSS ${epssText(finding)}`,
-          tone: "warning" as const,
+          tone: finding.epss >= 0.7 ? ("warning" as const) : ("info" as const),
         }
       : null,
     finding.cvss_base_score !== null && finding.cvss_base_score !== undefined
       ? {
           detail: "Impact severity score from vulnerability provider data.",
           label: `CVSS ${cvssText(finding)}`,
-          tone: "critical" as const,
+          tone:
+            finding.cvss_base_score >= 9
+              ? ("critical" as const)
+              : ("info" as const),
         }
       : null,
     finding.attack_mapped
@@ -114,8 +118,6 @@ function evidenceLabel(row: FindingDetailRow) {
       return "Input row"
     case "Scanner evidence":
       return "Scanner source"
-    case "Data quality notes":
-      return "Data quality"
     case "Report / artifact references":
       return "Artifact reference"
     default:
@@ -123,37 +125,12 @@ function evidenceLabel(row: FindingDetailRow) {
   }
 }
 
-function evidenceValue(row: FindingDetailRow) {
-  if (
-    row.label === "Provider snapshot" &&
-    /field\(s\) recorded/.test(row.value)
-  ) {
-    return "CVSS, EPSS and CISA KEV signals recorded"
-  }
-  return row.value
-}
-
-function evidenceDetail(row: FindingDetailRow) {
-  if (row.label === "Provider snapshot") {
-    return row.detail?.includes("No provider gaps")
-      ? "No provider signal gaps recorded."
-      : row.detail
-  }
-  if (
-    row.label === "Report / artifact references" &&
-    row.value === "Not supplied"
-  ) {
-    return "No report artifact was supplied by the input data."
-  }
-  return row.detail
-}
-
 export function QuickViewStatusRow({ finding }: { finding: QuickViewFinding }) {
   return (
     <div className="finding-drawer-status-row">
       <RiskBadge density="compact" level={finding.priority} />
       <StatusLozenge density="compact" status={finding.status} />
-      <VpwBadge density="compact" tone="critical">
+      <VpwBadge density="compact" tone={riskScoreTone(finding.risk_score)}>
         {riskScoreLabel(finding.risk_score)}
       </VpwBadge>
     </div>
@@ -170,6 +147,7 @@ export function QuickViewDecisionSummary({
   recommendedAction: string
 }) {
   const action = findingRecommendedActionParts(recommendedAction)
+  const factors = rationale.length > 220 ? findingPriorityFactors(finding) : ""
   const assignment = [
     { label: "Owner", value: optionalText(finding.owner) },
     { label: "Service", value: optionalText(finding.business_service) },
@@ -197,17 +175,29 @@ export function QuickViewDecisionSummary({
           }))}
         />
       }
-      primaryDriver={<RiskBadge density="compact" level={finding.priority} />}
       recommendedAction={
         <span title={recommendedAction}>
-          {action.title}: {compactFindingText(action.detail)}
+          {action.title === "Recommended remediation" ? null : (
+            <strong>{action.title} · </strong>
+          )}
+          {action.detail}
         </span>
       }
-      riskScore={riskScoreLabel(finding.risk_score)}
-      status={<StatusLozenge density="compact" status={finding.status} />}
-      title="Triage decision"
+      title="Why this priority?"
       whyThisPriority={
-        <span title={rationale}>{compactFindingText(rationale, 320)}</span>
+        factors && factors.length < rationale.length ? (
+          <div className="[overflow-wrap:anywhere]">
+            <p>{factors}</p>
+            <details className="mt-1" key={finding.id}>
+              <summary className="cursor-pointer underline underline-offset-4">
+                Full recorded rationale
+              </summary>
+              <p className="mt-2">{rationale}</p>
+            </details>
+          </div>
+        ) : (
+          <p className="[overflow-wrap:anywhere]">{rationale}</p>
+        )
       }
     />
   )
@@ -232,15 +222,15 @@ export function QuickViewSignalBrief({
           {items.length} active
         </span>
       </div>
-      <DefinitionList
-        columns={2}
-        items={items.map((item) => ({
-          description: item.detail,
-          label: item.label,
-          tone: item.tone,
-          value: item.label,
-        }))}
-      />
+      <ul className="flex flex-wrap gap-2">
+        {items.map((item) => (
+          <li key={item.label}>
+            <VpwBadge title={item.detail} tone={item.tone}>
+              {item.label}
+            </VpwBadge>
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }
@@ -265,10 +255,10 @@ export function QuickViewEvidenceSnapshot({
       <div className="finding-drawer-evidence-list">
         {evidenceRows.slice(0, 5).map((row) => (
           <EvidenceRow
-            description={evidenceDetail(row)}
+            description={row.detail}
             key={row.label}
             source={evidenceLabel(row)}
-            title={evidenceValue(row)}
+            title={row.value}
           />
         ))}
       </div>

@@ -1,8 +1,14 @@
+import { FindingQuickViewButton } from "./FindingQuickViewButton"
+import { FindingCveLink } from "./FindingCveLink"
 import { Link } from "@/lib/router"
-import { ExternalLink, Eye } from "lucide-react"
+import { ExternalLink } from "lucide-react"
 import type { FindingPublic } from "@/api-client"
 import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
+import {
+  type FindingsTableSelection,
+  SelectFinding,
+  SelectFindingsPage,
+} from "./FindingsSelection"
 import {
   Tooltip,
   TooltipContent,
@@ -20,14 +26,11 @@ import {
 } from "@/components/vpw"
 import { formatDate } from "@/lib/date-format"
 import { isActionableFinding } from "@/lib/finding-queue-labels"
-import type { SelectAllState } from "@/lib/finding-bulk-selection"
 import { formatLabel as labelize } from "@/lib/ui-copy"
 import {
   assetLabel,
   componentLabel,
   findingActionLabel,
-  findingWhyNow,
-  findingWhyNowCompact,
   formatDateTime,
   findingSlaLabel,
   ownerLabel,
@@ -37,13 +40,6 @@ import {
 import type { FindingsUrlSearch } from "./findings-search-state"
 import { SlaDueBadge } from "./SlaDueBadge"
 import type { FindingsDirection, QueueSort } from "./remediation-queue-model"
-
-export type FindingsTableSelection = {
-  allState: SelectAllState
-  isSelected: (findingId: string) => boolean
-  onToggle: (findingId: string, checked: boolean) => void
-  onToggleAll: (checked: boolean) => void
-}
 
 type BuildFindingsColumnsOptions = {
   findingDirection: FindingsDirection
@@ -59,21 +55,9 @@ function selectionColumn(
 ): VpwDataTableColumn<FindingPublic> {
   return {
     id: "select",
-    header: (
-      <Checkbox
-        aria-label="Select all findings on this page"
-        checked={selection.allState}
-        onCheckedChange={(checked) => selection.onToggleAll(checked === true)}
-      />
-    ),
+    header: <SelectFindingsPage selection={selection} />,
     cell: (finding) => (
-      <Checkbox
-        aria-label={`Select ${findingActionLabel(finding)}`}
-        checked={selection.isSelected(finding.id)}
-        onCheckedChange={(checked) =>
-          selection.onToggle(finding.id, checked === true)
-        }
-      />
+      <SelectFinding selection={selection} finding={finding} />
     ),
     className: "px-2",
     headerClassName: "px-2",
@@ -106,7 +90,7 @@ export function buildFindingsDataTableColumns({
       sort: sortable("priority", "Priority"),
       ariaSort: ariaSort("priority"),
       cell: (finding) => <FindingPriorityCell finding={finding} />,
-      width: "clamp(5.25rem,8cqi,9rem)",
+      width: "clamp(5.25rem,9cqi,9rem)",
     },
     {
       id: "score",
@@ -119,35 +103,18 @@ export function buildFindingsDataTableColumns({
         ) : (
           "—"
         ),
-      width: "clamp(4.25rem,6cqi,7rem)",
+      width: "clamp(4rem,8cqi - .875rem,7rem)",
     },
     {
       id: "finding",
       header: "Finding",
       sort: sortable("cve", "Finding"),
       ariaSort: ariaSort("cve"),
-      cell: (finding) => {
-        const actionLabel = findingActionLabel(finding)
-        const whyNow = findingWhyNow(finding)
-        return (
-          <div className="finding-primary-cell">
-            <Link
-              className="finding-cve-link"
-              params={{ findingId: finding.id }}
-              search={findingSearch}
-              title={`Open finding ${actionLabel}`}
-              to="/findings/$findingId"
-            >
-              {finding.cve_id}
-            </Link>
-            {isActionableFinding(finding) ? (
-              <span className="finding-why-now" title={whyNow}>
-                {findingWhyNowCompact(finding)}
-              </span>
-            ) : null}
-          </div>
-        )
-      },
+      cell: (finding) => (
+        <div className="finding-primary-cell">
+          <FindingCveLink finding={finding} search={findingSearch} />
+        </div>
+      ),
       className: "min-w-0",
     },
     {
@@ -168,7 +135,7 @@ export function buildFindingsDataTableColumns({
           ) : null}
         </div>
       ),
-      width: "clamp(7rem,20cqi - 5.25rem,16%)",
+      width: "clamp(6.25rem,20cqi - 5.25rem,17cqi)",
     },
     {
       id: "asset",
@@ -204,7 +171,7 @@ export function buildFindingsDataTableColumns({
       ),
       className: "min-w-0",
       sort: sortable("owner", "Asset / Owner"),
-      width: "clamp(8.5rem,19cqi - 2rem,18%)",
+      width: "clamp(8.625rem,30cqi - 9rem,20cqi)",
     },
     {
       id: "signals",
@@ -220,12 +187,14 @@ export function buildFindingsDataTableColumns({
           finding.cvss_base_score !== undefined ? (
             <SignalChip kind="cvss" value={finding.cvss_base_score} />
           ) : null}
-          {finding.attack_mapped ? <SignalChip kind="attack" /> : null}
+          {finding.attack_mapped ? (
+            <SignalChip overflow="wrap" kind="attack" />
+          ) : null}
           {finding.suppressed_by_vex ? <SignalChip kind="vex" /> : null}
         </VpwSignalCluster>
       ),
       sort: sortable("epss", "Signals"),
-      width: "clamp(5.5rem,14cqi - 2.5rem,16rem)",
+      width: "clamp(6.625rem,14cqi - 2.5rem,16rem)",
     },
     {
       id: "status",
@@ -242,21 +211,10 @@ export function buildFindingsDataTableColumns({
         const actionLabel = findingActionLabel(finding)
         return (
           <div className="vpw-table-actions">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  aria-label={`Quick view ${actionLabel}`}
-                  className="vpw-table-action-button finding-view-action"
-                  onClick={() => onOpenSheet(finding)}
-                  size="icon-sm"
-                  type="button"
-                  variant="outline"
-                >
-                  <Eye aria-hidden="true" size={16} />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="left">Open drawer</TooltipContent>
-            </Tooltip>
+            <FindingQuickViewButton
+              finding={finding}
+              onOpenSheet={onOpenSheet}
+            />
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button

@@ -72,6 +72,7 @@ export function buildWaiverRegisterColumns({
       ),
       header: "Decision",
       id: "decision",
+      mobileFullWidth: true,
       width: "15%",
     },
     {
@@ -83,7 +84,6 @@ export function buildWaiverRegisterColumns({
           >
             {waiver.owner}
           </strong>
-          <span className="vpw-table-cell-secondary">accountable owner</span>
         </div>
       ),
       header: "Owner",
@@ -93,6 +93,7 @@ export function buildWaiverRegisterColumns({
     {
       cell: (waiver) => (
         <StatusLozenge
+          overflow="wrap"
           label={lifecycleLabel(waiver)}
           status={lifecycleStatusToken(waiver)}
         />
@@ -148,6 +149,7 @@ export function buildWaiverRegisterColumns({
       cell: (waiver) => (
         <div className="vpw-table-cell-stack">
           <StatusLozenge
+            overflow="wrap"
             label={evidenceStateLabel(waiver)}
             status={evidenceStateToken(waiver)}
           />
@@ -159,7 +161,8 @@ export function buildWaiverRegisterColumns({
       className: "min-w-0",
       header: "Evidence",
       id: "evidence",
-      width: "12%",
+      mobileFullWidth: true,
+      width: "13.5%",
     },
     {
       cell: (waiver) => (

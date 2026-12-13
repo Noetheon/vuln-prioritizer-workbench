@@ -65,7 +65,7 @@ function ReadinessCompactRow({ check }: { check: ImportReadinessCheck }) {
       title={check.message || readinessStatusLabel(check.status)}
     >
       <ReadinessIcon status={check.status} />
-      <span className="min-w-0 truncate text-sm font-medium leading-5 text-[var(--vpw-text-primary)]">
+      <span className="min-w-0 [overflow-wrap:anywhere] text-sm font-medium leading-5 text-[var(--vpw-text-primary)]">
         {readinessShortLabel(check)}
       </span>
       <span className="sr-only">
@@ -75,29 +75,27 @@ function ReadinessCompactRow({ check }: { check: ImportReadinessCheck }) {
   )
 }
 
+const checkNames = {
+  project: "Project",
+  "input-type": "Input type",
+  "evidence-file": "Evidence file",
+  "file-type": "File type",
+  "parser-preview": "Preview",
+  "provider-data": "Provider data",
+  "asset-context": "Asset context",
+  vex: "VEX",
+  "attack-context": "ATT&CK context",
+  "sbom-target": "SBOM subject",
+} satisfies Record<ImportReadinessCheck["id"], string>
+
 function readinessShortLabel(check: ImportReadinessCheck) {
-  switch (check.id) {
-    case "project":
-      return "Project selected"
-    case "input-type":
-      return "Input type selected"
-    case "evidence-file":
-      return "Evidence uploaded"
-    case "file-type":
-      return "File type checked"
-    case "parser-preview":
-      return "Preview ready"
-    case "provider-data":
-      return "Provider data ready"
-    case "asset-context":
-      return "Asset context checked"
-    case "vex":
-      return "VEX checked"
-    case "attack-context":
-      return "ATT&CK context checked"
-    default:
-      return check.label
-  }
+  const name = checkNames[check.id]
+  if (check.status !== "passed") return `${name} · ${check.status}`
+  if (check.id === "evidence-file") return "Evidence file selected"
+  if (check.id === "file-type") return "File type matches"
+  if (check.id === "parser-preview") return "Preview ready"
+  if (check.id === "provider-data") return "Provider data ready"
+  return check.label
 }
 
 function readinessStatusLabel(status: ImportReadinessCheck["status"]) {
@@ -122,17 +120,16 @@ function ReadinessList({
         >
           <ReadinessIcon status={check.status} />
           <p className="min-w-0 font-medium text-[var(--vpw-text-primary)]">
-            {check.label}
+            {checkNames[check.id]}{" "}
+            <span className="text-[var(--vpw-text-muted)]">
+              · {check.status}
+            </span>
           </p>
           {check.message ? (
             <p className="min-w-0 text-xs leading-5 text-[var(--vpw-text-secondary)] [overflow-wrap:anywhere] sm:text-right">
               {check.message}
             </p>
-          ) : (
-            <p className="text-xs leading-5 text-[var(--vpw-text-muted)] sm:text-right">
-              No additional action.
-            </p>
-          )}
+          ) : null}
         </div>
       ))}
     </div>
@@ -155,6 +152,9 @@ function ReadinessIcon({ status }: { status: ImportReadinessCheck["status"] }) {
         ? X
         : Circle
   return (
-    <Icon aria-hidden="true" className={`mt-0.5 size-4 shrink-0 ${className}`} />
+    <Icon
+      aria-hidden="true"
+      className={`mt-0.5 size-4 shrink-0 ${className}`}
+    />
   )
 }

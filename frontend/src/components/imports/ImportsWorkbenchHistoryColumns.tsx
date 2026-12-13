@@ -13,6 +13,7 @@ import {
   type ImportsWorkbenchProps,
   runCount,
   runFileLabel,
+  runSourceFile,
 } from "./imports-workbench-model"
 import { ImportRunActions } from "./ImportsWorkbenchHistoryActions"
 
@@ -86,7 +87,9 @@ export function buildImportHistoryColumns({
           <span className="font-medium text-[var(--vpw-text-primary)]">
             {runFileLabel(run)}
           </span>
-          <MetaTag label={formatDisplayType(run.input_type)} />
+          {runSourceFile(run) ? (
+            <MetaTag label={formatDisplayType(run.input_type)} />
+          ) : null}
         </div>
       ),
     },
@@ -157,10 +160,7 @@ export function buildImportHistoryColumns({
       className: "text-right",
       headerClassName: "text-right",
       cell: (run) => (
-        <ImportRunActions
-          onOpenDiagnostics={onOpenDiagnostics}
-          run={run}
-        />
+        <ImportRunActions onOpenDiagnostics={onOpenDiagnostics} run={run} />
       ),
     },
   ]

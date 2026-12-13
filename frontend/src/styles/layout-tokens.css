@@ -3,6 +3,10 @@
   --vpw-command-inset: clamp(.875rem, 1.25vw, 1.25rem);
   --vpw-label-size: .8125rem;
   --vpw-action-height: 2.25rem;
+  --vpw-summary-gap: clamp(.5rem, .8vw, .75rem);
+  --vpw-summary-height: 4.875rem;
+  --vpw-summary-value-size: 1.375rem;
+  --vpw-summary-divider: var(--vpw-border-default);
 }
 
 @media (min-width: 640px) {

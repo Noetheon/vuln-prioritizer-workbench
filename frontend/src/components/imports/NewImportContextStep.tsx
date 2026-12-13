@@ -1,9 +1,6 @@
-import { ChevronRight, Download, Info, ShieldCheck, Table2 } from "lucide-react"
+import { ChevronRight, Download, ShieldCheck, Table2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import {
-  VpwSectionHeader,
-  VpwStatusBanner,
-} from "@/components/vpw"
+import { VpwSectionHeader, VpwStatusBanner } from "@/components/vpw"
 import type { ImportReadinessCheck } from "@/lib/import-format-metadata"
 import { FileUploadField } from "./ImportsWorkbenchFileUploadField"
 import { ProviderAttackOptions } from "./ImportsWorkbenchProviderOptions"
@@ -25,15 +22,12 @@ export function AddContextStep(
   const vexReady = vexCheck?.status === "passed"
   return (
     <section className="flex flex-col gap-5">
-      <VpwSectionHeader
-        description="Optional context can improve prioritization and explanations. You can skip this step."
-        title="Add context (optional)"
-      />
+      <VpwSectionHeader title="Add context (optional)" />
       <div className="grid gap-4 md:grid-cols-2">
         <FileUploadField
           accept=".csv,text/csv"
           acceptedLabel=".csv"
-          description="Owner, service, environment, exposure, and criticality context."
+          description={undefined}
           emptyIcon={<Table2 aria-hidden="true" className="size-5" />}
           file={props.importWizard.assetContextFile}
           id="asset-context-file"
@@ -67,20 +61,20 @@ export function AddContextStep(
           showSelectedFileDescription={false}
         />
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--vpw-radius-lg)] border border-[var(--vpw-border-default)] bg-[var(--vpw-bg-panel)] px-4 py-3 text-xs text-[var(--vpw-text-secondary)]">
-        <div className="min-w-0 flex-1 leading-5">
-          <strong className="text-[var(--vpw-text-primary)]">
-            Asset context CSV columns:
-          </strong>{" "}
-          required{" "}
-          <code className="font-mono text-[var(--vpw-text-primary)]">
-            target_kind, target_ref, asset_id
-          </code>
-          ; optional{" "}
-          <code className="font-mono text-[var(--vpw-text-primary)]">
-            owner, business_service, environment, exposure, criticality
-          </code>
-          .
+      <div className="flex flex-wrap items-center gap-3 rounded-[var(--vpw-radius-lg)] bg-[var(--vpw-bg-panel)] px-4 py-3 text-xs text-[var(--vpw-text-secondary)]">
+        <div className="grid min-w-0 flex-[1_1_19rem] gap-1 leading-5">
+          <p>
+            <strong>Required CSV columns</strong>{" "}
+            <code className="font-mono [overflow-wrap:anywhere]">
+              target_kind, target_ref, asset_id
+            </code>
+          </p>
+          <p>
+            <strong>Optional columns</strong>{" "}
+            <code className="font-mono [overflow-wrap:anywhere]">
+              owner, business_service, environment, exposure, criticality
+            </code>
+          </p>
         </div>
         <Button
           onClick={downloadAssetContextCsvTemplate}
@@ -93,7 +87,10 @@ export function AddContextStep(
         </Button>
       </div>
       {assetContextCheck?.status === "error" ? (
-        <VpwStatusBanner title="Asset context file needs attention" tone="critical">
+        <VpwStatusBanner
+          title="Asset context file needs attention"
+          tone="critical"
+        >
           {assetContextCheck.message}
         </VpwStatusBanner>
       ) : null}
@@ -107,21 +104,6 @@ export function AddContextStep(
           {attackContextCheck.message}
         </VpwStatusBanner>
       ) : null}
-      <div className="flex items-start gap-3 rounded-[var(--vpw-radius-lg)] border border-[color-mix(in_srgb,var(--vpw-blue)_32%,var(--vpw-border-default))] bg-[var(--vpw-bg-info)] p-4 text-sm text-[var(--vpw-text-secondary)]">
-        <Info
-          aria-hidden="true"
-          className="mt-0.5 size-5 shrink-0 text-[var(--vpw-blue)]"
-        />
-        <div>
-          <p className="font-semibold text-[var(--vpw-blue)]">
-            ATT&CK/TTP context
-          </p>
-          <p className="mt-1 leading-6">
-            Adds reviewed defensive ATT&CK mappings where available. Unmapped
-            CVEs remain unmapped, and this context does not override base priority.
-          </p>
-        </div>
-      </div>
       <details className="group rounded-[var(--vpw-radius-lg)] border border-[var(--vpw-border-default)] bg-[var(--vpw-bg-card)]">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-[var(--vpw-text-primary)] [&::-webkit-details-marker]:hidden">
           <span className="inline-flex min-w-0 items-center gap-2">
@@ -130,9 +112,6 @@ export function AddContextStep(
               className="size-4 shrink-0 text-[var(--vpw-text-muted)] transition-transform group-open:rotate-90"
             />
             <span>Advanced provider data and reviewed ATT&CK context</span>
-          </span>
-          <span className="rounded-[var(--vpw-radius-md)] border border-[var(--vpw-border-default)] bg-[var(--vpw-bg-info)] px-2 py-1 font-mono text-xs text-[var(--vpw-blue)]">
-            Optional
           </span>
         </summary>
         <div className="border-t border-[var(--vpw-border-default)] p-3 sm:p-4">
@@ -163,7 +142,6 @@ function optionalFileDescription(
   if (status === "error") return "Needs attention."
   return undefined
 }
-
 
 const ASSET_CONTEXT_CSV_TEMPLATE = `${[
   "target_kind,target_ref,asset_id,owner,business_service,environment,exposure,criticality",

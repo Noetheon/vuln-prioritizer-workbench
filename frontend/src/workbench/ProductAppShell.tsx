@@ -16,7 +16,6 @@ import { useWorkbenchSessionQuery } from "./useWorkbenchRuntimeQueries"
 type ProductAppShellProps = {
   activePath: WorkbenchPath | null
   children: ReactNode
-  description: string
   eyebrow: string
   headerActions?: ReactNode
   hideStatusStrip?: boolean
@@ -30,7 +29,6 @@ type ProductAppShellProps = {
 export function ProductAppShell({
   activePath,
   children,
-  description,
   eyebrow,
   headerActions = null,
   hideStatusStrip = false,
@@ -44,7 +42,6 @@ export function ProductAppShell({
   return (
     <AppShell
       activePath={activePath}
-      description={description}
       eyebrow={eyebrow}
       headerActions={headerActions}
       healthLabel={workspaceHealthLabel(status, statusError, providerStatus)}

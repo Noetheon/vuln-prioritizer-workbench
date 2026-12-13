@@ -20,10 +20,7 @@ import {
   type ArtifactCard,
   artifactCardForFormat,
 } from "@/lib/report-capability-catalog"
-import {
-  providerDataStateLabel,
-  providerDataTone,
-} from "@/lib/provider-format"
+import { providerDataStateLabel, providerDataTone } from "@/lib/provider-format"
 import { Link } from "@/lib/router"
 import { selectedProjectRouteSearch } from "@/workbench/selected-project-search"
 import {
@@ -66,11 +63,7 @@ export function ExecutiveDecision({
 
   return (
     <VpwPanel className="flex flex-col gap-5 p-5">
-      <VpwSectionHeader
-        description="Recorded decision guidance for the selected evaluation."
-        eyebrow="Decision Summary"
-        title="Executive Decision Summary"
-      />
+      <VpwSectionHeader title="Executive Decision Summary" />
       <VpwGrid columns={2}>
         <DecisionBlock label="Recorded findings" value={facts.problem} />
         <DecisionBlock label="Recommendations" value={facts.recommendations} />
@@ -227,10 +220,15 @@ export function QualityFacts({
     verificationReportTarget,
   })
 
+  const missing = [
+    !htmlReport && "HTML",
+    !markdownReport && "Markdown",
+    !bundle && "ZIP",
+  ].filter(Boolean)
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      <VpwPanel className="p-4">
-        <VpwSectionHeader eyebrow="Provider" title="Provider snapshot" />
+    <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2">
+      <VpwPanel className="flex min-w-0 flex-col gap-3 p-4">
+        <VpwSectionHeader title="Provider snapshot" />
         <VpwKeyValueList
           density="compact"
           items={[
@@ -258,8 +256,8 @@ export function QualityFacts({
           ]}
         />
       </VpwPanel>
-      <VpwPanel className="p-4">
-        <VpwSectionHeader eyebrow="Parser" title="Parser quality" />
+      <VpwPanel className="flex min-w-0 flex-col gap-3 p-4">
+        <VpwSectionHeader title="Parser quality" />
         <VpwKeyValueList
           columns={2}
           density="compact"
@@ -277,8 +275,8 @@ export function QualityFacts({
           ]}
         />
       </VpwPanel>
-      <VpwPanel className="p-4">
-        <VpwSectionHeader eyebrow="Integrity" title="Artifact integrity" />
+      <VpwPanel className="flex min-w-0 flex-col gap-3 p-4">
+        <VpwSectionHeader title="Artifact integrity" />
         <VpwKeyValueList
           density="compact"
           items={[
@@ -301,13 +299,16 @@ export function QualityFacts({
               label: "Report completeness",
               tone:
                 htmlReport && markdownReport && bundle ? "success" : "warning",
-              value: `${htmlReport ? "HTML generated" : "HTML missing"} · ${markdownReport ? "Markdown generated" : "Markdown missing"} · ${bundle ? "ZIP built" : "ZIP missing"}`,
+              value: `${3 - missing.length} of 3`,
+              description: missing.length
+                ? `Missing ${missing.join(", ")}`
+                : undefined,
             },
           ]}
         />
       </VpwPanel>
-      <VpwPanel className="p-4">
-        <VpwSectionHeader eyebrow="Coverage" title="Context coverage" />
+      <VpwPanel className="flex min-w-0 flex-col gap-3 p-4">
+        <VpwSectionHeader title="Context coverage" />
         <VpwKeyValueList
           density="compact"
           items={[
@@ -319,11 +320,10 @@ export function QualityFacts({
         />
       </VpwPanel>
       <VpwPanel className="p-4 lg:col-span-2">
-        <VpwSectionHeader eyebrow="Limitations" title="Known limitations" />
+        <VpwSectionHeader title="Known limitations" />
         <p className="text-sm leading-6 text-[var(--vpw-text-secondary)]">
-          Missing optional context is shown as optional missing, not as a failed
-          evidence state. Failed parser output, unavailable mandatory run data,
-          or failed report generation should be treated as blocking issues.
+          Optional context can be missing. Resolve parser errors, missing
+          required run data or generation failures before relying on a report.
         </p>
       </VpwPanel>
     </div>

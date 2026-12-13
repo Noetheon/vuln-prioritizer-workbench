@@ -131,10 +131,7 @@ export function EvidenceLifecycle({
 
   return (
     <VpwSection>
-      <VpwSectionHeader
-        description="Report scope, artifact generation, bundle build, verification, and audit readiness."
-        title="Evidence lifecycle"
-      />
+      <VpwSectionHeader title="Evidence lifecycle" />
       <VpwPanel className="p-5">
         <VpwTimeline items={lifecycle} />
       </VpwPanel>

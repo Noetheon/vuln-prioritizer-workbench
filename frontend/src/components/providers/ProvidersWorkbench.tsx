@@ -49,10 +49,7 @@ export function ProvidersWorkbench({
           defaultValue="sources"
           orientation="horizontal"
         >
-          <TabsList
-            aria-label="Data source detail tabs"
-            className="providers-tabs-list h-auto max-w-full flex-wrap justify-start"
-          >
+          <TabsList aria-label="Data source detail tabs">
             <TabsTrigger value="sources">Sources</TabsTrigger>
             <TabsTrigger value="snapshot">Snapshot</TabsTrigger>
             <TabsTrigger value="diagnostics">Diagnostics</TabsTrigger>

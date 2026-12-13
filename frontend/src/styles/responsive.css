@@ -14,11 +14,6 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  .finding-evidence-detail-grid {
-    grid-template-columns: minmax(0, 1.68fr) minmax(420px, 0.68fr);
-    gap: 18px;
-  }
-
   .finding-evidence-grid {
     grid-template-columns: repeat(5, minmax(140px, 1fr));
   }
@@ -41,10 +36,6 @@
     content: none;
   }
 
-  .finding-evidence-detail-grid {
-    grid-template-columns: 1fr;
-  }
-
   .finding-decision-reasons {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -61,7 +52,6 @@
   .dashboard-cockpit-grid,
   .finding-decision-fact-grid,
   .finding-decision-reasons,
-  .finding-evidence-detail-grid,
   .finding-evidence-grid,
   .finding-history-timeline,
   .finding-ttp-chain,
@@ -97,13 +87,4 @@
     grid-template-columns: 1fr;
   }
 
-  .finding-detail-tabs-list {
-    overflow-x: auto;
-    width: 100%;
-  }
-
-  .finding-detail-tabs-list [role="tab"] {
-    min-width: max-content;
-    flex: 0 0 auto;
-  }
 }

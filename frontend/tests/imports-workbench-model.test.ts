@@ -8,13 +8,13 @@ import {
   formatDateTime,
   formatDisplayType,
   formatExpectedFields,
-  hasOptionalContext,
   importRunTimelineItems,
   importSubmitDisabled,
   jsonPreview,
   metadataRows,
-  optionalContextLabels,
+  optionalContextItems,
   runFileLabel,
+  runSourceFile,
   runLockedProviderData,
   runResultRecord,
   runResultString,
@@ -23,8 +23,8 @@ import {
   uploadProgress,
 } from "../src/components/imports/imports-workbench-model.ts"
 import {
+  disabledReasonForStep,
   optionalContextReadiness,
-  readinessCopyForStep,
   validateAssetContextCsvFile,
   validateVexJsonFile,
 } from "../src/components/imports/new-import-route-state.ts"
@@ -312,6 +312,38 @@ test("import format catalog drives active upload choices and payload input types
   }
 })
 
+test("a re-evaluation without an import does not claim that a file was parsed", () => {
+  const events = importRunTimelineItems(null, {
+    input_type: "reevaluation",
+    status: "completed",
+    updated_findings: 1,
+    parse_errors: [],
+    finding_count: 1,
+  } as never)
+  assert.deepEqual(events, ["Findings created or updated"])
+})
+
+test("run labels distinguish generated runs from file uploads", () => {
+  for (const [type, label] of [
+    ["reevaluation", "Re-evaluation"],
+    ["project_state", "Project state"],
+    ["provider_update", "Provider update"],
+  ] as const) {
+    const run = { input_type: type, filename: null }
+    assert.equal(runFileLabel(run), label)
+    assert.equal(formatDisplayType(type), label)
+    assert.equal(runSourceFile(run), null)
+  }
+  assert.equal(
+    runSourceFile({
+      input_type: "cve-list",
+      filename: " ",
+      uploads: { input: { original_filename: "list.txt" } },
+    }),
+    "list.txt",
+  )
+})
+
 test("import model derives upload progress and safe file labels", () => {
   assert.equal(formatDateTime(null), "Not recorded")
   assert.equal(formatDateTime("not-a-date"), "Not recorded")
@@ -592,22 +624,20 @@ test("active imports exports do not expose the legacy all-in-one wizard path", (
   }
 })
 
-test("import model summarizes optional overlays", () => {
-  assert.equal(hasOptionalContext(defaultImportWizardState), false)
-  assert.deepEqual(optionalContextLabels(defaultImportWizardState), [])
+test("import summary shows each selected context source once with its real name", () => {
+  assert.deepEqual(optionalContextItems(defaultImportWizardState, []), [])
   const wizard = {
     ...defaultImportWizardState,
-    assetContextFile: {} as File,
+    assetContextFile: new File([], "production.csv"),
     attackSource: "local-curated" as const,
     lockedProviderData: true,
     providerSnapshotFile: "snapshot.json",
-    vexFile: {} as File,
+    vexFile: new File([], "review.json"),
   }
-  assert.equal(hasOptionalContext(wizard), true)
-  assert.deepEqual(optionalContextLabels(wizard), [
-    "Asset context CSV",
-    "VEX sidecar",
-    "Reviewed ATT&CK mapping",
+  assert.deepEqual(optionalContextItems(wizard, [{ value: "local-curated", label: "Local mappings" }]), [
+    { label: "Asset context", value: "production.csv" },
+    { label: "VEX", value: "review.json" },
+    { label: "ATT&CK source", value: "Local mappings" },
   ])
 })
 
@@ -783,7 +813,7 @@ test("SBOM scan readiness requires a stable subject only when scanning", () => {
   }
   const missing = buildImportReadinessChecks(input)
   assert.equal(readinessBlocksImport(missing), true)
-  assert.equal(readinessCopyForStep(2, missing), "Needs SBOM subject")
+  assert.equal(missing.find((check) => check.id === "sbom-target")?.status, "missing")
   assert.equal(
     readinessBlocksImport(
       buildImportReadinessChecks({ ...input, sbomTargetRef: "payments@1" }),
@@ -993,7 +1023,38 @@ test("optional context readiness validates selected asset and VEX files shallowl
   assert.equal(readinessBlocksImport(Object.values(validAttackMappingChecks)), false)
 })
 
-test("readiness copy uses specific wizard states for context blockers", () => {
+test("the wizard reports the actual blocker for the selected step", () => {
+  const base = {
+    canStartImport: false,
+    evidenceFile: null,
+    importLoading: false,
+    inputType: "generic-occurrence-csv",
+    parserPreview: initialParserPreview(),
+    selectedProjectId: "",
+    step: 1 as const,
+  }
+  assert.equal(disabledReasonForStep(base), "Select a project to continue.")
+  const selected = { ...base, selectedProjectId: "project-1" }
+  assert.equal(disabledReasonForStep({ ...selected, inputType: "" }), "Select an input type to continue.")
+  assert.equal(disabledReasonForStep(selected), "")
+  assert.equal(disabledReasonForStep({ ...selected, step: 2 }), "Choose an evidence file to continue.")
+  const fileStep = {
+    ...selected,
+    evidenceFile: new File(["cve_id"], "test.csv"),
+    step: 2 as const,
+  }
+  assert.equal(disabledReasonForStep({ ...fileStep, sbomTargetMissing: true }), "Enter a stable SBOM subject before scanning.")
+  assert.equal(disabledReasonForStep({
+    ...fileStep,
+    parserPreview: { ...base.parserPreview, state: "checking" },
+  }), "File check is still running.")
+  assert.equal(disabledReasonForStep({
+    ...fileStep,
+    parserPreview: { ...base.parserPreview, state: "error", errors: ["Unrecognized header"] },
+  }), "Fix or replace the file to continue.")
+})
+
+test("optional context can block both continuing and starting an import", () => {
   const missingChecks = buildImportReadinessChecks({
     evidenceFile: null,
     formats: TEST_SUPPORTED_FORMATS,
@@ -1025,14 +1086,20 @@ test("readiness copy uses specific wizard states for context blockers", () => {
       })[check.id] ?? check,
   )
 
-  assert.equal(readinessCopyForStep(1, missingChecks), "Needs input type")
-  assert.equal(readinessCopyForStep(2, missingChecks), "Needs evidence file")
-  assert.equal(readinessCopyForStep(2, readyChecks), "Can continue")
-  assert.equal(readinessCopyForStep(3, readyChecks), "Can continue")
-  assert.equal(readinessCopyForStep(3, contextBlockedChecks), "Needs context")
-  assert.equal(readinessCopyForStep(4, contextBlockedChecks), "Needs context")
-  assert.equal(readinessCopyForStep(4, readyChecks), "Ready to import")
-  assert.equal(readinessCopyForStep(4, readyChecks, true), "Failed")
+  assert.equal(readinessBlocksImport(missingChecks), true)
+  assert.equal(readinessBlocksImport(readyChecks), false)
+  assert.equal(readinessBlocksImport(contextBlockedChecks), true)
+  const base = {
+    canStartImport: !readinessBlocksImport(contextBlockedChecks),
+    evidenceFile: new File(["cve_id"], "test.csv"),
+    importLoading: false,
+    inputType: "generic-occurrence-csv",
+    parserPreview: initialParserPreview(),
+    selectedProjectId: "project-1",
+  }
+  assert.equal(disabledReasonForStep({ ...base, step: 3 }), "Resolve optional context checks before continuing.")
+  assert.equal(disabledReasonForStep({ ...base, step: 4 }), "Fix blocking readiness items before starting import.")
+  assert.equal(disabledReasonForStep({ ...base, step: 4, canStartImport: true }), "")
 })
 
 test("readiness model blocks parser preview until the file check has passed", () => {

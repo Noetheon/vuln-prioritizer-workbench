@@ -3,5 +3,6 @@
 @import "./styles/tokens.css";
 @import "./styles/layout-tokens.css";
 @import "./styles/vpw-components.css";
+@import "./styles/vpw-summary.css";
 @import "./styles/base.css";
 @import "./styles/accessibility.css";

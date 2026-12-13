@@ -98,12 +98,12 @@ const inventoryFilterContractFiles = [
   "src/components/waivers/WaiversWorkbenchRegister.tsx",
 ]
 
-const commandPanelContractFiles = [
+const summaryPanelContractFiles = [
+  "src/components/assets/AssetsRoute.tsx",
+  "src/components/projects/ProjectContext.tsx",
   "src/components/dashboard/DashboardContextBar.tsx",
-  "src/components/assets/AssetDetailContent.tsx",
   "src/components/findings/RemediationQueueSummary.tsx",
   "src/components/finding-detail/FindingDetailContext.tsx",
-  "src/components/finding-detail/FindingTtpContextSections.tsx",
   "src/components/imports/ImportsHomeRoute.tsx",
   "src/components/imports/ImportRunDetailRoute.tsx",
   "src/components/reports/EvidenceCenterRunContext.tsx",
@@ -112,7 +112,19 @@ const commandPanelContractFiles = [
   "src/components/providers/ProvidersWorkbenchContext.tsx",
 ]
 
+const commandPanelContractFiles = [
+  ...summaryPanelContractFiles,
+  "src/components/assets/AssetDetailContent.tsx",
+  "src/components/finding-detail/FindingTtpContextSections.tsx",
+]
+
 const compactMetricContractFiles = [
+  "src/components/projects/ProjectMetrics.tsx",
+  "src/components/assets/AssetSummaryCards.tsx",
+  "src/components/waivers/WaiversWorkbenchContext.tsx",
+  "src/components/settings/SettingsStatusGrid.tsx",
+  "src/components/findings/RemediationQueueSummary.tsx",
+  "src/components/reports/EvidenceCenterRunContext.tsx",
   "src/components/dashboard/DashboardMetricStrip.tsx",
   "src/components/finding-detail/FindingDetailContext.tsx",
   "src/components/imports/ImportsHomeRoute.tsx",
@@ -268,7 +280,7 @@ function assertStandardResetControl(path: string, source: string) {
   assert.match(source, /RotateCcw/, `${path} should use the reset icon`)
   assert.match(
     source,
-    /<RotateCcw\s+aria-hidden="true"[\s\S]{0,160}\/>\s*Reset\s*</,
+    /<RotateCcw\s+aria-hidden="true"[\s\S]{0,160}\/>\s*(?:<span className="max-sm:sr-only">)?Reset\s*</,
     `${path} should pair the reset icon with standard Reset text`,
   )
 }
@@ -824,6 +836,36 @@ test("filter reset controls use the standard reset icon and text", () => {
   }
 })
 
+test("summary pages share one panel and leave the count in its scope", () => {
+  for (const path of summaryPanelContractFiles) {
+    const source = readProjectFile(path)
+    assert.match(source, /<VpwCommandPanel\b[\s\S]*?variant="summary"/, path)
+    assert.doesNotMatch(source, /vpw-summary-density|vpw-summary-gap/, path)
+  }
+  assert.doesNotMatch(
+    readProjectFile("src/lib/app-route-config.ts"),
+    /\b(?:description|panelDetail|panelTitle)\??:/,
+  )
+  for (const path of [
+    "src/components/findings/RemediationQueueTableSection.tsx",
+    "src/components/projects/ProjectsWorkbenchDirectory.tsx",
+  ]) {
+    const source = readProjectFile(path)
+    const header = source.split("<VpwTableCard")[1]?.split("</VpwTableCard>")[0]
+    assert.ok(header, path)
+    assert.doesNotMatch(
+      header.split(/<Vpw(?:DataTable|EmptyState)|<FindingsDataTable/)[0],
+      /\b(?:description|eyebrow)=/,
+      path,
+    )
+    assert.doesNotMatch(
+      source,
+      /available in the local workbench|prioritized findings? for /i,
+      path,
+    )
+  }
+})
+
 test("workspace context and summary surfaces use shared VPW shell primitives", () => {
   const layout = readProjectFile("src/components/vpw/VpwLayout.tsx")
   const vpwStyles = readProjectFile("src/styles/vpw-components.css")
@@ -949,14 +991,13 @@ test("app shell owns page scrolling in the content region", () => {
 
   assert.match(appShell, /vpw-app-shell/)
   assert.match(appShell, /<main className="[^"]*overflow-hidden/)
-  assert.match(
-    appShell,
-    /aria-label="Workbench page content"[\s\S]{0,180}className="[^"]*overflow-y-auto/,
-  )
-  assert.match(
-    appShell,
-    /aria-label="Workbench page content"[\s\S]{0,220}tabIndex=\{0\}/,
-  )
+  const scrollRegion = appShell.match(
+    /<section\b[^>]*aria-label="Workbench page content"[^>]*>/,
+  )?.[0]
+  assert.ok(scrollRegion, "The workbench needs a labelled page scroll region")
+  assert.match(scrollRegion, /className="[^"]*\boverflow-y-auto\b/)
+  assert.match(scrollRegion, /className="[^"]*\brelative\b/)
+  assert.match(scrollRegion, /tabIndex=\{0\}/)
   assert.doesNotMatch(appShell, /sticky top-0/)
   assert.match(baseCss, /html:has\(\.vpw-app-shell\)/)
   assert.match(baseCss, /body:has\(\.vpw-app-shell\)/)
@@ -1080,8 +1121,14 @@ test("VPW design audit stays exposed as a named local and CI gate", () => {
   assert.match(auditSpec, /route\.stabilityTimeoutMs \?\? 60_000/)
   assert.match(auditSpec, /seedDemoWorkspace\(request\)/)
   assert.match(auditSpec, /firstFindingId\(request, workspace\.project_id\)/)
-  assert.match(auditSpec, /captureAuditRoute\(\s*page,\s*route,\s*workspace,\s*findingId,/)
-  assert.match(auditSpec, /expectRouteCoverage\(auditRoutes, capturedManifest\)/)
+  assert.match(
+    auditSpec,
+    /captureAuditRoute\(\s*page,\s*route,\s*workspace,\s*findingId,/,
+  )
+  assert.match(
+    auditSpec,
+    /expectRouteCoverage\(auditRoutes, capturedManifest\)/,
+  )
   assert.match(auditSpec, /expectNoDuplicateAuditSegments\(capturedManifest\)/)
   assert.match(auditSpec, /manifest-\$\{route\.slug\}\.json/)
   assert.match(auditSpec, /screenshotSha256\(file\)/)

@@ -60,8 +60,9 @@ export function RecentImports({
             Refresh
           </Button>
         }
+        className="vpw-table-card--inline-actions"
         description={refreshDescription}
-        title="Recent Imports"
+        title="Recent runs"
       >
         {runsError ? (
           <VpwStatusBanner title="Import runs unavailable" tone="critical">
@@ -84,7 +85,8 @@ export function RecentImports({
               />
             }
             getRowKey={(run) => run.id}
-            minWidth="980px"
+            minWidth="896px"
+            mobileCards="paired"
           />
         )}
       </VpwTableCard>

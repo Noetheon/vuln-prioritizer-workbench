@@ -55,6 +55,16 @@ type MockFinding = {
   vulnerability_id: string
 }
 
+// Keep a mocked response pending until its loading state has been inspected.
+// A fixed delay can expire while the test runner is waiting for the browser.
+export function holdMockResponse() {
+  let resume: () => void
+  const ready = new Promise<void>((resolve) => {
+    resume = resolve
+  })
+  return { ready, release: () => resume() }
+}
+
 type RouteWorkbenchShellOptions = {
   demoWorkspaceEnabled?: boolean
   capabilities?: WorkbenchCapabilitiesPublic
@@ -63,13 +73,13 @@ type RouteWorkbenchShellOptions = {
   apiDocsPath?: string | null
   assets?: AssetPublic[]
   findings?: MockFinding[]
-  findingsDelayMs?: number
+  findingsReady?: Promise<void>
   lifecycleEvents?: Record<string, unknown>[]
   onBulkStatusRequest?: (body: Record<string, unknown>) => void
   onPolicyUpdate?: (body: Record<string, unknown>) => void
   onFindingsRequest?: (url: URL) => void
   providerStatus?: ProviderStatusPublic
-  providerStatusDelayMs?: number
+  providerStatusReady?: Promise<void>
   providerStatusError?: boolean
   projects?: MockProject[]
   governanceRollups?: ProjectGovernanceRollupsPublic
@@ -321,7 +331,6 @@ export async function routeWorkbenchShell(
   const findings = options.findings ?? []
   const runs = options.runs ?? []
   const runSummaries = options.runSummaries ?? {}
-  const findingsDelayMs = options.findingsDelayMs ?? 0
   const demoWorkspaceEnabled = options.demoWorkspaceEnabled ?? false
   const capabilities = options.capabilities ?? mockWorkbenchCapabilities
   const capabilitiesError = options.capabilitiesError ?? false
@@ -345,7 +354,6 @@ export async function routeWorkbenchShell(
     },
     sources: [],
   }
-  const providerStatusDelayMs = options.providerStatusDelayMs ?? 0
   const providerStatusError = options.providerStatusError ?? false
   const governanceRollups = options.governanceRollups
   await page.route("**/api/v1/workbench/status", (route) =>
@@ -416,9 +424,7 @@ export async function routeWorkbenchShell(
     }),
   )
   await page.route("**/api/v1/providers/status", async (route) => {
-    if (providerStatusDelayMs > 0) {
-      await new Promise((resolve) => setTimeout(resolve, providerStatusDelayMs))
-    }
+    if (options.providerStatusReady) await options.providerStatusReady
     if (providerStatusError) {
       return route.fulfill({
         contentType: "application/json",
@@ -850,9 +856,7 @@ export async function routeWorkbenchShell(
       async (route) => {
         const url = new URL(route.request().url())
         onFindingsRequest?.(url)
-        if (findingsDelayMs > 0) {
-          await new Promise((resolve) => setTimeout(resolve, findingsDelayMs))
-        }
+        if (options.findingsReady) await options.findingsReady
         const result = mockFindingsPage(findings, url)
         return route.fulfill({
           contentType: "application/json",

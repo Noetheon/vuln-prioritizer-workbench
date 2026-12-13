@@ -33,6 +33,7 @@ import {
 import { ReportRunSelect } from "./EvidenceCenterRunSelectors"
 import {
   currentProjectStateScope,
+  isProjectStateRun,
   reportRunScope,
 } from "./report-run-scope-model"
 
@@ -80,7 +81,7 @@ export function RunContext({
       ? "Loading"
       : "No run selected"
   const runDetail = currentStateSelected
-    ? "Recorded when a report is generated"
+    ? undefined
     : run
       ? `${runStatus.toLowerCase()} · ${formatReportDateTime(run.finished_at)}`
       : "Select a completed import run"
@@ -95,7 +96,6 @@ export function RunContext({
       })
   const metrics: MetricStripMetric[] = [
     {
-      description: currentStateSelected ? "All project findings" : "Selected run only",
       icon: <BriefcaseBusiness aria-hidden="true" />,
       label: "Project",
       tone: "neutral",
@@ -114,15 +114,17 @@ export function RunContext({
       visualMaskValue: Boolean(run) && !currentStateSelected,
     },
     {
-      description: "Provider replay basis",
       icon: <Database aria-hidden="true" />,
       label: "Provider snapshot",
       tone: "support",
-      value: currentStateSelected ? "Each finding's latest data" : snapshotLabel,
-      visualMaskValue: Boolean(run?.provider_snapshot_id ?? providerStatus?.snapshot.id),
+      value: currentStateSelected
+        ? "Each finding's latest data"
+        : snapshotLabel,
+      visualMaskValue: Boolean(
+        run?.provider_snapshot_id ?? providerStatus?.snapshot.id,
+      ),
     },
     {
-      description: reportActionsEnabled ? "Choose an export format" : "Check the selected scope",
       icon: <ShieldCheck aria-hidden="true" />,
       label: "Generation",
       tone: readinessTone,
@@ -133,6 +135,7 @@ export function RunContext({
   return (
     <VpwSection>
       <VpwCommandPanel
+        variant="summary"
         actions={
           <VpwToolbar label="Evidence actions" variant="plain">
             <VpwToolbarGroup>
@@ -156,7 +159,6 @@ export function RunContext({
           </VpwToolbar>
         }
         className="evidence-run-context-panel"
-
         title="Report scope"
       >
         <MetricStrip
@@ -166,7 +168,14 @@ export function RunContext({
         />
       </VpwCommandPanel>
       {scope ? (
-        <VpwStatusBanner title={scope.title} tone={scope.tone}>
+        <VpwStatusBanner
+          inline={
+            scope.tone === "info" &&
+            (currentStateSelected || !run || !isProjectStateRun(run))
+          }
+          title={scope.title}
+          tone={scope.tone}
+        >
           {scope.message}
         </VpwStatusBanner>
       ) : null}

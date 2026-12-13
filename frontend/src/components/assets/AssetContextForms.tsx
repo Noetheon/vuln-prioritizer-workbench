@@ -41,11 +41,7 @@ export function AssetContextForms({
       </div>
 
       <VpwPanel className="flex flex-col gap-4 p-5">
-        <VpwSectionHeader
-          description="Create a single asset context record when a CSV import is not needed."
-          eyebrow="Manual context"
-          title="Create asset"
-        />
+        <VpwSectionHeader title="Create asset" />
         <AssetForm
           busy={assetActionLoading}
           buttonLabel="Create Asset"
@@ -66,11 +62,7 @@ function AssetContextImportPanel(
 ) {
   return (
     <VpwPanel className="flex flex-col gap-4 p-5">
-      <VpwSectionHeader
-        description="Upload CSV context to update asset ownership, service, environment, exposure and criticality."
-        eyebrow="Context intake"
-        title="Import asset context"
-      />
+      <VpwSectionHeader title="Import asset context" />
       <AssetContextImportForm {...props} />
     </VpwPanel>
   )

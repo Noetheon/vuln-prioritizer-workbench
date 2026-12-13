@@ -115,7 +115,10 @@ test("an explicit run choice wins over the default", () => {
 test("run labels name the file, date, and finding count", () => {
   assert.equal(runFileLabel(reevaluation), "Re-evaluation")
   assert.equal(runFileLabel(projectState), "Project state")
-  assert.match(reportRunOptionLabel(projectState), /^Project state · .+ · 30 findings$/)
+  assert.match(
+    reportRunOptionLabel(projectState),
+    /^Project state · .+ · 30 findings$/,
+  )
   assert.equal(
     runFileLabel(
       run({
@@ -127,13 +130,16 @@ test("run labels name the file, date, and finding count", () => {
   )
   assert.equal(runFileLabel(run({ filename: null })), "trivy-json upload")
   assert.equal(runFindingCount(run({ counts: undefined })), null)
-  assert.match(reportRunOptionLabel(latestImport), /^trivy\.json · .+ · 32 findings$/)
-  assert.match(reportRunOptionLabel(reevaluation), /^Re-evaluation · .+ · 1 finding$/)
-  assert.match(reportRunOptionLabel(failed), /· failed$/)
   assert.match(
-    reportRunOptionLabel(run({ counts: {} })),
-    /· findings$/,
+    reportRunOptionLabel(latestImport),
+    /^trivy\.json · .+ · 32 findings$/,
   )
+  assert.match(
+    reportRunOptionLabel(reevaluation),
+    /^Re-evaluation · .+ · 1 finding$/,
+  )
+  assert.match(reportRunOptionLabel(failed), /· failed$/)
+  assert.match(reportRunOptionLabel(run({ counts: {} })), /· findings$/)
 })
 
 test("report history names the run each report covers", () => {
@@ -147,7 +153,10 @@ test("the scope banner says what the report covers", () => {
 
   const latest = reportRunScope(latestImport, runs)
   assert.equal(latest?.tone, "info")
-  assert.match(latest?.message ?? "", /^This report covers 32 findings from trivy\.json/)
+  assert.match(
+    latest?.message ?? "",
+    /^This report covers 32 findings from trivy\.json/,
+  )
 
   const older = reportRunScope(olderImport, runs)
   assert.equal(older?.tone, "warning")
@@ -159,22 +168,46 @@ test("the scope banner says what the report covers", () => {
 
   assert.equal(reportRunScope(failed, runs)?.title, "This run did not complete")
 
-  const recorded = reportRunScope(projectState, runs, { projectStateCurrent: true })
+  const recorded = reportRunScope(projectState, runs, {
+    projectStateCurrent: true,
+  })
   assert.equal(recorded?.title, "Recorded project state")
-  assert.match(recorded?.message ?? "", /covers the whole project as recorded on .+: 30 findings/)
-  const outdated = reportRunScope(projectState, runs, { projectStateCurrent: false })
+  assert.match(
+    recorded?.message ?? "",
+    /covers the whole project as recorded on .+: 30 findings/,
+  )
+  const outdated = reportRunScope(projectState, runs, {
+    projectStateCurrent: false,
+  })
   assert.equal(outdated?.tone, "warning")
   assert.equal(
-    reportRunScope({ ...projectState, project_state_current: false }, runs)?.tone,
+    reportRunScope({ ...projectState, project_state_current: false }, runs)
+      ?.tone,
     "warning",
   )
-  assert.match(outdated?.message ?? "", /new ones fail because the project has changed/)
+  assert.match(
+    outdated?.message ?? "",
+    /new ones fail because the project has changed/,
+  )
 })
 
 test("the current state banner counts the project's findings", () => {
-  assert.match(currentProjectStateScope(32).message, /^Reports cover all 32 findings/)
-  assert.match(currentProjectStateScope(1).message, /^Reports cover all 1 finding of/)
-  assert.match(currentProjectStateScope(null).message, /^Reports cover all findings/)
+  assert.match(
+    currentProjectStateScope(32).message,
+    /current status and priority of all 32 findings\./,
+  )
+  assert.match(
+    currentProjectStateScope(1).message,
+    /priority of the only finding\./,
+  )
+  assert.match(
+    currentProjectStateScope(null).message,
+    /priority of all findings\./,
+  )
+  assert.equal(
+    currentProjectStateScope(0).message,
+    "There are no findings in the current project.",
+  )
   assert.equal(currentProjectStateScope(null).title, "Current project state")
 })
 

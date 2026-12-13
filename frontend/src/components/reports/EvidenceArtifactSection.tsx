@@ -3,7 +3,6 @@ import type {
   AnalysisRunSummaryPublic,
   ReportPublic,
 } from "@/api-client"
-import { Button } from "@/components/ui/button"
 import {
   CountBadge,
   StatusLozenge,
@@ -52,7 +51,11 @@ export function ArtifactSection({
   return (
     <VpwSection id="evidence-artifacts">
       <VpwSectionHeader
-        description={reportActionsEnabled ? undefined : "Select a completed run to enable generation."}
+        description={
+          reportActionsEnabled
+            ? undefined
+            : "Select a completed run to enable generation."
+        }
         title="Recommended artifacts"
       />
       <VpwGrid className="evidence-artifact-action-grid" columns={3}>
@@ -163,55 +166,58 @@ function AdditionalExports({
 }) {
   return (
     <VpwPanel className="evidence-additional-exports flex flex-col gap-3 p-4">
-      <VpwSectionHeader
-        description="Compact exports for spreadsheets, automation, CI, and defensive ATT&CK review."
-        title="Additional exports"
-      />
+      <VpwSectionHeader title="Additional exports" />
       <div className="grid gap-2">
-        {additionalArtifactCards(artifactCards).filter((card) => card.reportFormat !== "openvex" && card.reportFormat !== "cyclonedx-vex").map((card) => {
-          const format = card.reportFormat
-          const report = reportForFormat(reports, format)
-          const disabledByContext =
-            format === "attack-navigator" && !attackAvailable
-          const generating = activeReportFormat === format
-          return (
-            <div
-              className="evidence-additional-export-row grid gap-3 rounded-[var(--vpw-radius-lg)] border border-[var(--vpw-border-subtle)] bg-[var(--vpw-bg-card)] p-3 md:grid-cols-[minmax(0,1fr)_auto_auto] md:items-center"
-              key={format}
-            >
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <strong className="text-sm text-[var(--vpw-text-primary)]">
-                    {card.title}
-                  </strong>
-                  <CountBadge label={card.format} value={card.format} />
-                </div>
-                <p className="mt-1 text-sm text-[var(--vpw-text-secondary)]">
-                  {disabledByContext
-                    ? "Available only when mapped defensive ATT&CK context exists."
-                    : card.description}
-                </p>
-              </div>
-              <StatusLozenge
-                density="compact"
-                label={artifactStatusLabel(report)}
-                status={report ? "succeeded" : "unknown"}
-              />
-              <ArtifactActions
-                card={card}
-                className="justify-start md:justify-end"
-                disabledByContext={disabledByContext}
-                format={format}
-                generateVariant="outline"
-                generating={generating}
-                onCreateReport={onCreateReport}
-                onDownloadReport={onDownloadReport}
-                report={report}
-                reportActionsEnabled={reportActionsEnabled}
-              />
-            </div>
+        {additionalArtifactCards(artifactCards)
+          .filter(
+            (card) =>
+              card.reportFormat !== "openvex" &&
+              card.reportFormat !== "cyclonedx-vex",
           )
-        })}
+          .map((card) => {
+            const format = card.reportFormat
+            const report = reportForFormat(reports, format)
+            const disabledByContext =
+              format === "attack-navigator" && !attackAvailable
+            const generating = activeReportFormat === format
+            return (
+              <div
+                className="evidence-additional-export-row grid gap-3 rounded-[var(--vpw-radius-lg)] border border-[var(--vpw-border-subtle)] bg-[var(--vpw-bg-card)] p-3 md:grid-cols-[minmax(0,1fr)_auto_auto] md:items-center"
+                key={format}
+              >
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <strong className="text-sm text-[var(--vpw-text-primary)]">
+                      {card.title}
+                    </strong>
+                    <CountBadge label={card.format} value={card.format} />
+                  </div>
+                  <p className="mt-1 text-sm text-[var(--vpw-text-secondary)]">
+                    {disabledByContext
+                      ? "Available only when mapped defensive ATT&CK context exists."
+                      : card.description}
+                  </p>
+                </div>
+                <StatusLozenge
+                  density="compact"
+                  label={artifactStatusLabel(report)}
+                  status={report ? "succeeded" : "unknown"}
+                />
+                <ArtifactActions
+                  card={card}
+                  className="justify-start md:justify-end"
+                  disabledByContext={disabledByContext}
+                  format={format}
+                  generateVariant="outline"
+                  generating={generating}
+                  onCreateReport={onCreateReport}
+                  onDownloadReport={onDownloadReport}
+                  report={report}
+                  reportActionsEnabled={reportActionsEnabled}
+                />
+              </div>
+            )
+          })}
       </div>
     </VpwPanel>
   )

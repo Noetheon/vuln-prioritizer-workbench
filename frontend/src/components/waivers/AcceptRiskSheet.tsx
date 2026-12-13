@@ -86,7 +86,6 @@ export function AcceptRiskSheet({
   return (
     <DetailDrawer
       className="w-[min(100vw,52rem)] sm:max-w-none"
-      description="Record a time-bound accepted-risk decision with an owner, a reason, and approval evidence."
       onOpenChange={(nextOpen) => {
         if (!nextOpen) setError("")
         onOpenChange(nextOpen)

@@ -117,7 +117,7 @@ export function SupportedFormatsRoute({
               />
               <VpwDataTable
                 caption="Supported import formats"
-                className="hidden md:block"
+                className="hidden min-[62.5rem]:block"
                 columns={columns}
                 data={filteredFormats}
                 density="compact"
@@ -128,6 +128,7 @@ export function SupportedFormatsRoute({
                 }
                 getRowKey={(format) => format.inputType}
                 minWidth="870px"
+                mobileCards={false}
               />
             </>
           ) : (
@@ -174,7 +175,7 @@ function SupportedFormatsMobileList({
   return (
     <section
       aria-label="Supported import formats mobile list"
-      className="grid gap-2 md:hidden"
+      className="grid gap-2 sm:grid-cols-2 min-[62.5rem]:hidden"
     >
       {formats.map((format) => (
         <VpwSelectionCard

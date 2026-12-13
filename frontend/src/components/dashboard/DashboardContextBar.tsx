@@ -1,51 +1,46 @@
-import type { ProjectPublic, ProviderStatusPublic } from "@/api-client"
+import type { ReactNode } from "react"
+import type { ProjectPublic } from "@/api-client"
 import { VpwCommandPanel } from "@/components/vpw"
-import type { ProviderFreshnessSummary } from "@/lib/provider-format"
-import {
-  DashboardContextActions,
-  DashboardFreshness,
-} from "./DashboardContextActions"
+import { DashboardContextActions } from "./DashboardContextActions"
 
 type DashboardContextBarProps = {
+  children: ReactNode
   demoWorkspaceEnabled: boolean
   demoWorkspacePending: boolean
   effectiveProjects: readonly ProjectPublic[]
-  effectiveProviderStatus: ProviderStatusPublic | null
-  effectiveSelectedProject: ProjectPublic | null
-  freshness: ProviderFreshnessSummary
+  totalFindings?: number
   hasFindings: boolean
   isManagedDemoWorkspace: boolean
   onCreateProject: () => void
   onLoadDemoWorkspace: () => void
   onRefresh: () => void
   onResetDemoWorkspace: () => void
-  providerStatusLoading: boolean
   selectedProjectId: string
 }
 
 export function DashboardContextBar({
+  children,
   demoWorkspaceEnabled,
   demoWorkspacePending,
   effectiveProjects,
-  effectiveProviderStatus,
-  effectiveSelectedProject,
-  freshness,
+  totalFindings,
   hasFindings,
   isManagedDemoWorkspace,
   onCreateProject,
   onLoadDemoWorkspace,
   onRefresh,
   onResetDemoWorkspace,
-  providerStatusLoading,
   selectedProjectId,
 }: DashboardContextBarProps) {
   return (
     <VpwCommandPanel
-      variant="register"
+      variant="summary"
       title={
-        effectiveSelectedProject
-          ? effectiveSelectedProject.name
-          : "No project selected"
+        !selectedProjectId
+          ? "No project selected"
+          : totalFindings == null
+            ? "Risk signals"
+            : `${totalFindings} total ${totalFindings === 1 ? "finding" : "findings"}`
       }
       actions={
         <DashboardContextActions
@@ -62,11 +57,7 @@ export function DashboardContextBar({
         />
       }
     >
-      <DashboardFreshness
-        effectiveProviderStatus={effectiveProviderStatus}
-        freshness={freshness}
-        providerStatusLoading={providerStatusLoading}
-      />
+      {children}
     </VpwCommandPanel>
   )
 }

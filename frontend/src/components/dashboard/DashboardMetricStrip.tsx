@@ -18,10 +18,12 @@ export function DashboardMetricStrip({
     const Icon = metric.icon
     return {
       ariaLabel: `${metric.label} summary card`,
-      description: metric.detail,
       icon: <Icon aria-hidden="true" />,
       label: metric.label,
-      tone: dashboardMetricTone(metric.tone),
+      tone:
+        metric.value === 0 || metric.value === "0"
+          ? "neutral"
+          : dashboardMetricTone(metric.tone),
       value: metric.value,
     }
   })
@@ -30,6 +32,7 @@ export function DashboardMetricStrip({
     <MetricStrip
       aria-label={isLoading ? "Dashboard metrics loading" : "Dashboard metrics"}
       loading={isLoading}
+      numeric
       loadingCount={5}
       metrics={dashboardMetrics}
       minCardWidth="8.25rem"

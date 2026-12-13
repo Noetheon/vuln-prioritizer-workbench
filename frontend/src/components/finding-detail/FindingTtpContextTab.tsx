@@ -4,11 +4,9 @@ import {
   VpwStatusBanner,
   VpwSurface,
   VpwSurfaceBody,
-  VpwSurfaceDescription,
   VpwSurfaceHeader,
   VpwSurfaceTitle,
 } from "@/components/vpw"
-import { optionalText } from "@/lib/ui-copy"
 
 import type { FindingAttackContext } from "./finding-detail-model"
 import {
@@ -68,47 +66,42 @@ export function FindingTtpContextTab({
     >
       <VpwSurfaceHeader className="finding-ttp-card-header">
         <div className="finding-card-heading">
-          <div>
-            <VpwSurfaceDescription>Reviewed mapping</VpwSurfaceDescription>
-            <VpwSurfaceTitle>Defensive ATT&amp;CK context</VpwSurfaceTitle>
-          </div>
-          <VpwBadge tone={mappingTone(attackContext, attackSource)}>
-            {attackSource?.toLowerCase().includes("demo")
-              ? "Curated demo mapping"
-              : attackContext?.mapped
-                ? "Mapped context"
-                : "No approved mapping"}
-          </VpwBadge>
+          <VpwSurfaceTitle>Defensive ATT&amp;CK context</VpwSurfaceTitle>
+          {!attackEmpty && (
+            <VpwBadge tone={mappingTone(attackContext, attackSource)}>
+              {attackSource?.toLowerCase().includes("demo")
+                ? "Curated demo mapping"
+                : "Mapped context"}
+            </VpwBadge>
+          )}
         </div>
       </VpwSurfaceHeader>
       <VpwSurfaceBody className="finding-ttp-card-content">
-        <VpwStatusBanner
-          className="finding-defensive-note"
-          title="Reviewed defensive context only"
-          tone="info"
-        >
-          This context does not prove exploitation or compromise. Does not
-          override base priority. Use this mapping for remediation planning and
-          coverage review only.
-        </VpwStatusBanner>
         {attackEmpty ? (
-          <section
-            aria-label="TTP context empty state"
-            className="finding-empty-panel-shell"
+          <VpwStatusBanner
+            title={
+              attackContext?.mapped
+                ? "The mapping has no recorded technique details."
+                : "No approved ATT&CK mapping is stored for this finding."
+            }
+            tone="info"
           >
-            <VpwStatusBanner
-              className="finding-empty-panel"
-              title="Defensive context"
-              tone="info"
-            >
-              No approved ATT&amp;CK mapping is stored for this finding.
+            <p>
               Workbench does not infer tactics or techniques for unmapped CVEs.
-              Add a reviewed CTID or curated local mapping before using
-              ATT&amp;CK context in queue decisions.
-            </VpwStatusBanner>
-          </section>
+              Add a reviewed CTID or local mapping to include this context.
+            </p>
+            {attackContext?.defensive_note?.trim() && (
+              <p className="mt-1 [overflow-wrap:anywhere]">
+                {attackContext.defensive_note}
+              </p>
+            )}
+          </VpwStatusBanner>
         ) : (
           <>
+            <VpwStatusBanner inline title="Mapping limitations" tone="info">
+              A mapping does not prove exploitation or compromise and does not
+              override base priority.
+            </VpwStatusBanner>
             <FindingTtpContextSummary
               attackContext={attackContext}
               attackSource={attackSource}
@@ -131,26 +124,16 @@ export function FindingTtpContextTab({
             />
           </>
         )}
-        {attackEmpty ? (
-          <VpwStatusBanner
-            className="finding-detection-note"
-            title="Detection coverage"
-            tone="warning"
-          >
-            {optionalText(
-              attackContext?.defensive_note ??
-                "Coverage controls are not connected to this finding yet. Record detection and mitigation evidence when available.",
-            )}
-          </VpwStatusBanner>
-        ) : null}
-        <VpwStatusBanner
-          className="finding-defensive-note"
-          title="Defensive context only"
-          tone="info"
-        >
-          No exploit steps, payloads, PoC guidance, active probing, offensive
-          procedure instructions, or automatic ATT&amp;CK inference.
-        </VpwStatusBanner>
+        <details className="border-t border-[var(--vpw-border-subtle)] pt-3 text-sm text-[var(--vpw-text-secondary)]">
+          <summary className="cursor-pointer font-medium text-[var(--vpw-text-primary)]">
+            Defensive context and limitations
+          </summary>
+          <p className="mt-2 max-w-prose">
+            Use reviewed mappings for remediation planning and coverage review
+            only. No exploit steps, payloads, PoC guidance, active probing,
+            offensive procedure instructions, or automatic ATT&amp;CK inference.
+          </p>
+        </details>
       </VpwSurfaceBody>
     </VpwSurface>
   )

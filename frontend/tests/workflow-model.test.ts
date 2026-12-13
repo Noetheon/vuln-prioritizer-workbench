@@ -49,7 +49,7 @@ test("workflow model formats durable workflow state", () => {
     "running",
   )
   assert.equal(workflowSummaryLabel(runningWorkflow), "running · parse upload · 2/6")
-  assert.equal(workflowSummaryLabel(null), "Workflow not recorded")
+  assert.equal(workflowSummaryLabel(null), "Not recorded")
 })
 
 test("workflow stream builds websocket URLs from the configured API base", () => {
