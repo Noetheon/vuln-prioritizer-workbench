@@ -276,6 +276,9 @@ test("source and workspace helpers", () => {
 
   const ready = { status: "ready" } as WorkbenchStatus
   assert.equal(workspaceHealthLabel(ready, ""), "Data services healthy")
+  assert.equal(workspaceHealthLabel(ready, "", providerStatus({ status: "stale" })), "Provider data stale")
+  assert.equal(workspaceHealthLabel(ready, "", providerStatus({ status: "degraded" })), "Provider data degraded")
+  assert.equal(workspaceHealthLabel(ready, "", providerStatus({ status: "not_loaded" })), "Provider data not loaded")
   assert.equal(workspaceHealthLabel(null, "offline"), "offline")
   assert.equal(workspaceHealthLabel(null, ""), "Data services unavailable")
   assert.equal(workbenchApiHealth(null), "Checking")

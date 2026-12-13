@@ -34,19 +34,19 @@ const priorityRows: readonly {
     cvss: "critical_cvss_threshold",
     epss: "critical_epss_threshold",
     label: "Critical",
-    rule: "KEV, or EPSS and CVSS both at or above",
+    rule: "KEV listed OR both EPSS AND CVSS meet their thresholds",
   },
   {
     cvss: "high_cvss_threshold",
     epss: "high_epss_threshold",
     label: "High",
-    rule: "EPSS or CVSS at or above",
+    rule: "EPSS OR CVSS meets its threshold",
   },
   {
     cvss: "medium_cvss_threshold",
     epss: "medium_epss_threshold",
     label: "Medium",
-    rule: "EPSS or CVSS at or above",
+    rule: "EPSS OR CVSS meets its threshold",
   },
 ]
 
@@ -163,12 +163,12 @@ export function ProjectPolicyCard({ projectId }: { projectId: string }) {
           </legend>
           {priorityRows.map((row) => (
             <div
-              className="grid gap-2 sm:grid-cols-[6rem_minmax(0,1fr)_minmax(0,1fr)] sm:items-end"
+              className="grid gap-2 sm:grid-cols-[minmax(11rem,1fr)_minmax(0,1fr)_minmax(0,1fr)] sm:items-end"
               key={row.label}
             >
               <div className="text-sm">
                 <strong>{row.label}</strong>
-                <span className="block text-xs text-[var(--vpw-text-muted)]">
+                <span className="mt-1 block text-sm text-[var(--vpw-text-secondary)]">
                   {row.rule}
                 </span>
               </div>

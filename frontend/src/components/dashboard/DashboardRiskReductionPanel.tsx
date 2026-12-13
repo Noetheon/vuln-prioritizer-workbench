@@ -116,6 +116,27 @@ export function DashboardRiskReductionPanel({
               Observed scores and simulated changes from the selected fixes.
             </VpwSurfaceDescription>
           </div>
+          {!isLoading && summary.hasOpportunities && (
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="dashboard-risk-posture-readout-chip">
+                {selectedOpportunityIds.size} action
+                {selectedOpportunityIds.size === 1 ? "" : "s"} planned
+              </span>
+              <Button
+                type="button"
+                variant="link"
+                size="sm"
+                className="h-auto p-0 underline underline-offset-4"
+                onClick={() => {
+                  const list = document.getElementById("risk-reducers")
+                  list?.focus({ preventScroll: true })
+                  list?.scrollIntoView({ block: "nearest" })
+                }}
+              >
+                Review actions ↓
+              </Button>
+            </div>
+          )}
         </div>
       </VpwSurfaceHeader>
       <VpwSurfaceBody>
@@ -134,7 +155,6 @@ export function DashboardRiskReductionPanel({
               currentRisk={summary.currentRisk}
               historySteps={historySteps}
               projection={projection}
-              selectedCount={selectedOpportunityIds.size}
               targetRisk={summary.targetRisk}
             />
             <RiskPostureReducers
@@ -260,8 +280,19 @@ function RiskPostureSummary({
       >
         {formatRiskReductionScore(summary.currentRisk)}
       </div>
-      <div className="dashboard-risk-posture-index-change" role="status" aria-atomic="true">
-        <span className="sr-only">Current score sum {formatRiskReductionScore(summary.currentRisk)}. Simulated score sum {formatRiskReductionScore(Math.max(0,summary.currentRisk-checkedReduction))}.</span>
+      <div
+        className="dashboard-risk-posture-index-change"
+        role="status"
+        aria-atomic="true"
+      >
+        <span className="sr-only">
+          Current score sum {formatRiskReductionScore(summary.currentRisk)}.
+          Simulated score sum{" "}
+          {formatRiskReductionScore(
+            Math.max(0, summary.currentRisk - checkedReduction),
+          )}
+          .
+        </span>
         <TrendingDown aria-hidden="true" className="size-4" />
         <span className="dashboard-risk-posture-index-change-value">
           {formatRiskReductionScore(checkedReduction)}
@@ -380,14 +411,12 @@ function RiskPostureProjection({
   currentRisk,
   historySteps,
   projection,
-  selectedCount,
   targetRisk,
 }: {
   band: OpenRiskBand
   currentRisk: number
   historySteps: readonly RiskPostureHistoryStep[]
   projection: readonly RiskPostureProjectionStep[]
-  selectedCount: number
   targetRisk: number
 }) {
   const [activeStepKey, setActiveStepKey] = useState<string | null>(null)
@@ -433,9 +462,13 @@ function RiskPostureProjection({
     value: Math.round(scaleMax * share),
   }))
   const allBars: RiskPostureChartBar[] = [
-    ...recordedHistory.map((step) => ({
+    ...recordedHistory.map((step, index) => ({
       key: step.key,
-      label: step.label,
+      label: recordedHistory.some(
+        (entry, other) => other !== index && entry.label === step.label,
+      )
+        ? `${step.label} #${index + 1}`
+        : step.label,
       remainingFindings: null,
       riskScore: step.openRisk,
       tone: "history" as const,
@@ -499,7 +532,9 @@ function RiskPostureProjection({
           </span>
         </div>
       </div>
-      <span className="text-xs sm:hidden">Scroll horizontally to compare runs and projections.</span>
+      <span className="text-xs sm:hidden">
+        Scroll horizontally to compare runs and projections.
+      </span>
       <div className="dashboard-risk-posture-projection-chart">
         <svg
           aria-label="Scenario projection of open risk"
@@ -656,7 +691,12 @@ function RiskPostureProjection({
                   x={bar.center}
                   y="288"
                 >
-                  {bar.label}
+                  {bar.label.split(" #")[0]}
+                  {bar.label.includes(" #") && (
+                    <tspan dy="13" x={bar.center} fontSize="11">
+                      #{bar.label.split(" #")[1]}
+                    </tspan>
+                  )}
                 </text>
               </g>
             )
@@ -665,7 +705,7 @@ function RiskPostureProjection({
             <text
               className="dashboard-risk-posture-chart-x-detail"
               x={historyCaptionX}
-              y="308"
+              y="318"
             >
               analysis runs (actual)
             </text>
@@ -675,7 +715,6 @@ function RiskPostureProjection({
       <RiskPosturePlanReadout
         currentRisk={currentRisk}
         projection={projection}
-        selectedCount={selectedCount}
         targetRisk={targetRisk}
       />
     </section>
@@ -685,12 +724,10 @@ function RiskPostureProjection({
 function RiskPosturePlanReadout({
   currentRisk,
   projection,
-  selectedCount,
   targetRisk,
 }: {
   currentRisk: number
   projection: readonly RiskPostureProjectionStep[]
-  selectedCount: number
   targetRisk: number
 }) {
   const finalStep = projection[projection.length - 1] ?? null
@@ -702,9 +739,6 @@ function RiskPosturePlanReadout({
   const reachedStep = projection.find((step) => step.riskScore <= targetRisk)
   return (
     <div className="dashboard-risk-posture-readout">
-      <span className="dashboard-risk-posture-readout-chip">
-        {selectedCount} action{selectedCount === 1 ? "" : "s"} planned
-      </span>
       <span className="dashboard-risk-posture-readout-text">
         Completing the checked plan takes open risk{" "}
         <strong>
@@ -712,8 +746,8 @@ function RiskPosturePlanReadout({
           {formatRiskReductionScore(finalRisk)}
         </strong>{" "}
         ({changePercent > 0 ? "+" : ""}
-        {changePercent}%); {finalStep?.remainingFindingCount ?? 0} open
-        findings remain.
+        {changePercent}%); {finalStep?.remainingFindingCount ?? 0} open findings
+        remain.
         {reachedStep ? (
           <>
             {" "}
@@ -763,6 +797,8 @@ function RiskPostureReducers({
   const reducers = summary.opportunities
   return (
     <section
+      id="risk-reducers"
+      tabIndex={-1}
       aria-label="Top risk reducers"
       className="dashboard-risk-posture-reducers"
     >
@@ -831,7 +867,8 @@ function RiskPostureReducers({
                   <RiskPostureSignalTags opportunity={opportunity} />
                 </div>
                 <span className="dashboard-risk-posture-reducer-context">
-                  {opportunity.cve_id} · {shortContextList(opportunity.business_services)}
+                  {opportunity.cve_id} ·{" "}
+                  {shortContextList(opportunity.business_services)}
                 </span>
               </div>
               <span className="dashboard-risk-posture-reducer-track">

@@ -24,6 +24,7 @@ export type {
 } from "./waivers-workbench-model"
 
 export function WaiversWorkbench(props: WaiversWorkbenchProps) {
+  const [evidenceView, setEvidenceView] = useState("all")
   const [view, setView] = useState("all")
   const activeWaivers = props.waivers.filter(
     (waiver) => waiver.status === "active",
@@ -44,6 +45,8 @@ export function WaiversWorkbench(props: WaiversWorkbenchProps) {
   return (
     <VpwPageContainer className="waivers-workbench vpw-page-stack px-0 py-0">
       <WaiversContext
+        evidenceView={evidenceView}
+        setEvidenceView={setEvidenceView}
         view={view}
         setView={setView}
         acceptedFindings={acceptedFindings}
@@ -80,6 +83,8 @@ export function WaiversWorkbench(props: WaiversWorkbenchProps) {
       ) : null}
 
       <WaiverRegister
+        evidenceView={evidenceView}
+        setEvidenceView={setEvidenceView}
         registerView={view}
         setRegisterView={setView}
         openWaiverDrawer={props.openWaiverDrawer}

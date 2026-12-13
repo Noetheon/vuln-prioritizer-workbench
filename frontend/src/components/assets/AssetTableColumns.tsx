@@ -41,11 +41,11 @@ export function buildAssetColumns({
           variant="ghost"
         >
           <span className="grid min-w-0 gap-0.5">
-            <span className="font-semibold text-[var(--vpw-text-primary)]">
+            <span className="font-semibold text-[var(--vpw-text-primary)] underline underline-offset-4 decoration-dotted">
               {asset.name}
             </span>
             {(asset.target_ref ?? asset.asset_key) !== asset.name && (
-              <span className="font-mono text-xs text-[var(--vpw-text-muted)]">
+              <span className="asset-reference font-mono text-xs text-[var(--vpw-text-muted)]">
                 {asset.target_ref ?? asset.asset_key}
               </span>
             )}
@@ -78,7 +78,7 @@ export function buildAssetColumns({
           <span
             className={
               asset.exposure === "internet-facing"
-                ? "font-semibold"
+                ? "asset-external font-semibold"
                 : "text-muted-foreground"
             }
           >

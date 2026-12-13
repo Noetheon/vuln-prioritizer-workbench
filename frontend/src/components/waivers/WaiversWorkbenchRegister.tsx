@@ -29,6 +29,8 @@ import {
 import type { WaiversWorkbenchProps } from "./waivers-workbench-model"
 
 export function WaiverRegister({
+  evidenceView,
+  setEvidenceView,
   registerView,
   setRegisterView,
   openWaiverDrawer,
@@ -47,8 +49,12 @@ export function WaiverRegister({
   | "waiverActionLoading"
   | "waivers"
   | "waiversLoading"
-> & { registerView: string; setRegisterView: (value: string) => void }) {
-  const [evidenceView, setEvidenceView] = useState("all")
+> & {
+  evidenceView: string
+  setEvidenceView: (value: string) => void
+  registerView: string
+  setRegisterView: (value: string) => void
+}) {
   const [findingView, setFindingView] = useState("all")
   const [ownerView, setOwnerView] = useState("all")
   const [registerSearch, setRegisterSearch] = useState("")

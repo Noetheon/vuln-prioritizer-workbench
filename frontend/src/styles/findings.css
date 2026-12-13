@@ -926,3 +926,59 @@
     flex: 1 1 100%;
   }
 }
+
+.findings-remediation-layout .findings-triage-overview {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: .8rem 1rem;
+  gap: .6rem 1rem;
+}
+.findings-triage-overview .vpw-command-panel__header { display: contents; }
+.findings-triage-overview .vpw-command-panel__copy { flex: 0 1 auto; }
+.findings-triage-overview .vpw-command-panel__body { border: 0; padding: 0; margin: 0; }
+.findings-triage-overview .vpw-command-panel__actions { order: 2; margin-left: auto; }
+.findings-triage-overview .triage-shortcut {
+  font-size: .875rem;
+  padding-inline: .65rem;
+  box-shadow: none;
+}
+.findings-triage-overview .triage-shortcut:disabled {
+  border-color: transparent;
+  background: transparent;
+  color: var(--vpw-text-muted);
+  opacity: 1;
+}
+.findings-triage-overview .triage-shortcut:enabled {
+  background: var(--vpw-bg-warning);
+  border-color: var(--vpw-amber);
+  font-weight: 650;
+}
+.findings-triage-overview .triage-shortcut[data-priority=critical]:enabled {
+  border-color: var(--vpw-red);
+  background: var(--vpw-bg-critical);
+}
+.findings-triage-overview .triage-shortcut:enabled:hover { text-decoration: underline; }
+.findings-queue-panel .vpw-table-cell,
+.findings-queue-panel .vpw-table-header-cell { padding-block: .5rem; }
+.findings-queue-panel :is(.finding-primary-cell,.finding-asset-cell,.finding-owner-cell,.finding-status-cell) { gap: .16rem; }
+.findings-queue-panel .vpw-table-card__header { padding-block: 0; }
+.findings-filter-card .mobile-filter-toggle { display: none; }
+.findings-filter-card .findings-saved-view-options--segmented { display: none; }
+.findings-filter-card .findings-saved-view-select { display: flex; }
+.findings-filter-card .findings-filter-field--views { flex: 0 1 9rem; }
+@media (max-width: 900px) {
+  .findings-filter-card .mobile-filter-toggle { display: inline-flex; height: 2.25rem; }
+  .findings-filter-card .findings-filter-field--search { flex: 1 1 8rem; }
+  .findings-filter-card .findings-filter-field--views { flex-basis: 100%; }
+  .findings-filter-card[data-expanded=false] .findings-filter-grid > :not(.findings-filter-field--search,.mobile-filter-toggle,.findings-filter-asset),
+  .findings-filter-card[data-expanded=false] .findings-filter-advanced { display: none; }
+  .findings-triage-overview .vpw-command-panel__actions { margin-left: 0; width: 100%; }
+  .findings-triage-overview__actions { justify-content: flex-start; gap: .35rem; }
+  .findings-triage-overview__actions .vpw-button { flex: 1 1 auto; font-size: .8rem; padding-inline: .375rem; }
+  .findings-triage-overview .triage-shortcut { padding-inline: .4rem; font-size: .8rem; gap: .2rem; }
+  .findings-filter-card__inner { padding: .7rem; }
+  .findings-queue-panel .vpw-table-card__header { flex-direction: row; flex-wrap: wrap; gap: .5rem; }
+  .findings-queue-panel .vpw-table-card__description { display: none; }
+  .findings-queue-panel .vpw-table-card__actions { width: auto; }
+}

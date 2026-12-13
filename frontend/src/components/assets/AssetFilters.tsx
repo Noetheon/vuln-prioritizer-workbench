@@ -13,7 +13,7 @@ import {
   VpwTableCard,
 } from "../vpw"
 import { Link } from "@/lib/router"
-import { useRef, useState, type ReactNode } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import { AssetServiceRollup } from "./AssetServiceRollup"
 import type { ServiceRollup } from "./asset-model"
 import {
@@ -118,6 +118,13 @@ export function AssetInventoryShell({
   setAssetServiceFilter: (value: string) => void
 }) {
   const [expanded, setExpanded] = useState(false)
+  useEffect(() => {
+    const wide = window.matchMedia("(min-width: 105rem)")
+    const update = () => setExpanded(wide.matches)
+    update()
+    wide.addEventListener("change", update)
+    return () => wide.removeEventListener("change", update)
+  }, [])
   const [grouped, setGrouped] = useState(false)
   const more = useRef<HTMLButtonElement>(null)
   const view = useRef<HTMLButtonElement>(null)
@@ -192,17 +199,30 @@ export function AssetInventoryShell({
           aria-controls="asset-more"
           onClick={() => setExpanded(!expanded)}
         >
-          More filters{applied.length > 0 ? ` (${applied.length})` : ""}
+          {expanded ? "Fewer filters" : "More filters"}
+          {applied.length > 0 ? ` (${applied.length})` : ""}
         </Button>
-        <Button
-          type="button"
-          ref={view}
-          variant={grouped ? "default" : "outline"}
-          aria-pressed={grouped}
-          onClick={() => setGrouped(!grouped)}
-        >
-          By service
-        </Button>
+        <fieldset className="asset-switch" aria-label="Inventory view">
+          <Button
+            size="sm"
+            variant="ghost"
+            type="button"
+            aria-pressed={!grouped}
+            onClick={() => setGrouped(false)}
+          >
+            Assets
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            type="button"
+            ref={view}
+            aria-pressed={grouped}
+            onClick={() => setGrouped(true)}
+          >
+            By service
+          </Button>
+        </fieldset>
       </VpwFilterBar>
       <fieldset
         id="asset-more"
@@ -217,7 +237,7 @@ export function AssetInventoryShell({
           }
         }}
       >
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
           <VpwField className="vpw-filter-field--md" label="Service">
             <VpwSearchControl
               aria-label="Asset service filter"

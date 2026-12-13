@@ -9,6 +9,7 @@ import type { RemediationQueueProps } from "./RemediationQueue"
 
 type RemediationQueueSummaryProps = {
   onFilterChange: RemediationQueueProps["onFilterChange"]
+  totalCount: number
   available: boolean
   criticalCount: number
   displayProject: ProjectPublic | null
@@ -21,6 +22,7 @@ type RemediationQueueSummaryProps = {
 
 export function RemediationQueueSummary({
   onFilterChange,
+  totalCount,
   available,
   criticalCount,
   displayProject,
@@ -63,7 +65,7 @@ export function RemediationQueueSummary({
                 Generate evidence
               </Link>
             </Button>
-            <Button asChild size="sm">
+            <Button asChild size="sm" variant="outline">
               <Link search={projectSearch} to="/imports">
                 <Upload aria-hidden="true" className="mr-1.5" size={14} />
                 Import findings
@@ -72,12 +74,20 @@ export function RemediationQueueSummary({
           </div>
         }
         className="findings-triage-overview"
-        title={scope === "filtered" ? "Filtered results" : "Open work"}
+        title={
+          available
+            ? `${totalCount} ${scope === "filtered" ? "matching" : "open"} ${totalCount === 1 ? "finding" : "findings"}`
+            : scope === "filtered"
+              ? "Filtered results"
+              : "Open work"
+        }
       >
         <VpwToolbarGroup>
           {shortcuts.map(({ label, count, apply }) => (
             <Button
               key={label}
+              data-priority={label.toLowerCase()}
+              className="triage-shortcut"
               type="button"
               size="sm"
               variant="outline"

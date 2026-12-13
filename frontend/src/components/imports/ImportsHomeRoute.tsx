@@ -104,8 +104,8 @@ export function ImportsHomeRoute(props: ImportsHomeRouteProps) {
               )}
             </div>
           }
-
           title="Import status"
+          description={props.selectedProject?.name}
         >
           <MetricStrip metrics={metrics} minCardWidth="13rem" />
         </VpwCommandPanel>
@@ -163,28 +163,29 @@ export function ImportsHomeRoute(props: ImportsHomeRouteProps) {
           <div className="grid gap-2 text-sm text-[var(--vpw-text-secondary)]">
             {formatCategories.map(({ category, label }) => {
               const Icon =
-                categoryIcons[category as keyof typeof categoryIcons] ?? FileText
+                categoryIcons[category as keyof typeof categoryIcons] ??
+                FileText
               const formatCount = props.supportedFormats.filter(
                 (format) => format.category === category,
               ).length
               return (
-              <div
-                className="flex items-start gap-3 border-b border-[var(--vpw-border-subtle)] py-2 last:border-b-0"
-                key={label}
-              >
-                <Icon
-                  aria-hidden="true"
-                  className="mt-0.5 size-4 shrink-0 text-[var(--vpw-green)]"
-                />
-                <span className="min-w-0">
-                  <span className="block font-semibold text-[var(--vpw-text-primary)]">
-                    {label}
+                <div
+                  className="flex items-start gap-3 border-b border-[var(--vpw-border-subtle)] py-2 last:border-b-0"
+                  key={label}
+                >
+                  <Icon
+                    aria-hidden="true"
+                    className="mt-0.5 size-4 shrink-0 text-[var(--vpw-green)]"
+                  />
+                  <span className="min-w-0">
+                    <span className="block font-semibold text-[var(--vpw-text-primary)]">
+                      {label}
+                    </span>
+                    <span className="block text-xs leading-5">
+                      {`${formatCount} supported format${formatCount === 1 ? "" : "s"}`}
+                    </span>
                   </span>
-                  <span className="block text-xs leading-5">
-                    {`${formatCount} supported format${formatCount === 1 ? "" : "s"}`}
-                  </span>
-                </span>
-              </div>
+                </div>
               )
             })}
           </div>

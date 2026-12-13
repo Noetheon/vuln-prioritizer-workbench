@@ -96,8 +96,7 @@ export function EvidenceCenterTabs({
       <TabsContent className="mt-0 flex flex-col gap-4" value="artifacts">
         {currentStateSelected ? (
           <VpwEmptyState
-            action={<VpwBadge tone="info">Current project state</VpwBadge>}
-            description="Generate evidence to record the project's current state and create reports about all of its findings."
+            description="Generate evidence to make the export formats available."
             title="No report on the current state yet"
           />
         ) : !selectedReportRun ? (

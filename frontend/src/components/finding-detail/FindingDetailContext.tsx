@@ -21,7 +21,6 @@ import {
   findingGovernanceStatus,
   findingHeroSummary,
   findingRecommendedAction,
-  findingRecommendedActionParts,
   findingSlaLabel,
 } from "./finding-detail-model"
 
@@ -35,14 +34,9 @@ export function FindingDetailContext({
   finding,
 }: FindingDetailContextProps) {
   const recommendedAction = findingRecommendedAction(finding, explanation)
-  const action = findingRecommendedActionParts(recommendedAction)
   const governanceStatus = findingGovernanceStatus(finding)
   const governanceNote = findingGovernanceActionNote(finding)
   const due = slaDueSummary(finding)
-  const recommendationSummary =
-    action.title === "Recommended remediation"
-      ? recommendedAction
-      : `${action.title}. Validate affected assets, then record the fix path in Triage.`
   const riskMetrics: MetricStripMetric[] = [
     {
       description: governanceStatus
@@ -98,7 +92,7 @@ export function FindingDetailContext({
       className="finding-detail-context"
       description={
         <>
-          <span className="font-semibold text-[var(--vpw-text-primary)]">
+          <span className="block font-semibold text-[var(--vpw-text-primary)]">
             {findingComponentDetailLabel(finding)}
           </span>{" "}
           {compactFindingText(findingHeroSummary(finding, explanation), 220)}
@@ -118,7 +112,7 @@ export function FindingDetailContext({
             <span className="font-semibold text-[var(--vpw-text-primary)]">
               Recommended action:{" "}
             </span>
-            <span title={recommendedAction}>{recommendationSummary}</span>
+            <span>{recommendedAction}</span>
           </>
         )
       }

@@ -62,6 +62,10 @@ test("dashboard renders risk reduction opportunities across breakpoints", async 
 
   await page.setViewportSize({ height: 900, width: 1440 })
   await page.goto(`/?projectId=${mockProject.id}`)
+  const review = page.getByRole("button", { name: /Review actions/ })
+  await expect(review).toBeInViewport()
+  await review.press("Enter")
+  await expect(page.locator("#risk-reducers")).toBeFocused()
   await page
     .getByRole("region", { name: "Risk posture" })
     .getByRole("link", { name: /Patch xz|CVE-2024-3094 on xz/ })

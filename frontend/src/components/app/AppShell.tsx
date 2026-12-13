@@ -40,6 +40,8 @@ const sidebarStorageKey = "vpw-sidebar-collapsed"
 
 function compactHealthLabel(healthLabel: string, isHealthy: boolean) {
   const normalizedHealthLabel = healthLabel.toLowerCase()
+  if (normalizedHealthLabel.includes("stale")) return "Stale data"
+  if (normalizedHealthLabel.includes("not loaded")) return "Data not loaded"
   if (isHealthy) return "Healthy"
   if (normalizedHealthLabel.includes("degraded")) return "Degraded"
   if (normalizedHealthLabel.includes("checking")) return "Checking"
@@ -111,6 +113,8 @@ export function AppShell({
   }, [navigationKey])
 
   const isHealthy =
+    !healthLabel.toLowerCase().includes("stale") &&
+    !healthLabel.toLowerCase().includes("not loaded") &&
     !healthLabel.toLowerCase().includes("unavailable") &&
     !healthLabel.toLowerCase().includes("error") &&
     !healthLabel.toLowerCase().includes("degraded")

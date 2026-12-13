@@ -1,5 +1,5 @@
 import { Link } from "@/lib/router"
-import { FileInput, FileText, ListChecks, Settings } from "lucide-react"
+import { FileInput, FileText, Settings } from "lucide-react"
 import type { ReactNode } from "react"
 import type { ProjectPublic } from "@/api-client"
 import { Button } from "@/components/ui/button"
@@ -99,9 +99,15 @@ export function buildProjectDirectoryColumns({
       cell: (project) => {
         const count = openFindings(projectSummaryById[project.id] ?? null)
         return (
-          <span className="font-medium">
-            {typeof count === "number" ? count : "No data"}
-          </span>
+          <Link
+            className="font-medium underline underline-offset-4"
+            aria-label={`Open findings for ${project.name}`}
+            onClick={() => onSelectProject(project.id)}
+            search={selectedProjectRouteSearch(project.id)}
+            to="/triage"
+          >
+            {typeof count === "number" ? `View ${count}` : "Open triage"}
+          </Link>
         )
       },
       header: "Open findings",
@@ -146,16 +152,10 @@ export function buildProjectDirectoryColumns({
                 <Settings className="size-4" aria-hidden="true" />
               </Button>
             </ProjectTableAction>
-            {(["imports", "findings", "reports"] as const).map((route) => (
+            {(["imports", "reports"] as const).map((route) => (
               <ProjectTableAction
                 key={route}
-                label={
-                  route === "imports"
-                    ? "Open imports"
-                    : route === "findings"
-                      ? "Open findings"
-                      : "Open evidence"
-                }
+                label={route === "imports" ? "Open imports" : "Open evidence"}
               >
                 <Button
                   asChild
@@ -173,8 +173,6 @@ export function buildProjectDirectoryColumns({
                   >
                     {route === "imports" ? (
                       <FileInput aria-hidden="true" />
-                    ) : route === "findings" ? (
-                      <ListChecks aria-hidden="true" />
                     ) : (
                       <FileText aria-hidden="true" />
                     )}
@@ -185,11 +183,11 @@ export function buildProjectDirectoryColumns({
           </div>
         )
       },
-      className: "min-w-[10rem] text-right",
+      className: "min-w-[8rem] text-right",
       header: "Actions",
       headerClassName: "text-right",
       id: "actions",
-      width: "10rem",
+      width: "8rem",
     },
   ]
 }

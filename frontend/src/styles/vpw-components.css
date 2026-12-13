@@ -651,6 +651,12 @@
     color: color-mix(in srgb, var(--vpw-green) 50%, var(--vpw-text-primary));
   }
 
+  .vpw-badge-high {
+    background: color-mix(in srgb, var(--vpw-amber) 19%, var(--vpw-bg-card));
+    color: var(--vpw-text-primary);
+    border-color: var(--vpw-amber);
+  }
+
   .vpw-badge-warning {
     border-color: color-mix(in srgb, var(--vpw-amber) 38%, var(--vpw-bg-card));
     background: var(--vpw-bg-warning);
@@ -1491,3 +1497,25 @@
     font-size: var(--vpw-control-font-size-md, 0.875rem);
   }
 }
+
+.imports-page-shell .vpw-command-panel .vpw-compact-metric {
+  aspect-ratio: auto;
+  min-height: 4.5rem;
+  padding-block: .75rem;
+}
+.settings-context-panel.vpw-command-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem 1rem;
+}
+.settings-context-panel .vpw-command-panel__header { display: contents; }
+.settings-context-panel .vpw-command-panel__copy { flex: 0 1 auto; }
+.vpw-badge.vpw-badge-high {
+  border-inline-start: 3px solid var(--vpw-chart-high);
+  color: var(--vpw-text-primary);
+  font-weight: 700;
+}
+.vpw-badge.vpw-badge-critical { border-inline-start: 4px double var(--vpw-red); }
+.settings-context-panel .vpw-command-panel__actions { order: 2; margin-left: auto; }
+.settings-context-panel .vpw-command-panel__body { border: 0; padding: 0; margin: 0; }

@@ -66,7 +66,7 @@ export function buildWaiverRegisterColumns({
     },
     {
       cell: (waiver) => (
-        <span className="line-clamp-2 text-sm leading-5" title={waiver.reason}>
+        <span className="whitespace-normal text-sm leading-5 [overflow-wrap:anywhere]">
           {waiver.reason}
         </span>
       ),
@@ -83,9 +83,7 @@ export function buildWaiverRegisterColumns({
           >
             {waiver.owner}
           </strong>
-          <span className="vpw-table-cell-secondary">
-            accountable owner
-          </span>
+          <span className="vpw-table-cell-secondary">accountable owner</span>
         </div>
       ),
       header: "Owner",
@@ -113,7 +111,9 @@ export function buildWaiverRegisterColumns({
             {daysLabel(waiver.days_remaining)}
           </span>
           <span className="vpw-table-cell-secondary">
-            {waiver.review_at ? `Review due ${formatDate(waiver.review_at)}` : "Review date not recorded"}
+            {waiver.review_at
+              ? `Review due ${formatDate(waiver.review_at)}`
+              : "Review date not recorded"}
           </span>
         </div>
       ),

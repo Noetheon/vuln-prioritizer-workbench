@@ -112,16 +112,21 @@ export function AssetsWorkbench(state: AssetsWorkbenchProps) {
   return (
     <VpwPageContainer className="assets-workbench vpw-page-stack px-0 py-0">
       <VpwSection>
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="assets-overview flex flex-wrap items-center justify-between gap-3">
           {!state.assetsUnavailable && (
             <AssetSummaryCards
               assetSummary={state.assetSummary}
+              unassigned={
+                state.assets.filter((asset) => !asset.owner?.trim()).length
+              }
+              exposure={state.assetExposureFilter}
+              setExposure={state.setAssetExposureFilter}
               total={state.assetRecordsTotal}
               loading={state.assetsLoading || state.projectLoading}
             />
           )}
           <VpwToolbar label="Asset actions" variant="plain">
-            <VpwToolbarGroup>
+            <VpwToolbarGroup className="asset-actions">
               <Button
                 disabled={state.projects.length === 0}
                 onClick={() => state.openAssetDrawer("create")}

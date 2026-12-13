@@ -7,26 +7,7 @@ import { formatNullableNumber } from "@/lib/risk-format"
 
 import type { FindingDecisionReason } from "./finding-detail-model"
 import { FindingRationaleLedger } from "./FindingRationaleLedger"
-import {
-  findingGovernanceActionNote,
-  findingGovernanceStatus,
-  findingRecommendedAction,
-  findingRecommendedActionParts,
-  findingWhyText,
-} from "./finding-detail-model"
-
-function governanceStateTitle(finding: FindingDetailPublic) {
-  switch (findingGovernanceStatus(finding)) {
-    case "suppressed":
-      return "Suppressed by VEX statement"
-    case "accepted":
-      return "Accepted risk under waiver"
-    case "fixed":
-      return "Confirmed fixed"
-    default:
-      return "Owner action"
-  }
-}
+import { findingWhyText } from "./finding-detail-model"
 
 export type WhyPriorityPanelProps = {
   decisionReasons: readonly FindingDecisionReason[]
@@ -61,7 +42,11 @@ function primaryDriverLabel(
   if (finding.in_kev) {
     return "CISA KEV"
   }
-  if (finding.epss !== null && finding.epss !== undefined && finding.epss >= 0.7) {
+  if (
+    finding.epss !== null &&
+    finding.epss !== undefined &&
+    finding.epss >= 0.7
+  ) {
     return "High EPSS"
   }
   if (
@@ -80,10 +65,7 @@ export function WhyPriorityPanel({
   finding,
   reasonRows,
 }: WhyPriorityPanelProps) {
-  const whyText = findingWhyText(finding, explanation)
-  const recommendedAction = findingRecommendedAction(finding, explanation)
-  const action = findingRecommendedActionParts(recommendedAction)
-  const governanceNote = findingGovernanceActionNote(finding)
+  const recordedReason = findingWhyText(finding, explanation)
   const scoreInputs = countProviderReasons(
     reasonRows,
     /score|priority|threshold|escalation|operational/i,
@@ -105,10 +87,7 @@ export function WhyPriorityPanel({
   ].filter((value): value is string => Boolean(value))
 
   return (
-    <section
-      aria-label="Risk to decision"
-      className="finding-decision-section"
-    >
+    <section aria-label="Risk to decision" className="finding-decision-section">
       <div className="finding-decision-section__header">
         <div>
           <h3>Why this priority?</h3>
@@ -124,8 +103,16 @@ export function WhyPriorityPanel({
 
       <div className="finding-decision-brief">
         <div className="finding-decision-brief__primary">
-          <span>Decision summary</span>
-          <p className="break-words">{whyText}</p>
+          {decisionReasons.length === 0 ? (
+            <p className="break-words">{recordedReason}</p>
+          ) : (
+            <details className="text-sm">
+              <summary className="cursor-pointer underline underline-offset-4">
+                Full recorded rationale
+              </summary>
+              <p className="mt-2 [overflow-wrap:anywhere]">{recordedReason}</p>
+            </details>
+          )}
         </div>
         <dl className="finding-decision-brief__facts">
           <div>
@@ -146,19 +133,6 @@ export function WhyPriorityPanel({
           </div>
         </dl>
       </div>
-
-      <section
-        aria-label="Owner action summary"
-        className="finding-decision-owner-summary"
-      >
-        <span>{governanceNote ? "Governance state" : "Owner action"}</span>
-        <strong>
-          {governanceNote ? governanceStateTitle(finding) : action.title}
-        </strong>
-        <p title={governanceNote ?? recommendedAction}>
-          {governanceNote ?? action.detail}
-        </p>
-      </section>
 
       <div className="finding-decision-reasons-heading">
         <span>Decision drivers</span>

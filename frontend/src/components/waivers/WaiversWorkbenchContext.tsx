@@ -1,5 +1,5 @@
 import { Link } from "@/lib/router"
-import { ExternalLink, Plus } from "lucide-react"
+import { AlertTriangle, ExternalLink, Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { selectedProjectRouteSearch } from "@/workbench/selected-project-search"
 import {
@@ -11,6 +11,8 @@ import {
 import type { WaiversWorkbenchProps } from "./waivers-workbench-model"
 
 type WaiverMetricValues = Pick<WaiversWorkbenchProps, "waiversLoading"> & {
+  evidenceView: string
+  setEvidenceView: (value: string) => void
   view: string
   setView: (value: string) => void
   acceptedFindings: string
@@ -21,6 +23,8 @@ type WaiverMetricValues = Pick<WaiversWorkbenchProps, "waiversLoading"> & {
 }
 
 export function WaiversContext({
+  evidenceView,
+  setEvidenceView,
   view,
   setView,
   acceptedFindings,
@@ -71,9 +75,25 @@ export function WaiversContext({
           </VpwToolbar>
         }
         title="Decision deadlines"
-        description="Project totals. Select a deadline to filter the register alongside your other filters."
+        description="Project totals · Select a count to narrow the register."
       >
         <VpwToolbarGroup>
+          {missingApprovals > 0 && !waiversLoading && (
+            <Button
+              type="button"
+              className="missing-evidence"
+              aria-pressed={evidenceView === "missing"}
+              onClick={() =>
+                setEvidenceView(evidenceView === "missing" ? "all" : "missing")
+              }
+              variant="outline"
+            >
+              <AlertTriangle aria-hidden="true" />
+              {missingApprovals}{" "}
+              {missingApprovals === 1 ? "decision" : "decisions"} without
+              approval reference or ticket
+            </Button>
+          )}
           <Button
             type="button"
             aria-pressed={view === "needs-review"}
@@ -95,8 +115,8 @@ export function WaiversContext({
             Expiring in 30 days · {expiringSoon}
           </Button>
           <span className="text-sm">
-            {activeWaivers} active · {acceptedFindings} accepted {acceptedFindings === "1" ? "finding" : "findings"} ·{" "}
-            {missingApprovals} missing {missingApprovals === 1 ? "approval" : "approvals"}
+            {activeWaivers} active · {acceptedFindings} accepted{" "}
+            {acceptedFindings === "1" ? "finding" : "findings"}
           </span>
         </VpwToolbarGroup>
       </VpwCommandPanel>

@@ -1,5 +1,6 @@
 import { VpwDataTable, type VpwDataTableColumn } from "../vpw"
 import type { ServiceRollup } from "./asset-model"
+import { formatLabel } from "../../lib/ui-copy"
 import { Button } from "../ui/button"
 
 export function AssetServiceRollup({
@@ -39,7 +40,11 @@ export function AssetServiceRollup({
       id: "exposure",
       header: "Exposure",
       className: "whitespace-normal",
-      cell: (group) => group.exposure,
+      cell: (group) =>
+        group.exposure
+          .split(", ")
+          .map((item) => formatLabel(item))
+          .join(", "),
     },
     { id: "assets", header: "Assets", cell: (group) => group.assetCount },
     {
@@ -56,7 +61,8 @@ export function AssetServiceRollup({
   ]
   return (
     <div className="grid min-w-0 gap-2">
-      <p className="text-sm">
+      <h2 className="font-semibold">Assets by service</h2>
+      <p className="text-sm text-muted-foreground">
         Sorted by high or critical assets, then by linked findings, highest
         first.
       </p>

@@ -328,7 +328,7 @@ test("semantic risk badges normalize levels, labels, and tones", () => {
       riskTone("accepted"),
       riskTone("unknown"),
     ],
-    ["critical", "warning", "warning", "info", "success", "neutral"],
+    ["critical", "high", "warning", "info", "success", "neutral"],
   )
 })
 

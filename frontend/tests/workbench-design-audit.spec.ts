@@ -21,7 +21,6 @@ const screenshotDiffOptionsByFileName = {
   // and hosted runners while the layout and content remain stable.
   "imports-01.png": { maxDiffPixelRatio: 0.02 },
   "imports-02.png": { maxDiffPixelRatio: 0.02 },
-  "imports-03.png": { maxDiffPixelRatio: 0.02 },
   "imports-run-02.png": { maxDiffPixelRatio: 0.04 },
   // Version bump 1.4.0 -> 1.6.0 changes only the version digit in Settings.
   "settings-01.png": { maxDiffPixelRatio: 0.005 },

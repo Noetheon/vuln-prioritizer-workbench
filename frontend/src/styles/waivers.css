@@ -299,3 +299,18 @@
     display: contents;
   }
 }
+
+.waivers-command-section .missing-evidence {
+  height: auto;
+  min-height: 2.25rem;
+  padding-block: .45rem;
+  border-color: var(--vpw-amber);
+  background: var(--vpw-bg-warning);
+  font-weight: 600;
+  white-space: normal;
+  text-align: left;
+}
+.waivers-command-section .missing-evidence[aria-pressed=true] {
+  box-shadow: inset 0 0 0 1px var(--vpw-amber);
+  text-decoration: underline;
+}

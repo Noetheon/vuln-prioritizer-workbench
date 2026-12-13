@@ -12,9 +12,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
   DefinitionList,
   DetailRail,
-  RiskBadge,
-  SignalChip,
-  StatusLozenge,
   VpwSkeletonStack,
   VpwStatusBanner,
 } from "@/components/vpw"
@@ -372,13 +369,6 @@ function FindingDetailActionRail({
             Refresh evidence
           </Button>
         </div>
-      }
-      status={
-        <>
-          <RiskBadge level={finding.priority} />
-          <StatusLozenge status={finding.status} />
-          {finding.in_kev ? <SignalChip kind="kev" /> : null}
-        </>
       }
       title="Triage state"
     >

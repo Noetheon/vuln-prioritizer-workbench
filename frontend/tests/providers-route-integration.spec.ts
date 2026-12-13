@@ -92,6 +92,9 @@ test("providers route presents health-first data source diagnostics", async ({
   await page.goto("/data-sources")
 
   await expect(
+    page.getByLabel("Workspace health: Provider data degraded"),
+  ).toBeVisible()
+  await expect(
     page.getByRole("heading", { level: 1, name: "Data Sources" }),
   ).toBeVisible()
   await expect(page.getByText("EPSS source is stale").first()).toBeVisible()
@@ -103,7 +106,9 @@ test("providers route presents health-first data source diagnostics", async ({
   ).toBeVisible()
   await expect(page.getByText("Provider health").first()).toBeVisible()
   await expect(page.getByText("Freshness").first()).toBeVisible()
-  await expect(page.getByText("Degraded").first()).toBeVisible()
+  await expect(
+    page.getByText("Degraded", { exact: true }).filter({ visible: true }),
+  ).toBeVisible()
   await expect(page.getByText("Evidence readiness").first()).toBeVisible()
   await expect(page.getByText("Evidence ready")).toHaveCount(0)
   await expect(

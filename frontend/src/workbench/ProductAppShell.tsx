@@ -47,7 +47,7 @@ export function ProductAppShell({
       description={description}
       eyebrow={eyebrow}
       headerActions={headerActions}
-      healthLabel={workspaceHealthLabel(status, statusError)}
+      healthLabel={workspaceHealthLabel(status, statusError, providerStatus)}
       hideStatusStrip={hideStatusStrip}
       navigationGroups={workbenchNavigationGroups}
       navigationKey={navigationKey}

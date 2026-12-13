@@ -89,7 +89,7 @@ export function SettingsContext({
             </VpwToolbarGroup>
           </VpwToolbar>
         }
-        title="Diagnostics"
+        title="Connection status"
       >
         <SettingsStatusGrid
           providerStatus={providerStatus}

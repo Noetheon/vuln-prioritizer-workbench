@@ -42,6 +42,7 @@ export function VpwDataTableMobileCards<TData>({
                         ? "vpw-table-mobile-card__row--actions"
                         : undefined,
                     )}
+                    data-column={column.id}
                     key={column.id}
                   >
                     <span className="vpw-table-mobile-card__label">

@@ -40,8 +40,6 @@ export function ProviderSourcesTable({
     <VpwSection>
       <VpwTableCard
         className="providers-table-card"
-        description="Configured vulnerability intelligence sources and whether they are available for prioritization evidence."
-        eyebrow="Data sources"
         title="Source inventory"
       >
         {rows.length === 0 && !providerStatusLoading ? (

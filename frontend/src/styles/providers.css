@@ -198,3 +198,24 @@
     }
   }
 }
+
+@media (min-width: 1200px) {
+  .providers-workbench.vpw-page-stack,
+  .providers-workbench .providers-tabs {
+    gap: 0.65rem;
+  }
+
+  .providers-workbench .providers-context-panel {
+    padding-block: 0.85rem;
+    gap: 0.7rem;
+  }
+
+  .providers-context-panel .providers-context-strip .vpw-compact-metric {
+    min-height: 0;
+    padding-block: 0.55rem;
+  }
+
+  .providers-workbench .providers-table-card tbody td {
+    padding-block: 0.45rem;
+  }
+}

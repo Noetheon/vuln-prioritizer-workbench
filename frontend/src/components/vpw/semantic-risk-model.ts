@@ -13,10 +13,10 @@ const riskLabels: Record<RiskLevel, string> = {
   unknown: "Unknown",
 }
 
-const riskTones: Record<RiskLevel, VpwBadgeTone> = {
+const riskTones: Record<RiskLevel, VpwBadgeTone | "high"> = {
   accepted: "success",
   critical: "critical",
-  high: "warning",
+  high: "high",
   low: "info",
   medium: "warning",
   unknown: "neutral",
