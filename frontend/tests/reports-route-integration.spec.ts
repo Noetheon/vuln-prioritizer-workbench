@@ -308,6 +308,41 @@ test("Evidence Center reports on the current project state by default", async ({
   ).toContainText("covers the whole project")
 })
 
+test("Evidence Center wraps long report names without changing the filename", async ({
+  page,
+}) => {
+  const filename = "demo_workspace__occurrences_history_06.csv"
+  const run = {
+    ...analysisRun(),
+    filename,
+    uploads: { input: { original_filename: filename } },
+  }
+  await routeWorkbenchShell(page, { projects: [mockProject], runs: [run] })
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.goto(`/evidence?projectId=${mockProject.id}&runId=${runId}`)
+  const selector = page.getByRole("combobox", { name: "Report run" })
+  const notice = page.getByRole("status", { name: "Report scope" })
+  const description = notice.locator('[data-slot="alert-description"]')
+  for (const width of [320, 390, 714]) {
+    await page.setViewportSize({ width, height: 844 })
+    for (const field of [description, selector]) {
+      await expect(field).toContainText(filename)
+      expect(
+        await field.evaluate((el) => el.scrollWidth - el.clientWidth),
+      ).toBeLessThanOrEqual(1)
+    }
+    await selector.click()
+    const option = page.getByRole("option", { name: filename })
+    await expect(option).toBeVisible()
+    await expect(option).toBeInViewport({ ratio: 0.99 })
+    expect(
+      await option.evaluate((el) => el.scrollWidth - el.clientWidth),
+    ).toBeLessThanOrEqual(1)
+    await option.click()
+    await expect(selector).toContainText(filename)
+  }
+})
+
 function analysisRun(): AnalysisRunPublic {
   return {
     filename: "reports-input.txt",

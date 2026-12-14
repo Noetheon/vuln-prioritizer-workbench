@@ -16,6 +16,7 @@ import {
   VpwCommandPanel,
   MetricStrip,
   type MetricStripMetric,
+  VpwFileLabel,
   VpwSection,
   VpwStatusBanner,
   VpwToolbar,
@@ -176,7 +177,7 @@ export function RunContext({
           title={scope.title}
           tone={scope.tone}
         >
-          {scope.message}
+          <VpwFileLabel text={scope.message} />
         </VpwStatusBanner>
       ) : null}
     </VpwSection>

@@ -60,7 +60,7 @@ export function Alert({
       data-slot="alert"
       role={role}
       className={cn(
-        "relative w-full rounded-[var(--vpw-radius-xl)] border px-4 py-3 text-sm",
+        "relative w-full rounded-[var(--vpw-radius-xl)] border px-4 py-3 text-sm [overflow-wrap:anywhere]",
         alertVariantClass[variant],
         className,
       )}

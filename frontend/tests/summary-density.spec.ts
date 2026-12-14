@@ -218,6 +218,21 @@ for (const path of [
               .map((el) => el.className),
           )
         expect(overflow, `${width} ${density}`).toEqual([])
+        const splitWords = await page
+          .locator("main > header h1")
+          .evaluate((title) => {
+            const text = title.firstChild
+            if (!(text instanceof Text)) throw new Error("Missing page title")
+            const range = document.createRange()
+            return Array.from(text.data.matchAll(/\S+/g))
+              .filter(({ index, 0: word }) => {
+                range.setStart(text, index)
+                range.setEnd(text, index + word.length)
+                return range.getClientRects().length > 1
+              })
+              .map(([word]) => word)
+          })
+        expect(splitWords, `${path} at ${width} in ${density}`).toEqual([])
         expect(await metrics.allTextContents()).toEqual(facts)
       }
     }

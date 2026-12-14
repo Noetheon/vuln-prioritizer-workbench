@@ -71,6 +71,10 @@ main:has(.vpw-summary .vpw-metric-strip) .vpw-summary-density {
     gap: .75rem;
   }
   .vpw-shell-title {
+    /* Keep whole words beside the layout switch. Let the switch wrap first. */
+    min-width: min-content;
+    max-width: 100%;
+    overflow-wrap: break-word;
     gap: .5rem;
   }
 }
@@ -84,6 +88,12 @@ main:has(.vpw-summary .vpw-metric-strip) .vpw-summary-density {
   }
   .vpw-summary-density .vpw-button svg {
     display: none;
+  }
+}
+
+@media (width < 22rem) {
+  .vpw-summary-density .vpw-button {
+    padding-inline: .375rem;
   }
 }
 

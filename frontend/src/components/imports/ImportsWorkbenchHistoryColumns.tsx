@@ -5,6 +5,7 @@ import {
   SourceMark,
   StatusLozenge,
   type VpwDataTableColumn,
+  VpwFileLabel,
 } from "@/components/vpw"
 import { runStatusLabel } from "@/lib/risk-format"
 import { ImportRunActions } from "./ImportsWorkbenchHistoryActions"
@@ -16,7 +17,6 @@ import {
   runFileLabel,
   runSourceFile,
 } from "./imports-workbench-model"
-import { RunFileName } from "./RunFileName"
 
 type BuildImportHistoryColumnsArgs = Pick<
   ImportsWorkbenchProps,
@@ -88,7 +88,7 @@ export function buildImportHistoryColumns({
       cell: (run) => (
         <div className="flex min-w-0 flex-col gap-1">
           <span className="text-balance font-medium text-[var(--vpw-text-primary)]">
-            <RunFileName name={runFileLabel(run)} />
+            <VpwFileLabel text={runFileLabel(run)} />
           </span>
           {runSourceFile(run) ? (
             <MetaTag

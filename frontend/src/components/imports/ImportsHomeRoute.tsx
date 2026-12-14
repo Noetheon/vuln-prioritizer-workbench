@@ -4,6 +4,7 @@ import {
   MetricStrip,
   type MetricStripMetric,
   VpwCommandPanel,
+  VpwFileLabel,
   VpwPanel,
   VpwSection,
   VpwSectionHeader,
@@ -24,7 +25,6 @@ import {
   runTone,
 } from "./imports-workbench-model"
 import { stepLabels } from "./new-import-route-state"
-import { RunFileName } from "./RunFileName"
 
 type ImportsHomeRouteProps = ImportsWorkbenchProps & {
   diagnosticsOpen: boolean
@@ -52,7 +52,7 @@ export function ImportsHomeRoute(props: ImportsHomeRouteProps) {
     {
       description: lastRun ? (
         <>
-          <RunFileName name={runFileLabel(lastRun)} /> ·{" "}
+          <VpwFileLabel text={runFileLabel(lastRun)} /> ·{" "}
           {formatDateTime(lastRun.started_at)}
         </>
       ) : undefined,

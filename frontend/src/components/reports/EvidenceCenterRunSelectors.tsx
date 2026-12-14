@@ -7,6 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { VpwFileLabel } from "@/components/vpw"
 import {
   CURRENT_PROJECT_STATE,
   isReportableRun,
@@ -55,7 +56,7 @@ export function ReportRunSelect({
               key={run.id}
               value={run.id}
             >
-              {reportRunOptionLabelForRuns(run, runs)}
+              <VpwFileLabel text={reportRunOptionLabelForRuns(run, runs)} />
             </SelectItem>
           ))}
         </SelectGroup>

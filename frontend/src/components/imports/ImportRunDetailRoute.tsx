@@ -14,6 +14,7 @@ import {
   type MetricStripMetric,
   VpwCommandPanel,
   VpwEmptyState,
+  VpwFileLabel,
   VpwPanel,
   VpwSection,
   VpwSkeletonStack,
@@ -37,7 +38,6 @@ import {
   runFileLabel,
   runTone,
 } from "./imports-workbench-model"
-import { RunFileName } from "./RunFileName"
 
 type ImportRunDetailRouteProps = ImportsWorkbenchProps & {
   onOpenDiagnostics: (runId: string) => void
@@ -169,7 +169,7 @@ export function ImportRunDetailRoute({
           }
           title={
             <>
-              <RunFileName name={runFileLabel(selectedRunSummary)} />{" "}
+              <VpwFileLabel text={runFileLabel(selectedRunSummary)} />{" "}
               <span className="inline-block max-w-full">
                 · {formatDateTime(selectedRunSummary.started_at)}
               </span>

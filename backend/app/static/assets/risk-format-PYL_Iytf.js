@@ -1,0 +1,1 @@
+import{t as e}from"./ui-copy-lOqGT-jU.js";function t(e){return e==null?`Not scored`:e.toFixed(1)}function n(e){return e==null?`Not scored`:`${Math.round(e*1e3)/10}%`}function r(t){return e(t??`pending`)}function i(e){return e===`succeeded`||e===`completed`?`succeeded`:e===`failed`||e===`cancelled`?`failed`:e===`completed_with_errors`?`warning`:`pending`}export{i,t as n,r,n as t};
