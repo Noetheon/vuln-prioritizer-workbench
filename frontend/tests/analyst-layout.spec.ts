@@ -34,9 +34,16 @@ test("inventory exposes the active scope and fits the first phone card", async (
     .locator(".vpw-semantic-badge--risk")
     .evaluateAll((els) => els.map((el) => getComputedStyle(el).backgroundColor))
   expect(new Set(tones).size).toBe(2)
-  await page.getByRole("button", { name: "1 internet-facing" }).click()
+  const exposure = page.getByRole("button", {
+    name: "Internet-facing 1",
+    exact: true,
+  })
+  await expect(exposure).toHaveAttribute("aria-pressed", "false")
+  await exposure.press("Space")
+  await expect(exposure).toHaveAttribute("aria-pressed", "true")
   await expect(table.locator("tbody tr")).toHaveCount(1)
   await page.getByRole("button", { name: "Reset asset filters" }).click()
+  await expect(exposure).toHaveAttribute("aria-pressed", "false")
   await expect(table.locator("tbody tr")).toHaveCount(2)
   await page.setViewportSize({ width: 390, height: 844 })
   await expect(page.getByLabel("Asset owner filter")).toBeHidden()

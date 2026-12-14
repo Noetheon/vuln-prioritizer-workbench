@@ -20,7 +20,6 @@ export function AssetSummaryCards({
       label: "Internet-facing",
       value: summary.internetFacing,
       tone: summary.internetFacing ? "warning" : "neutral",
-      ariaLabel: `${summary.internetFacing} internet-facing`,
       filter: {
         pressed: external,
         onClick: () => setExposure(external ? "all" : "internet-facing"),
