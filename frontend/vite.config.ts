@@ -35,9 +35,24 @@ export default defineConfig(({ mode }) => {
       __VPW_API_URL__: JSON.stringify(bundledApiUrl),
       __VPW_FRONTEND_VERSION__: JSON.stringify(packageJson.version ?? "0.0.0"),
     },
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              {
+                // Keep the stable React runtime cacheable across Workbench updates.
+                name: "react-runtime",
+                test: /[\\/]node_modules[\\/](?:react|react-dom|scheduler)[\\/]/,
+              },
+            ],
+          },
+        },
+      },
+    },
     resolve: {
       alias: {
-        "@": path.resolve(__dirname, "./src"),
+        "@": path.resolve(import.meta.dirname, "./src"),
       },
     },
     server: {

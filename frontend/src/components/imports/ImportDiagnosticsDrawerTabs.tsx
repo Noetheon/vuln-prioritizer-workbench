@@ -1,4 +1,4 @@
-import type { AnalysisRunPublic, AnalysisRunSummaryPublic } from "@/api-client"
+import type { RunSourceDetails } from "./ImportRunDetailTabShared"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { VpwEmptyState, VpwPanel, VpwStatusBanner } from "@/components/vpw"
 import { runStatusLabel } from "@/lib/risk-format"
@@ -14,7 +14,6 @@ import { ParserErrorsTable } from "./ImportsWorkbenchResults"
 import {
   failedRunCause,
   formatDateTime,
-  formatDisplayType,
   jsonPreview,
   metadataRows,
   runCount,
@@ -23,15 +22,11 @@ import {
   runLockedProviderData,
 } from "./imports-workbench-model"
 
-type ImportDiagnosticsDrawerTabsProps = {
-  run: AnalysisRunPublic
-  summary: AnalysisRunSummaryPublic
-}
-
 export function ImportDiagnosticsDrawerTabs({
+  inputTypeLabel,
   run,
   summary,
-}: ImportDiagnosticsDrawerTabsProps) {
+}: RunSourceDetails) {
   const parseErrors = summary.parse_errors ?? []
   const rawJson = jsonPreview({ run, summary })
   const file = runSourceFile(summary)
@@ -88,7 +83,7 @@ export function ImportDiagnosticsDrawerTabs({
               },
               {
                 label: "Input type",
-                value: formatDisplayType(summary.input_type),
+                value: inputTypeLabel,
               },
               ...(file ? [{ label: "Filename", value: file }] : []),
               {

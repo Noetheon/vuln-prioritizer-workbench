@@ -14,6 +14,12 @@ export type ImportRunSummary = NonNullable<
   ImportsWorkbenchProps["selectedRunSummary"]
 >
 
+export type RunSourceDetails = {
+  inputTypeLabel: string
+  run: ImportRun
+  summary: ImportRunSummary
+}
+
 export function RunDetailRows({
   className,
   items,

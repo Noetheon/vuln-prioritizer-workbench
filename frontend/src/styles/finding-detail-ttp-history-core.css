@@ -33,21 +33,6 @@
   background: var(--vpw-bg-card);
 }
 
-.finding-ttp-chain li::after {
-  position: absolute;
-  top: 27px;
-  right: -11px;
-  z-index: 1;
-  width: 11px;
-  height: 2px;
-  background: var(--vpw-border-strong);
-  content: "";
-}
-
-.finding-ttp-chain li:last-child::after {
-  content: none;
-}
-
 .finding-ttp-chain li[data-tone="signal"] {
   border-color: color-mix(in srgb, var(--vpw-red) 28%, var(--vpw-bg-card));
   background: color-mix(in srgb, var(--vpw-red) 6%, var(--vpw-bg-card));
@@ -304,10 +289,6 @@
   padding: 0.78rem 0.84rem;
   background: var(--vpw-bg-card);
   box-shadow: none;
-}
-
-.finding-ttp-chain li::after {
-  content: none;
 }
 
 .finding-ttp-chain li[data-tone="signal"],

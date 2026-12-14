@@ -1,4 +1,3 @@
-import { Link } from "@/lib/router"
 import {
   Activity,
   CircleCheck,
@@ -11,16 +10,17 @@ import {
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
-  VpwCommandPanel,
-  VpwEmptyState,
   MetricStrip,
   type MetricStripMetric,
+  VpwCommandPanel,
+  VpwEmptyState,
   VpwPanel,
   VpwSection,
   VpwSkeletonStack,
   VpwStatusBanner,
 } from "@/components/vpw"
 import { runStatusLabel } from "@/lib/risk-format"
+import { Link } from "@/lib/router"
 import { selectedProjectRouteSearch } from "@/workbench/selected-project-search"
 import {
   DiagnosticsTab,
@@ -29,13 +29,15 @@ import {
   MetadataTab,
   OverviewTab,
 } from "./ImportRunDetailTabs"
+import { ImportSbomAssessment } from "./ImportSbomAssessment"
 import {
   formatDateTime,
+  formatDisplayType,
+  type ImportsWorkbenchProps,
   runFileLabel,
   runTone,
-  type ImportsWorkbenchProps,
 } from "./imports-workbench-model"
-import { ImportSbomAssessment } from "./ImportSbomAssessment"
+import { RunFileName } from "./RunFileName"
 
 type ImportRunDetailRouteProps = ImportsWorkbenchProps & {
   onOpenDiagnostics: (runId: string) => void
@@ -48,6 +50,7 @@ export function ImportRunDetailRoute({
   selectedRun,
   selectedRunId,
   selectedRunSummary,
+  supportedFormats,
   projectRuns,
   selectedProject,
   onSbomRescan,
@@ -88,6 +91,14 @@ export function ImportRunDetailRoute({
   const projectSearch = selectedProjectRouteSearch(
     selectedRunSummary.project_id,
   )
+  const sourceDetails = {
+    inputTypeLabel: formatDisplayType(
+      selectedRunSummary.input_type,
+      supportedFormats,
+    ),
+    run: selectedRun,
+    summary: selectedRunSummary,
+  }
   const reviewFindingsPrimary =
     (selectedRunSummary.finding_count ?? 0) > 0 ||
     (selectedRunSummary.created_findings ?? 0) > 0 ||
@@ -158,7 +169,7 @@ export function ImportRunDetailRoute({
           }
           title={
             <>
-              {runFileLabel(selectedRunSummary)}{" "}
+              <RunFileName name={runFileLabel(selectedRunSummary)} />{" "}
               <span className="inline-block max-w-full">
                 · {formatDateTime(selectedRunSummary.started_at)}
               </span>
@@ -189,20 +200,16 @@ export function ImportRunDetailRoute({
           <TabsTrigger value="metadata">Metadata</TabsTrigger>
         </TabsList>
         <TabsContent value="overview">
-          <OverviewTab
-            projectName={selectedProject?.name}
-            run={selectedRun}
-            summary={selectedRunSummary}
-          />
+          <OverviewTab {...sourceDetails} projectName={selectedProject?.name} />
         </TabsContent>
         <TabsContent value="findings">
           <FindingsTab projectRuns={projectRuns} summary={selectedRunSummary} />
         </TabsContent>
         <TabsContent value="diagnostics">
-          <DiagnosticsTab run={selectedRun} summary={selectedRunSummary} />
+          <DiagnosticsTab {...sourceDetails} />
         </TabsContent>
         <TabsContent value="evidence">
-          <EvidenceTab run={selectedRun} summary={selectedRunSummary} />
+          <EvidenceTab {...sourceDetails} />
         </TabsContent>
         <TabsContent value="metadata">
           <MetadataTab run={selectedRun} summary={selectedRunSummary} />

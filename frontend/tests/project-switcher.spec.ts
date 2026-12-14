@@ -5,6 +5,25 @@ import {
   routeWorkbenchShell,
 } from "./workbench-route-mocks"
 
+test.describe("English workspace dates", () => {
+  test.use({ locale: "de-DE", timezoneId: "Europe/Berlin" })
+
+  test("uses English labels and respects the user's local time zone", async ({
+    page,
+  }) => {
+    await routeWorkbenchShell(page, {
+      projects: [{ ...mockProject, updated_at: "2025-11-30T23:15:00Z" }],
+    })
+    await page.goto(`/projects?projectId=${mockProject.id}`)
+    await expect(page.locator("html")).toHaveAttribute("lang", "en")
+    await expect(
+      page.getByRole("table").getByRole("row").filter({
+        hasText: mockProject.name,
+      }),
+    ).toContainText(/Dec 1, 2025,? 12:15 AM/)
+  })
+})
+
 const identityProject = {
   ...mockProject,
   id: "project-2",
@@ -34,9 +53,11 @@ test("the header switcher changes project and keeps the Triage filters", async (
   await expect(projectSwitcher(page)).toContainText(mockProject.name)
   // Triage has no project field of its own any more.
   await expect(
-    page.getByRole("region", { name: "Findings filters" }).getByRole("combobox", {
-      name: "Project",
-    }),
+    page
+      .getByRole("region", { name: "Findings filters" })
+      .getByRole("combobox", {
+        name: "Project",
+      }),
   ).toHaveCount(0)
 
   await switchProject(page, identityProject.name)

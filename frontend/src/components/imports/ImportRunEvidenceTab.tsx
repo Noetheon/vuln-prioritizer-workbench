@@ -18,7 +18,6 @@ import {
 import { workbenchQueryKeys } from "@/workbench/workbench-query-keys"
 import {
   formatDateTime,
-  formatDisplayType,
   runInputUpload,
   runSourceFile,
 } from "./imports-workbench-model"
@@ -27,17 +26,14 @@ import { buildImportRunEvidenceColumns } from "./ImportRunEvidenceColumns"
 import {
   RunDetailRows,
   stringFromRecord,
-  type ImportRun,
-  type ImportRunSummary,
+  type RunSourceDetails,
 } from "./ImportRunDetailTabShared"
 
 export function EvidenceTab({
+  inputTypeLabel,
   run,
   summary,
-}: {
-  run: ImportRun
-  summary: ImportRunSummary
-}) {
+}: RunSourceDetails) {
   const runId = summary.id
   const queryClient = useQueryClient()
   const file = runSourceFile(summary)
@@ -96,7 +92,7 @@ export function EvidenceTab({
             ...(file ? [{ label: "Original file", value: file }] : []),
             {
               label: "Input type",
-              value: formatDisplayType(summary.input_type),
+              value: inputTypeLabel,
             },
             {
               label: "File hash",

@@ -8,10 +8,10 @@ import {
 } from "../src/lib/finding-sla-due.ts"
 
 const dueAt = "2026-09-30T14:00:00Z"
-const dateLabel = new Intl.DateTimeFormat(undefined, {
+const dateLabel = new Intl.DateTimeFormat("en-US", {
   dateStyle: "medium",
 }).format(new Date(dueAt))
-const dateTimeLabel = new Intl.DateTimeFormat(undefined, {
+const dateTimeLabel = new Intl.DateTimeFormat("en-US", {
   dateStyle: "medium",
   timeStyle: "short",
 }).format(new Date(dueAt))

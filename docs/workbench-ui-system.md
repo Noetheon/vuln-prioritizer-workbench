@@ -120,7 +120,7 @@ rule. Keep the data in a single DOM tree across layouts.
 - The work area owns scrolling. At narrow widths, preserve sort direction,
   selection, links and quick view when switching from a table to cards.
 
-See the [page patterns](../frontend/VPW_PAGE_PATTERNS.md) for workflow and
+See the [page patterns](https://github.com/Noetheon/vuln-prioritizer-workbench/blob/main/frontend/VPW_PAGE_PATTERNS.md) for workflow and
 review steps. Tokens live in `layout-tokens.css` and `tokens.css`. Shared
 presentation lives in `vpw-summary.css` and `vpw-components.css`.
 

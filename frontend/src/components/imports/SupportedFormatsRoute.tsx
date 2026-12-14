@@ -9,6 +9,7 @@ import {
   VpwSelectionCard,
 } from "@/components/vpw"
 import {
+  contextSupportLabel,
   supportedImportCategories,
   type SupportedFormat,
 } from "@/lib/import-format-metadata"
@@ -194,7 +195,7 @@ function SupportedFormatsMobileList({
           <span className="grid gap-1">
             <span>{format.bestFor}</span>
             <span className="text-xs text-[var(--vpw-text-muted)]">
-              {format.contextSupport.replaceAll("-", " ")}
+              {contextSupportLabel(format.contextSupport)}
             </span>
           </span>
         </VpwSelectionCard>

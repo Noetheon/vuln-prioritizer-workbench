@@ -258,7 +258,7 @@ export function WorkbenchProvider({ children }: { children: ReactNode }) {
       const projectId = pendingImports[runId]
       if (!projectId) return
       // The detail page already refreshes its project on terminal status.
-      if (location.pathname !== "/imports/runs/" + runId) {
+      if (location.pathname !== `/imports/runs/${runId}`) {
         void invalidateProjectScopedWorkbenchQueries(queryClient, projectId)
         void queryClient.invalidateQueries({
           queryKey: workbenchQueryKeys.projects(),

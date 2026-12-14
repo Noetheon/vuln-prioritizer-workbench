@@ -16,7 +16,6 @@ import {
 import {
   failedRunCause,
   formatDateTime,
-  formatDisplayType,
   importRunTimelineItems,
   runAssetContextUpload,
   runSourceFile,
@@ -35,19 +34,15 @@ import {
   timelineDetail,
   timelineTime,
   uploadFilename,
-  type ImportRun,
-  type ImportRunSummary,
+  type RunSourceDetails,
 } from "./ImportRunDetailTabShared"
 
 export function OverviewTab({
+  inputTypeLabel,
   projectName,
   run,
   summary,
-}: {
-  projectName?: string
-  run: ImportRun
-  summary: ImportRunSummary
-}) {
+}: RunSourceDetails & { projectName?: string }) {
   const file = runSourceFile(summary)
   const inputUpload = runInputUpload(summary)
   const assetContextUpload = runAssetContextUpload(summary)
@@ -70,7 +65,7 @@ export function OverviewTab({
             { label: "Project", value: projectName ?? summary.project_id },
             {
               label: "Input type",
-              value: formatDisplayType(summary.input_type),
+              value: inputTypeLabel,
             },
             {
               label: "Workflow",
@@ -167,7 +162,7 @@ export function OverviewTab({
                 Boolean(summary.provider_snapshot_id)
               return (
                 <li
-                  className="grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-start gap-3"
+                  className="grid grid-cols-[1.5rem_minmax(0,1fr)] items-start gap-x-3 gap-y-1 sm:grid-cols-[1.5rem_minmax(0,1fr)_auto]"
                   key={item}
                 >
                   {hasError ? (
@@ -197,7 +192,7 @@ export function OverviewTab({
                     ) : null}
                   </span>
                   {time ? (
-                    <span className="max-w-32 text-right text-sm text-[var(--vpw-text-secondary)]">
+                    <span className="col-start-2 text-sm text-[var(--vpw-text-secondary)] [overflow-wrap:anywhere] sm:col-start-3 sm:max-w-52 sm:text-right">
                       {time}
                     </span>
                   ) : null}

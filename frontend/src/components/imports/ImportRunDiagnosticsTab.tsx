@@ -3,7 +3,6 @@ import { VpwPanel, VpwSectionHeader, VpwStatusBanner } from "@/components/vpw"
 import { ParserErrorsTable } from "./ImportsWorkbenchResults"
 import {
   failedRunCause,
-  formatDisplayType,
   jsonPreview,
   runInputUpload,
   runProviderSnapshotFile,
@@ -20,17 +19,14 @@ import {
   numberFromSummary,
   RunDetailRows,
   stringFromRecord,
-  type ImportRun,
-  type ImportRunSummary,
+  type RunSourceDetails,
 } from "./ImportRunDetailTabShared"
 
 export function DiagnosticsTab({
+  inputTypeLabel,
   run,
   summary,
-}: {
-  run: ImportRun
-  summary: ImportRunSummary
-}) {
+}: RunSourceDetails) {
   const parseErrors = summary.parse_errors ?? []
   const file = runSourceFile(summary)
   const inputUpload = runInputUpload(summary)
@@ -94,7 +90,7 @@ export function DiagnosticsTab({
               ...(file ? [{ label: "Filename", value: file }] : []),
               {
                 label: "Input type",
-                value: formatDisplayType(summary.input_type),
+                value: inputTypeLabel,
               },
               {
                 label: "File hash",

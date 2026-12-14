@@ -21,6 +21,11 @@ Check design decisions against the rendered workbench in both modes.
 
 ## Editing for analyst decisions
 
+Write interface labels, instructions, and status messages in English. Use
+the shared date formatters for English dates in the browser's time zone.
+Preserve user input, source evidence, filenames, and machine-readable
+timestamps as supplied.
+
 The shell owns the route title. Add a section name only when it distinguishes
 a new task. Use ordinary text for service names, owners and counts. Use tags for
 meaningful states and pair color with text. Keep icon actions named and keyboard

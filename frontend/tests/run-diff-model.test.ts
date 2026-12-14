@@ -65,13 +65,17 @@ test("formatBaselineRunOption formats filename and fallback label", () => {
       "backend.grype.json",
     ),
   )
-  assert.match(named, /backend\.grype\.json/)
+  assert.match(named, /backend\.grype\.json \(grype-json\) — Dec \d+, 2026/)
   assert.match(named, /\[12345678\]/)
 
   const unnamed = formatBaselineRunOption(
     makeRun("87654321-abcd", "2026-12-10T11:45:00Z", "cve-list", null),
   )
-  assert.match(unnamed, /cve-list upload/)
+  assert.match(unnamed, /^cve-list upload — Dec /)
+  assert.equal(
+    formatBaselineRunOption(makeRun("no-date", "invalid", "cve-list", "  ")),
+    "cve-list upload — Not recorded [no-date]",
+  )
 })
 
 test("diffRowsForFilter filters all change categories cleanly", () => {
@@ -225,7 +229,7 @@ test("diff downloads include all matching rows with provenance and safe typed CS
     "  =test",
     "\ttext",
   ])
-    assert.ok(csv.includes("\"'" + prefix + '"'))
+    assert.ok(csv.includes(`"'${prefix}"`))
   assert.ok(csv.includes('"comma,""quote"""'))
   assert.ok(csv.includes('"line\nbreak"'))
   assert.ok(csv.includes(",0,-1.5,false,"))

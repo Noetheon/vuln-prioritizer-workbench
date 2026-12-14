@@ -5,6 +5,8 @@ import type {
   RiskIndexHistoryPointPublic,
   RiskReductionOpportunityPublic,
 } from "@/api-client"
+import { formatDate } from "../../lib/date-format.ts"
+import { workbenchLocale } from "../../lib/workbench-locale.ts"
 
 export type RiskPostureProjectionStep = {
   key: string
@@ -158,14 +160,10 @@ export function buildRiskPostureHistorySteps(
 }
 
 function riskPostureHistoryLabel(finishedAt: string | undefined) {
-  if (!finishedAt) {
-    return "run"
-  }
-  const parsed = new Date(finishedAt)
-  if (Number.isNaN(parsed.getTime())) {
-    return "run"
-  }
-  return parsed.toLocaleDateString("en-US", { day: "2-digit", month: "short" })
+  return formatDate(finishedAt, {
+    emptyFallback: "run",
+    formatOptions: { day: "2-digit", month: "short" },
+  })
 }
 
 export function riskScoreToIndex(
@@ -193,7 +191,7 @@ export function riskReductionPercent(value: number, max: number) {
 }
 
 export function formatRiskReductionScore(value: number | null | undefined) {
-  return (value ?? 0).toLocaleString(undefined, {
+  return (value ?? 0).toLocaleString(workbenchLocale, {
     maximumFractionDigits: 1,
     minimumFractionDigits: Number.isInteger(value ?? 0) ? 0 : 1,
   })

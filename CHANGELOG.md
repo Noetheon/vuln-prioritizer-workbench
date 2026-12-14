@@ -17,6 +17,32 @@ exact git tag output when release wording needs to be verified.
 
 ## [Unreleased]
 
+### Added
+
+- Import existing [OSV-Scanner JSON reports](docs/osv-json-import.md) through
+  the Workbench, CLI, or GitHub Action. The importer keeps the original
+  advisory ID and resolves CVE aliases from the supplied report.
+- Export all changes or a selected category from a run comparison as CSV or
+  JSON, including rows beyond the on-screen preview.
+- Switch between **Full** and **Compact** summaries. The browser remembers
+  the preference across projects.
+
+### Changed
+
+- Triage now gives priority, score, finding, and component separate sortable
+  columns. On narrow screens the same records appear in a stacked layout.
+- Overview, Assets, Risk Acceptance, and Evidence Center share a summary
+  layout. Scope counts, filter shortcuts, and data freshness warnings stay
+  visible in both display modes.
+- Workbench dates use English month names and keep the browser's time zone.
+
+### Fixed
+
+- A selected table row keeps its highlight on alternating backgrounds and
+  when the pointer moves over it.
+- Incomplete provider data and unavailable counts are distinguished from
+  confirmed zero values.
+
 ## [1.6.0] - 2026-12-10
 
 ### Added

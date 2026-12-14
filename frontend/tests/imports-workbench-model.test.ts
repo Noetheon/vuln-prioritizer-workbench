@@ -37,6 +37,7 @@ import {
   acceptedFileInputValue,
   buildImportReadinessChecks,
   buildParserPreview,
+  contextSupportLabel,
   fileMatchesAcceptedExtension,
   getAcceptedMimeTypes,
   importFormatFromCapability,
@@ -229,7 +230,16 @@ const TEST_IMPORT_CAPABILITIES: ImportFormatCapabilityPublic[] = [
 const TEST_SUPPORTED_FORMATS = TEST_IMPORT_CAPABILITIES.map(importFormatFromCapability)
 
 test("import model derives display labels and format metadata", () => {
-  assert.equal(formatDisplayType("generic-occurrence-csv"), "generic occurrence csv")
+  for (const format of TEST_SUPPORTED_FORMATS) {
+    assert.equal(formatDisplayType(format.inputType, TEST_SUPPORTED_FORMATS), format.label)
+  }
+  assert.equal(formatDisplayType("new-import-type", []), "new-import-type")
+  assert.equal(contextSupportLabel("cve-only"), "CVE IDs only")
+  assert.equal(contextSupportLabel("asset-context-capable"), "Asset context")
+  assert.equal(contextSupportLabel("component-context"), "Component context")
+  assert.equal(contextSupportLabel("partial-occurrence-context"), "Partial occurrence details")
+  assert.equal(contextSupportLabel("component-vulnerability-context"), "Components and vulnerabilities")
+  assert.equal(contextSupportLabel("future-context"), "future context")
   assert.equal(formatExpectedFields(TEST_SUPPORTED_FORMATS, "trivy-json"), "Results[].Vulnerabilities[]")
   assert.equal(formatExpectedFields(TEST_SUPPORTED_FORMATS, "cyclonedx-json"), "components, vulnerabilities")
   assert.equal(formatExpectedFields(TEST_SUPPORTED_FORMATS, "generic-occurrence-csv"), "cve_id or equivalent supported CVE field")
@@ -331,7 +341,7 @@ test("run labels distinguish generated runs from file uploads", () => {
   ] as const) {
     const run = { input_type: type, filename: null }
     assert.equal(runFileLabel(run), label)
-    assert.equal(formatDisplayType(type), label)
+    assert.equal(formatDisplayType(type, TEST_SUPPORTED_FORMATS), label)
     assert.equal(runSourceFile(run), null)
   }
   assert.equal(

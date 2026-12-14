@@ -3,6 +3,7 @@ import type {
   ProjectRunDiffPublic,
   RunDiffFindingPublic,
 } from "@/client"
+import { formatDateTime } from "../../lib/date-format.ts"
 
 export type RunDiffFilterKind =
   | "all"
@@ -47,9 +48,11 @@ export function defaultBaselineRunId(
 
 export function formatBaselineRunOption(run: AnalysisRunPublic): string {
   const shortId = run.id.slice(0, 8)
-  const label = run.filename?.trim() || `${run.input_type} upload`
-  const ts = run.started_at.replace("T", " ").slice(0, 16)
-  return `${label} (${run.input_type}) — ${ts} [${shortId}]`
+  const filename = run.filename?.trim()
+  const label = filename
+    ? `${filename} (${run.input_type})`
+    : `${run.input_type} upload`
+  return `${label} — ${formatDateTime(run.started_at)} [${shortId}]`
 }
 
 export function diffRowsForFilter(
@@ -100,8 +103,8 @@ function csvField(value: string | number | boolean | null | undefined): string {
   if (value == null) return ""
   // Keep typed numbers numeric. Untrusted text must not become a spreadsheet expression.
   if (typeof value !== "string") return String(value)
-  const safe = /^\s*[=+@-]|^[\t\r\n]/u.test(value) ? "'" + value : value
-  return '"' + safe.replaceAll('"', '""') + '"'
+  const safe = /^\s*[=+@-]|^[\t\r\n]/u.test(value) ? `'${value}` : value
+  return `"${safe.replaceAll('"', '""')}"`
 }
 
 export function serializeRunDiffCsv(

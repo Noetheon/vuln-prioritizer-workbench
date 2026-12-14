@@ -10,6 +10,7 @@ import {
 } from "@/components/vpw"
 import { CopyableValue } from "./ImportDiagnosticsDrawerParts"
 import { ImportDiagnosticsDrawerTabs } from "./ImportDiagnosticsDrawerTabs"
+import { formatDisplayType, type ImportsWorkbenchProps } from "./imports-workbench-model"
 
 type ImportDiagnosticsDrawerProps = {
   diagnosticsOpen: boolean
@@ -20,6 +21,7 @@ type ImportDiagnosticsDrawerProps = {
   selectedRun: AnalysisRunPublic | null
   selectedRunId: string
   selectedRunSummary: AnalysisRunSummaryPublic | null
+  supportedFormats: ImportsWorkbenchProps["supportedFormats"]
 }
 
 export function ImportDiagnosticsDrawer({
@@ -31,6 +33,7 @@ export function ImportDiagnosticsDrawer({
   selectedRun,
   selectedRunId,
   selectedRunSummary,
+  supportedFormats,
 }: ImportDiagnosticsDrawerProps) {
   const waitingForSelectedRun = Boolean(
     diagnosticsRunId && selectedRunId !== diagnosticsRunId,
@@ -85,6 +88,7 @@ export function ImportDiagnosticsDrawer({
         </VpwStatusBanner>
       ) : selectedRun && selectedRunSummary ? (
         <ImportDiagnosticsDrawerTabs
+          inputTypeLabel={formatDisplayType(selectedRunSummary.input_type, supportedFormats)}
           run={selectedRun}
           summary={selectedRunSummary}
         />

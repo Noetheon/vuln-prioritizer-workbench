@@ -1,22 +1,21 @@
-import { Link } from "@/lib/router"
 import { Database, History, Plus, TableProperties } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
-  VpwCommandPanel,
   MetricStrip,
   type MetricStripMetric,
+  VpwCommandPanel,
   VpwPanel,
   VpwSection,
   VpwSectionHeader,
 } from "@/components/vpw"
+import { supportedImportCategories } from "@/lib/import-format-metadata"
 import {
   formatProviderFreshness,
   providerDataTone,
 } from "@/lib/provider-format"
 import { runStatusLabel } from "@/lib/risk-format"
-import { supportedImportCategories } from "@/lib/import-format-metadata"
+import { Link } from "@/lib/router"
 import { selectedProjectRouteSearch } from "@/workbench/selected-project-search"
-import { stepLabels } from "./new-import-route-state"
 import { RecentImports } from "./ImportsWorkbenchHistory"
 import {
   formatDateTime,
@@ -24,6 +23,8 @@ import {
   runFileLabel,
   runTone,
 } from "./imports-workbench-model"
+import { stepLabels } from "./new-import-route-state"
+import { RunFileName } from "./RunFileName"
 
 type ImportsHomeRouteProps = ImportsWorkbenchProps & {
   diagnosticsOpen: boolean
@@ -49,9 +50,12 @@ export function ImportsHomeRoute(props: ImportsHomeRouteProps) {
       value: providerSummary.value,
     },
     {
-      description: lastRun
-        ? `${runFileLabel(lastRun)} · ${formatDateTime(lastRun.started_at)}`
-        : undefined,
+      description: lastRun ? (
+        <>
+          <RunFileName name={runFileLabel(lastRun)} /> ·{" "}
+          {formatDateTime(lastRun.started_at)}
+        </>
+      ) : undefined,
       icon: <History aria-hidden="true" className="h-4 w-4" />,
       label: "Latest run",
       tone: lastRun?.status ? runTone(lastRun.status) : "info",

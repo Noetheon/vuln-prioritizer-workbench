@@ -7,7 +7,7 @@ test("OSV report keeps the project and finding through acceptance and evidence",
   page,
 }) => {
   test.setTimeout(90000)
-  const name = "OSV workflow " + Date.now().toString(36)
+  const name = `OSV workflow ${Date.now().toString(36)}`
   const created = await page.request.post("/api/v1/projects/", {
     headers: localApiHeaders(),
     data: { name, description: "Synthetic dependency report" },

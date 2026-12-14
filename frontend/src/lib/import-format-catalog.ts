@@ -34,6 +34,23 @@ export function supportedImportFormats(
   return (capabilities?.import_formats ?? []).map(importFormatFromCapability)
 }
 
+export function contextSupportLabel(value: SupportedFormat["contextSupport"]) {
+  switch (value) {
+    case "cve-only":
+      return "CVE IDs only"
+    case "asset-context-capable":
+      return "Asset context"
+    case "component-context":
+      return "Component context"
+    case "component-vulnerability-context":
+      return "Components and vulnerabilities"
+    case "partial-occurrence-context":
+      return "Partial occurrence details"
+    default:
+      return value.replaceAll("-", " ")
+  }
+}
+
 export function supportedImportCategories(formats: readonly SupportedFormat[]) {
   const categories = new Map<string, string>()
   for (const format of formats) {

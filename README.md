@@ -7,13 +7,11 @@
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17945/badge)](https://www.bestpractices.dev/projects/17945)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Noetheon/vuln-prioritizer-workbench/badge)](https://scorecard.dev/viewer/?uri=github.com/Noetheon/vuln-prioritizer-workbench)
 
-Vuln Prioritizer Workbench turns existing vulnerability evidence into an
-explainable local remediation queue. It imports CVE lists, scanner exports, SBOM
-inventories with optional local Grype matching, vulnerability exports, VEX statements, and asset context, then explains priority
-with transparent signals such as CVSS, EPSS, CISA KEV, provider freshness,
-reviewed ATT&CK/TTP context, lifecycle state, waivers, and evidence artifacts.
-It does not scan systems or invent exploitability; the decision trail stays
-auditable from source data, policy, and generated local artifacts.
+Vuln Prioritizer Workbench helps teams decide which known vulnerabilities to
+fix first. Import a scanner report, SBOM, or CVE list, then review the evidence
+behind each priority. If a CVE affects both an internet-facing service and
+an internal tool, you can compare their exposure and owners, record a
+decision, and export the evidence for review.
 
 ![Vuln Prioritizer Workbench overview](docs/examples/media/workbench-dashboard.png)
 
@@ -29,16 +27,15 @@ auditable from source data, policy, and generated local artifacts.
 
 ## What It Does
 
-- Imports existing vulnerability evidence; it does not scan networks or hosts.
-- Normalizes findings into a local Workbench project with asset, component,
-  owner, service, exposure, and source provenance where the input format
-  provides it.
-- Prioritizes findings with explainable CVSS, EPSS, KEV, asset context,
-  lifecycle, waiver, and curated defensive ATT&CK/TTP signals.
-- Generates audit-ready local artifacts: Markdown, HTML, JSON/gzip, CSV, SARIF,
-  ATT&CK Navigator, and Evidence ZIP outputs.
-- Keeps demo and provider snapshot workflows reproducible for local review,
-  screenshots, and release evidence.
+1. **Import evidence.** The Workbench reads existing files locally. It can
+   also use [Grype](docs/sbom-assessment.md) to match an SBOM against
+   known CVEs on your machine.
+2. **Review the queue.** Inspect the component, exposure, owner, and source
+   behind a finding. Check the age of provider data before acting on a score.
+3. **Record a decision.** Track remediation or document an acceptance with
+   an owner, a review date, and an expiration date.
+4. **Verify the record.** Generate an evidence bundle and check its manifest
+   and file hashes in Evidence Center.
 
 ## Quickstart
 
@@ -106,6 +103,10 @@ permissions, reset, update, and diagnostics are in
 
 ## Product Tour
 
+Start in **Overview** to see open risk, then use **Triage** to review individual
+findings. Choose **Full** for metric tiles or **Compact** for a denser summary.
+Changing the layout keeps your filters and selection.
+
 | Triage queue | Finding evidence |
 | --- | --- |
 | ![Prioritized triage queue](docs/examples/media/workbench-findings.png) | ![Finding detail with defensive ATT&CK/TTP context](docs/examples/media/workbench-finding-detail-ttp.png) |
@@ -114,10 +115,10 @@ permissions, reset, update, and diagnostics are in
 | --- | --- |
 | ![Risk acceptance control center](docs/examples/media/workbench-risk-acceptance.png) | ![Generated report and evidence artifacts](docs/examples/media/workbench-reports-evidence.png) |
 
-The checked-in public screenshots are 2560x1440 light-theme captures from the
-current local Workbench demo path with the sidebar collapsed. Refresh them when
-demo data or primary navigation changes. The broader Playwright evidence set
-remains test or archive evidence, not public README media.
+These screenshots show the [offline demo](docs/workbench-offline-demo.md)
+at 2560×1440 with the sidebar collapsed. The demo uses a fixed provider
+snapshot, so its data can appear stale. For a walkthrough of importing reports,
+comparing runs, and verifying evidence, see the [user guide](docs/user_documentation.md).
 
 ## Supported Inputs
 

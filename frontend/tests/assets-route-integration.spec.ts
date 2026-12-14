@@ -153,9 +153,9 @@ test("inventory controls retain group membership and reset without hidden filter
   const assets = ["API", "API Gateway", "API", null, null].map(
     (business_service, i) => ({
       ...mockAsset,
-      id: "asset-" + i,
-      name: "host-" + i,
-      asset_key: "key-" + i,
+      id: `asset-${i}`,
+      name: `host-${i}`,
+      asset_key: `key-${i}`,
       business_service,
       owner: i === 0 ? "Team A" : "Team B",
     }),
@@ -278,7 +278,7 @@ test("inventory read failure offers refresh without zero totals or import advice
 test("narrow service cards pair values with labels and support keyboard drill-down", async ({
   page,
 }) => {
-  const longName = "payments-" + "gateway".repeat(12)
+  const longName = `payments-${"gateway".repeat(12)}`
   await routeWorkbenchShell(page, {
     assets: [
       {
@@ -318,7 +318,7 @@ test("narrow service cards pair values with labels and support keyboard drill-do
     groups.getByRole("button", { name: "Filter assets without a service" }),
   ).toHaveCount(1)
   const service = card.getByRole("button", {
-    name: "Filter by service " + longName,
+    name: `Filter by service ${longName}`,
     exact: true,
   })
   await service.focus()

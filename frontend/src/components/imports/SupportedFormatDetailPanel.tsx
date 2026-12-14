@@ -6,7 +6,7 @@ import {
   VpwKeyValueList,
   VpwPanel,
 } from "@/components/vpw"
-import type { SupportedFormat } from "@/lib/import-format-metadata"
+import { contextSupportLabel, type SupportedFormat } from "@/lib/import-format-metadata"
 import { importFormatUrlSearch } from "@/workbench/import-route-search"
 import { projectSearchString } from "./supported-formats-route-model"
 
@@ -62,7 +62,7 @@ export function SupportedFormatDetailPanel({
           },
           {
             label: "Context support",
-            value: format.contextSupport.replaceAll("-", " "),
+            value: contextSupportLabel(format.contextSupport),
           },
         ]}
       />

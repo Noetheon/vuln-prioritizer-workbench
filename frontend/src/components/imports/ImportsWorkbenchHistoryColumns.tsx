@@ -7,6 +7,7 @@ import {
   type VpwDataTableColumn,
 } from "@/components/vpw"
 import { runStatusLabel } from "@/lib/risk-format"
+import { ImportRunActions } from "./ImportsWorkbenchHistoryActions"
 import {
   formatDateTime,
   formatDisplayType,
@@ -15,11 +16,11 @@ import {
   runFileLabel,
   runSourceFile,
 } from "./imports-workbench-model"
-import { ImportRunActions } from "./ImportsWorkbenchHistoryActions"
+import { RunFileName } from "./RunFileName"
 
 type BuildImportHistoryColumnsArgs = Pick<
   ImportsWorkbenchProps,
-  "onSelectRun" | "selectedRunId" | "selectedRunSummary"
+  "onSelectRun" | "selectedRunId" | "selectedRunSummary" | "supportedFormats"
 > & {
   onOpenDiagnostics: (runId: string) => void
 }
@@ -29,6 +30,7 @@ export function buildImportHistoryColumns({
   onSelectRun,
   selectedRunId,
   selectedRunSummary,
+  supportedFormats,
 }: BuildImportHistoryColumnsArgs): VpwDataTableColumn<AnalysisRunPublic>[] {
   function findingsLabel(run: AnalysisRunPublic) {
     if (selectedRunId === run.id && selectedRunSummary) {
@@ -73,7 +75,7 @@ export function buildImportHistoryColumns({
           >
             {run.id.slice(0, 8)}
           </Button>
-          <span className="vpw-table-subtext">
+          <span className="vpw-table-subtext text-balance">
             {formatDateTime(run.started_at)}
           </span>
         </div>
@@ -82,13 +84,16 @@ export function buildImportHistoryColumns({
     {
       id: "source",
       header: "Source",
+      mobileFullWidth: true,
       cell: (run) => (
         <div className="flex min-w-0 flex-col gap-1">
-          <span className="font-medium text-[var(--vpw-text-primary)]">
-            {runFileLabel(run)}
+          <span className="text-balance font-medium text-[var(--vpw-text-primary)]">
+            <RunFileName name={runFileLabel(run)} />
           </span>
           {runSourceFile(run) ? (
-            <MetaTag label={formatDisplayType(run.input_type)} />
+            <MetaTag
+              label={formatDisplayType(run.input_type, supportedFormats)}
+            />
           ) : null}
         </div>
       ),
@@ -128,7 +133,9 @@ export function buildImportHistoryColumns({
           <div className="min-w-0">
             {runNumber(run, "resolved_findings")}
             {reopened > 0 ? (
-              <span className="vpw-table-subtext">{reopened} reopened</span>
+              <span className="vpw-table-subtext text-balance">
+                {reopened} reopened
+              </span>
             ) : null}
           </div>
         )
@@ -142,6 +149,7 @@ export function buildImportHistoryColumns({
     {
       id: "provider",
       header: "Provider",
+      mobileFullWidth: true,
       cell: (run) =>
         run.provider_snapshot_id ? (
           <span data-vpw-visual-mask="true" title={run.provider_snapshot_id}>

@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button"
 import type { VpwDataTableColumn } from "@/components/vpw"
-import type { SupportedFormat } from "@/lib/import-format-metadata"
+import { contextSupportLabel, type SupportedFormat } from "@/lib/import-format-metadata"
 
 type BuildSupportedFormatColumnsArgs = {
   onSelectInputType: (inputType: SupportedFormat["inputType"]) => void
@@ -55,7 +55,7 @@ export function buildSupportedFormatColumns({
     {
       id: "context",
       header: "Context support",
-      cell: (format) => format.contextSupport.replaceAll("-", " "),
+      cell: (format) => contextSupportLabel(format.contextSupport),
       width: "16%",
     },
     {

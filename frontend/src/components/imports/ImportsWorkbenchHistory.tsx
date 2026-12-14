@@ -21,6 +21,7 @@ export function RecentImports({
   selectedProject,
   selectedRunId,
   selectedRunSummary,
+  supportedFormats,
 }: Pick<
   ImportsWorkbenchProps,
   | "onRefreshRuns"
@@ -31,6 +32,7 @@ export function RecentImports({
   | "selectedProject"
   | "selectedRunId"
   | "selectedRunSummary"
+  | "supportedFormats"
 > & {
   onOpenDiagnostics: (runId: string) => void
 }) {
@@ -39,6 +41,7 @@ export function RecentImports({
     onSelectRun,
     selectedRunId,
     selectedRunSummary,
+    supportedFormats,
   })
   const refreshDescription = runsLoading
     ? "Import runs are refreshing."

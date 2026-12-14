@@ -298,8 +298,8 @@ export function formatExpectedFields(
   return "Supported Workbench import fields"
 }
 
-export function formatDisplayType(value: string) {
-  return nonFileRunLabel(value) ?? value.replaceAll("-", " ")
+export function formatDisplayType(value: string, formats: readonly SupportedFormat[]) {
+  return nonFileRunLabel(value) ?? getImportFormat(formats, value)?.label ?? value
 }
 
 export function fileSizeLabel(file: File | null | undefined) {

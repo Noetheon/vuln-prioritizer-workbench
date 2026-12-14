@@ -17,9 +17,16 @@ const runTwo = importRun("run-2", "historical-import-two.txt", 4)
 test("narrow history pairs short fields and keeps row actions together", async ({
   page,
 }) => {
+  const filename = "demo_workspace__occurrences.csv"
   await routeWorkbenchShell(page, {
     projects: [mockProject],
-    runs: [runOne, runTwo],
+    runs: [
+      {
+        ...importRun("run-1", filename, 2),
+        input_type: "generic-occurrence-csv",
+      },
+      runTwo,
+    ],
   })
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(`/imports?projectId=${mockProject.id}`)
@@ -27,9 +34,30 @@ test("narrow history pairs short fields and keeps row actions together", async (
     .getByRole("region", { name: "Recent import runs cards" })
     .getByRole("article")
   await expect(cards).toHaveCount(2)
+  const source = cards.getByText(filename, { exact: true })
+  await expect(source).toBeVisible()
+  expect(
+    await source.evaluate((element) => {
+      const range = document.createRange()
+      range.selectNodeContents(element)
+      return range.toString()
+    }),
+  ).toBe(filename)
   for (const width of [320, 390, 714, 999]) {
     await page.setViewportSize({ width, height: 844 })
     const first = cards.first()
+    const format = first.getByText("Generic occurrence CSV", { exact: true })
+    await expect(format).toBeVisible()
+    const truncated = await format.evaluate(
+      (element) => element.scrollWidth > element.clientWidth,
+    )
+    expect(truncated, `Source format at ${width}px`).toBe(false)
+    const sourceLines = await source.evaluate((element) =>
+      Math.round(
+        element.clientHeight / parseFloat(getComputedStyle(element).lineHeight),
+      ),
+    )
+    expect(sourceLines, `Filename at ${width}px`).toBeLessThanOrEqual(2)
     const positions = await first.evaluate((card) => {
       const fields = Array.from(
         card.querySelectorAll<HTMLElement>("[data-column]"),
@@ -40,10 +68,12 @@ test("narrow history pairs short fields and keeps row actions together", async (
       })
     })
     expect(positions).toHaveLength(9)
-    for (const index of [0, 2, 4, 6]) {
+    for (const index of [1, 3, 5]) {
       expect(positions[index].top).toBe(positions[index + 1].top)
     }
-    expect(positions[8].width).toBeGreaterThan(positions[0].width * 2)
+    for (const index of [0, 7, 8]) {
+      expect(positions[index].width).toBeGreaterThan(positions[1].width * 2)
+    }
     expect(positions.every((field) => field.overflow <= 2)).toBe(true)
   }
   await page.setViewportSize({ width: 1000, height: 844 })
@@ -244,6 +274,19 @@ test("run detail tabs show triage CTA, imported evidence, and compact diagnostic
 }) => {
   const runWithMetadata = importRun("run-detail-rich", "rich-import.txt", 4)
   const summaryWithMetadata = importRunSummary(runWithMetadata, 4)
+  summaryWithMetadata.workflow = {
+    created_at: summaryWithMetadata.started_at,
+    current_stage: "succeeded",
+    handler: "import",
+    id: "workflow-rich",
+    kind: "import",
+    progress_current: 6,
+    progress_total: 6,
+    status: "succeeded",
+    title: "Import",
+    updated_at:
+      summaryWithMetadata.finished_at ?? summaryWithMetadata.started_at,
+  }
   await routeWorkbenchShell(page, {
     projects: [mockProject],
     runSummaries: {
@@ -261,6 +304,27 @@ test("run detail tabs show triage CTA, imported evidence, and compact diagnostic
   await page.goto(
     `/imports/runs/${runWithMetadata.id}?projectId=${mockProject.id}`,
   )
+  await expect(page.getByText("CVE list", { exact: true })).toBeVisible()
+  await expect(page.getByText("Succeeded · 6/6", { exact: true })).toBeVisible()
+  const started = page.getByRole("listitem").filter({
+    has: page.getByText("Import started", { exact: true }),
+  })
+  const timestamp = started.getByText("May 10, 2026, 10:00 AM", { exact: true })
+  await expect(timestamp).toBeVisible()
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 })
+    await expect
+      .poll(() =>
+        timestamp.evaluate((element) => {
+          const range = document.createRange()
+          range.selectNodeContents(element)
+          return new Set(Array.from(range.getClientRects(), (rect) => rect.top))
+            .size
+        }),
+      )
+      .toBe(1)
+  }
+  await page.setViewportSize({ width: 1440, height: 900 })
   await page.getByRole("tab", { name: "Review findings" }).click()
   await expect(
     page.getByRole("heading", { name: "4 findings in this run" }),
@@ -844,6 +908,12 @@ test("run detail diagnostics drawer fills the mobile viewport without clipping",
   await page.getByRole("button", { name: "Diagnostics" }).click()
   const dialog = page.getByRole("dialog", { name: "Run diagnostics" })
   await expect(dialog).toBeVisible()
+  // The drawer can cross the pixel tolerance while its slide-in is still running.
+  await dialog.evaluate(async (panel) => {
+    await Promise.all(
+      panel.getAnimations().map((animation) => animation.finished),
+    )
+  })
   await expect
     .poll(() => drawerFitsMobileViewport(dialog), {
       message: "diagnostics drawer should settle inside the mobile viewport",
@@ -901,6 +971,44 @@ test("run detail diagnostics drawer fills the mobile viewport without clipping",
     dialog.getByRole("link", { name: "Open run detail" }),
   ).toBeVisible()
   await expectNoHorizontalOverflow(page)
+})
+
+test("selected formats stay highlighted on striped rows and on hover", async ({
+  page,
+}) => {
+  await routeWorkbenchShell(page, { projects: [mockProject] })
+  await page.goto(`/imports/formats?projectId=${mockProject.id}`)
+  const table = page.getByRole("table", { name: "Supported import formats" })
+  const rows = table.locator("tbody tr")
+  await expect(rows.first()).toBeVisible()
+
+  for (const scheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme: scheme })
+    const selectionColor = await table.evaluate((element) => {
+      const probe = document.createElement("span")
+      probe.style.backgroundColor = getComputedStyle(element)
+        .getPropertyValue("--vpw-bg-info")
+        .trim()
+      return probe.style.backgroundColor
+    })
+    expect(selectionColor).not.toBe("")
+    for (const index of [1, 0]) {
+      const row = rows.nth(index)
+      const cell = row.getByRole("cell").first()
+      await cell.getByRole("button").click()
+      await expect(row).toHaveClass(/vpw-table-row--selected/)
+      await page.mouse.move(1, 1)
+      await expect(cell).toHaveCSS("background-color", selectionColor)
+      await cell.hover()
+      await expect(cell).toHaveCSS("background-color", selectionColor)
+      await expect(
+        rows
+          .nth(1 - index)
+          .getByRole("cell")
+          .first(),
+      ).not.toHaveCSS("background-color", selectionColor)
+    }
+  }
 })
 
 test("supported formats search and category filters stay constrained", async ({
@@ -966,7 +1074,12 @@ test("supported formats search and category filters stay constrained", async ({
     page.getByRole("button", { name: "View details" }).first(),
   ).toBeVisible()
   await expect(
-    page.getByRole("cell", { name: "component vulnerability context" }),
+    formatsTable
+      .getByRole("row", { name: /CycloneDX SBOM JSON/ })
+      .getByRole("cell", {
+        name: "Components and vulnerabilities",
+        exact: true,
+      }),
   ).toBeVisible()
   await expect(page.getByText("vex capable")).toHaveCount(0)
   await expect(
@@ -1201,9 +1314,9 @@ test("download full run diff beyond preview and export only filtered changes", a
         summary: { added_count: 51, resolved_count: 1, risk_index_delta: -1.5 },
         added: Array.from({ length: 51 }, (_, i) => ({
           change: "added",
-          finding_id: "f" + i,
-          cve_id: "CVE-2024-" + (1000 + i),
-          dedup_key: "key" + i,
+          finding_id: `f${i}`,
+          cve_id: `CVE-2024-${1000 + i}`,
+          dedup_key: `key${i}`,
         })),
         resolved: [
           {
@@ -1240,7 +1353,7 @@ test("download full run diff beyond preview and export only filtered changes", a
   await expectNoHorizontalOverflow(page)
   async function download(format: string) {
     const waiting = page.waitForEvent("download")
-    await page.getByRole("button", { name: "Export diff as " + format }).click()
+    await page.getByRole("button", { name: `Export diff as ${format}` }).click()
     const file = await waiting
     const stream = await file.createReadStream()
     return (await import("node:stream/consumers")).text(stream)

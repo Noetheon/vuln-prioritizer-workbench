@@ -59,9 +59,13 @@ export function workflowSummaryLabel(
   workflow: WorkflowRunPublic | null | undefined,
 ) {
   if (!workflow) return "Not recorded"
+  const status = workflowStatusLabel(workflow)
   const stage = workflowStageLabel(workflow)
   const progress = workflowProgressLabel(workflow)
-  return `${workflowStatusLabel(workflow)} · ${stage} · ${progress}`
+  const parts = [status.charAt(0).toUpperCase() + status.slice(1)]
+  if (workflow.current_stage && stage !== status) parts.push(stage)
+  if (progress !== status) parts.push(progress)
+  return parts.join(" · ")
 }
 
 function formatWorkflowText(value: string) {
