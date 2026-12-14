@@ -58,6 +58,22 @@ def test_sections_share_provider_facts_and_preserve_exact_independent_payloads()
     assert len(json.dumps(document).encode()) < 3000
 
 
+def test_split_payload_isolates_retained_fields_and_shared_parent_dictionaries() -> None:
+    payload = _payload()
+    payload["provider"]["notes"] = ["original"]
+    payload["copy"] = payload["provider"]
+    original = deepcopy(payload)
+    document, sections = split_payload(payload)
+    assert payload == original
+    assert "provider_evidence" in document["copy"]
+    assert "provider_evidence" not in document["provider"]
+    payload["provider"]["notes"].append("caller edit")
+    values = {digest: json.loads(encoded) for digest, encoded in sections.items()}
+    assert join_payload(document, values) == original
+    document["evaluation"]["evaluated_at"] = "reader edit"
+    assert payload["evaluation"] == original["evaluation"]
+
+
 @pytest.mark.parametrize("corruption", ["missing", "section", "root", "overlap", "version", "path"])
 def test_storage_corruption_never_produces_a_silently_changed_decision(corruption: str) -> None:
     document, sections = split_payload(_payload())

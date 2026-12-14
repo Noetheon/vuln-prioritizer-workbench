@@ -58,6 +58,7 @@ from app.services.import_execution_persistence_payloads import (
     _analysis_semantics_summary,
     _asset_projection_payload,
     _canonical_vulnerability_source_id,
+    _decision_and_input_for_occurrence,
     _decision_cvss_vector,
     _decision_cwe,
     _decision_data_quality_json,
@@ -67,7 +68,6 @@ from app.services.import_execution_persistence_payloads import (
     _decision_priority,
     _decision_provider_json,
     _decision_published,
-    _evaluation_input_for_occurrence,
     _finding_status_for_occurrence,
     _jsonable_model,
     _priority_state_for_occurrence,
@@ -604,7 +604,9 @@ def _persist_workbench_occurrences(
         ):
             dedup_parts = _dedup_key_parts(project_id, occurrence)
             dedup_key = _finding_dedup_key(dedup_parts)
-            decision = _decision_for_occurrence(analysis_result, occurrence)
+            decision, evaluation_input = _decision_and_input_for_occurrence(
+                analysis_result, occurrence
+            )
             occurrence_scope = scope_projection_by_dedup_key[dedup_key]
             scoped_score = _scoped_operational_score_for_occurrence(decision, occurrence)
             decision_payload = _decision_payload_for_occurrence(
@@ -807,7 +809,7 @@ def _persist_workbench_occurrences(
                     provider_payload=_decision_provider_json(decision),
                     occurrence_scope=occurrence_scope,
                     occurrence_evidence=[occurrence_evidence],
-                    evaluation_input=_evaluation_input_for_occurrence(analysis_result, occurrence),
+                    evaluation_input=evaluation_input,
                     evaluated_at=analysis_result.context.generated_at,
                     provider_snapshot_id=str(analysis_result.provider_snapshot_id)
                     if analysis_result.provider_snapshot_id

@@ -49,6 +49,7 @@ from app.services.import_execution_persistence_bulk import (
 )
 from app.services.import_execution_persistence_payloads import (
     _canonical_vulnerability_source_id,
+    _decision_and_input_for_occurrence,
     _scope_projection_payload,
 )
 
@@ -139,6 +140,43 @@ def test_bulk_insert_fast_path_rejects_purl_only_component_identity() -> None:
     )
 
     assert result is None
+
+
+def test_bulk_import_uses_scope_metadata_and_reads_decision_input_once() -> None:
+    occurrence = _occurrence(component_name=None, component_version=None, raw_evidence={})
+    decision = _decision()
+    evaluation_input = object()
+    lookups = []
+
+    def lookup(item: object) -> SimpleNamespace:
+        lookups.append(item)
+        return SimpleNamespace(decision=decision, evaluation_input=evaluation_input)
+
+    analysis = cast(
+        WorkbenchAnalysisResult,
+        SimpleNamespace(
+            context=SimpleNamespace(attack_source="none"),
+            decision_graph=SimpleNamespace(
+                has_attack_mappings=True, decision_for_occurrence=lookup
+            ),
+        ),
+    )
+    # A mapped scope must follow the normal persistence path before any bulk write.
+    assert (
+        _persist_workbench_occurrences_bulk_insert(
+            session=cast(Session, SimpleNamespace()),
+            project_id=uuid.uuid4(),
+            run_id=uuid.uuid4(),
+            occurrences=[occurrence] * 1000,
+            analysis_result=analysis,
+        )
+        is None
+    )
+    assert not lookups
+    saved_decision, saved_input = _decision_and_input_for_occurrence(analysis, occurrence)
+    assert saved_decision is decision
+    assert saved_input is evaluation_input
+    assert len(lookups) == 1
 
 
 def test_observation_identity_includes_source_record_source_id_and_cve_alias() -> None:

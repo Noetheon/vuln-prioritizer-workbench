@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 from typing import cast
 
@@ -142,6 +143,43 @@ def test_graph_recomputes_scores_per_final_scope_and_ranks_globally() -> None:
         graph.scope_index()[ScopeKey.from_occurrence(occurrences[0])].decision
         == by_target["image:web"]
     )
+
+
+@pytest.mark.parametrize("mapped", [False, True])
+def test_mapping_index_matches_scoped_decisions(mapped: bool) -> None:
+    occurrences = _asset_occurrences()
+    baseline = _baseline(occurrences).model_copy(update={"attack_mapped": mapped})
+    graph = build_scoped_decision_graph(
+        findings_by_cve={CVE_ID: baseline},
+        occurrences=occurrences,
+        context=_context(),
+    )
+    assert graph.has_attack_mappings is mapped
+    assert graph.has_attack_mappings == any(
+        item.decision.attack_context.mapped for item in graph.scoped_decisions
+    )
+
+
+def test_lazy_decisions_reject_truncated_trailing_and_oversized_data(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    occurrences = _asset_occurrences()
+    graph = build_scoped_decision_graph(
+        findings_by_cve={CVE_ID: _baseline(occurrences)},
+        occurrences=occurrences,
+        context=_context(),
+    )
+    stored = graph._stored_decisions[0]
+    for invalid in (stored.payload[:-1], stored.payload + b"trailing", b"invalid"):
+        with pytest.raises(ValueError, match="corrupt"):
+            replace(stored, payload=invalid).materialize()
+
+    size = len(stored.materialize().model_dump_json().encode())
+    monkeypatch.setattr("app.decision_core.decision_graph._MAX_SCOPED_DECISION_BYTES", size)
+    assert stored.materialize() == graph.scoped_decisions[0]
+    monkeypatch.setattr("app.decision_core.decision_graph._MAX_SCOPED_DECISION_BYTES", size - 1)
+    with pytest.raises(ValueError, match="size limit"):
+        stored.materialize()
 
 
 def test_global_scope_ranking_keeps_established_context_tie_breakers() -> None:

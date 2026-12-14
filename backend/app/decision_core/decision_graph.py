@@ -144,6 +144,7 @@ class _StoredScopedDecision:
     scope_key: ScopeKey
     priority_label: str
     operational_rank: int
+    attack_mapped: bool
     suppressed_by_vex: bool
     under_investigation: bool
     waived: bool
@@ -165,12 +166,14 @@ class _StoredScopedDecision:
             scope_key=item.scope_key,
             priority_label=item.decision.priority_label,
             operational_rank=item.decision.operational_rank,
+            attack_mapped=item.decision.attack_context.mapped,
             suppressed_by_vex=item.decision.suppressed_by_vex,
             under_investigation=item.decision.under_investigation,
             waived=item.decision.waived,
             waiver_status=item.decision.waiver_status,
             sort_key=sort_key,
-            payload=zlib.compress(raw, level=6),
+            # This store lives only for the current import. Favor fast compression.
+            payload=zlib.compress(raw, level=zlib.Z_BEST_SPEED),
         )
 
     def materialize(self) -> ScopedFindingDecision:
@@ -181,10 +184,9 @@ class _StoredScopedDecision:
             raw = decompressor.decompress(self.payload, limit)
             if decompressor.unconsumed_tail or len(raw) >= limit:
                 raise ValueError("Compressed scoped decision exceeds its size limit.")
-            raw += decompressor.flush(limit - len(raw))
         except zlib.error as exc:
             raise ValueError("Compressed scoped decision is corrupt.") from exc
-        if len(raw) >= limit or not decompressor.eof or decompressor.unused_data:
+        if not decompressor.eof or decompressor.unused_data:
             raise ValueError("Compressed scoped decision is corrupt or truncated.")
         return ScopedFindingDecision.model_validate_json(raw)
 
@@ -274,6 +276,11 @@ class DecisionGraph:
     def decision_count(self) -> int:
         """Return the number of final finding scopes without materialization."""
         return len(self._stored_decisions)
+
+    @property
+    def has_attack_mappings(self) -> bool:
+        """Check bulk import eligibility without decompressing every scoped decision."""
+        return any(item.attack_mapped for item in self._stored_decisions)
 
     @property
     def suppressed_by_vex_count(self) -> int:
