@@ -22,6 +22,15 @@ def test_osv_auto_detection_and_source_context() -> None:
     assert row.fix_versions == ["1.2.0"]
 
 
+def test_osv_registry_preserves_package_and_fix_context() -> None:
+    (row,) = build_importer_registry().parse("osv-json", REPORT.read_bytes(), filename=REPORT.name)
+    assert row.source == "osv-json"
+    assert row.cve_id == "CVE-2024-12345"
+    assert (row.component_name, row.component_version) == ("demo-lib", "1.0.0")
+    assert row.fix_version == "1.2.0"
+    assert (row.target_kind, row.target_ref) == ("lockfile", "requirements.txt")
+
+
 def test_osv_aliases_and_package_specific_fixes(tmp_path: Path) -> None:
     report = json.loads(REPORT.read_text())
     package = report["results"][0]["packages"][0]
