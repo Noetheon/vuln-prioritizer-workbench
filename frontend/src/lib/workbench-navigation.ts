@@ -35,34 +35,25 @@ export type NavigationGroup = {
   label: string
 }
 
-// In the order of the work: set up, triage, govern, report, then the system.
+// Keep the remediation queue next to the project overview.
 export const workbenchNavigationGroups: readonly NavigationGroup[] = [
   {
-    label: "Start",
-    items: [{ label: "Overview", icon: LayoutDashboard, to: "/" }],
-  },
-  {
-    label: "Prepare",
+    label: "Workspace",
     items: [
-      { label: "Projects", icon: FolderKanban, to: "/projects" },
-      { label: "Imports", icon: FileInput, to: "/imports" },
+      { label: "Overview", icon: LayoutDashboard, to: "/" },
+      { label: "Triage", icon: ListChecks, to: "/triage" },
       { label: "Assets", icon: ShieldCheck, to: "/assets" },
+      { label: "Imports", icon: FileInput, to: "/imports" },
+      { label: "Projects", icon: FolderKanban, to: "/projects" },
     ],
   },
   {
-    label: "Operate",
-    items: [{ label: "Triage", icon: ListChecks, to: "/triage" }],
-  },
-  {
-    label: "Govern",
+    label: "Governance",
     items: [
       { label: "Risk Acceptance", icon: FileCheck2, to: "/risk-acceptance" },
       { label: "Priority Policy", icon: SlidersHorizontal, to: "/policy" },
+      { label: "Evidence Center", icon: FileArchive, to: "/evidence" },
     ],
-  },
-  {
-    label: "Report",
-    items: [{ label: "Evidence Center", icon: FileArchive, to: "/evidence" }],
   },
   {
     label: "System",

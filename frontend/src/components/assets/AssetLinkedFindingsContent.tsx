@@ -15,16 +15,18 @@ import {
   VpwStatusBanner,
   VpwTableCard,
 } from "../vpw"
-import { assetFindingsHref, findingAssetLabel } from "./asset-model"
+import { assetFindingsHref } from "./asset-model"
 
 export function AssetLinkedFindingsContent({
   assetFindings,
   assetFindingsError,
   assetFindingsLoading,
+  onRefresh,
   selectedAsset,
 }: {
   assetFindings: FindingPublic[]
   assetFindingsError: string
+  onRefresh: () => void
   assetFindingsLoading: boolean
   selectedAsset: AssetPublic
 }) {
@@ -38,7 +40,7 @@ export function AssetLinkedFindingsContent({
     {
       cell: (finding) => (
         <Link
-          className="font-mono text-sm font-semibold text-[var(--vpw-blue)] hover:underline"
+          className="font-mono text-sm font-semibold text-[var(--vpw-text-primary)] underline underline-offset-4"
           params={{ findingId: finding.id }}
           search={selectedProjectRouteSearch(finding.project_id)}
           to="/findings/$findingId"
@@ -56,11 +58,6 @@ export function AssetLinkedFindingsContent({
       id: "component",
     },
     {
-      cell: (finding) => findingAssetLabel(finding),
-      header: "Asset",
-      id: "asset",
-    },
-    {
       cell: (finding) => (
         <StatusLozenge
           label={labelize(finding.status)}
@@ -73,24 +70,52 @@ export function AssetLinkedFindingsContent({
     },
   ]
 
+  const countMismatch =
+    selectedAsset.finding_count != null &&
+    selectedAsset.finding_count !== assetFindings.length
   return (
     <VpwTableCard
       actions={
-        <Button asChild variant="outline">
-          <a href={assetFindingsHref(selectedAsset)}>Open findings</a>
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {assetFindingsError || countMismatch ? (
+            <Button
+              type="button"
+              disabled={assetFindingsLoading}
+              onClick={onRefresh}
+            >
+              Refresh inventory and findings
+            </Button>
+          ) : null}
+          <Button asChild variant="outline">
+            <a href={assetFindingsHref(selectedAsset)}>Open findings</a>
+          </Button>
+        </div>
       }
-      description="Findings returned by the existing project findings API for this asset."
-      eyebrow="Linked findings"
-      title="Findings for asset"
+      title={
+        assetFindingsLoading
+          ? "Loading findings…"
+          : assetFindingsError
+            ? "Linked findings"
+            : `${assetFindings.length} linked ${assetFindings.length === 1 ? "finding" : "findings"}`
+      }
     >
       {assetFindingsError ? (
         <VpwStatusBanner title="Asset findings unavailable" tone="critical">
           {assetFindingsError}
+          {assetFindings.length ? " Showing previous results." : ""}
         </VpwStatusBanner>
       ) : null}
       {assetFindingsLoading ? <VpwSkeletonStack rows={4} /> : null}
-      {!assetFindingsLoading && assetFindings.length === 0 ? (
+      {!assetFindingsLoading && !assetFindingsError && countMismatch ? (
+        <VpwStatusBanner title="Inventory count differs" tone="warning">
+          Inventory count {selectedAsset.finding_count} · records returned{" "}
+          {assetFindings.length}. Refresh to check both counts.
+        </VpwStatusBanner>
+      ) : null}
+      {!assetFindingsLoading &&
+      !assetFindingsError &&
+      !countMismatch &&
+      assetFindings.length === 0 ? (
         <VpwEmptyState
           description="Import occurrence data that references this asset."
           icon={<Database aria-hidden="true" />}
@@ -104,7 +129,7 @@ export function AssetLinkedFindingsContent({
           data={assetFindings}
           density="compact"
           getRowKey={(finding) => finding.id}
-          minWidth="760px"
+          minWidth="560px"
         />
       ) : null}
     </VpwTableCard>

@@ -41,34 +41,34 @@ If `pip-audit`, npm, or advisory data is unavailable, record that as a release-c
 
 ## Demo Steps
 
-1. Open the Workbench dashboard.
+1. Open **Overview**.
 2. Select **Load demo workspace**, or use the URL opened by
-   `bash scripts/launch-workbench.sh demo`. This seeds the deterministic Online
-   Shop workspace through normal import and report services.
-3. Confirm the dashboard shows 32 findings, 21 assets, 7 reports, 4 waivers,
-   high EPSS signals, KEV-backed exposure, top services, recent runs, and
-   locked provider replay status.
-4. Open **Findings** and apply filters for `Critical`, `High`, `KEV`, owner,
-   service, status, and CVE search.
-5. Open a mapped critical finding such as Log4Shell and show `Why this
-   priority?`, EPSS, CVSS, KEV, component, asset, owner, evidence, and TTP
-   context.
-6. Open an unmapped XZ finding and show that unmapped CVEs remain unmapped; no
-   ATT&CK inference is generated.
-7. Open **Assets** and show service, owner, environment, exposure, and linked
-   findings.
-8. Open **Risk Acceptance** and show active, expiring-soon, and review-due
-   accepted-risk records.
-9. Open **Providers** and show NVD, EPSS, and KEV status, cache age, snapshot
-   mode, and provider data-quality notes. State that locked replay means
-   reproducible, not automatically fresh.
-10. Open **Evidence Center** and show technical Markdown, Executive HTML,
-    `analysis-result.v2.json`, findings CSV, SARIF, ATT&CK Navigator layer, and
-    Evidence ZIP. State that reports are rendered from the typed
-    Decision/Evidence Kernel v2 records created by the import.
-11. Download the Evidence ZIP and verify the manifest through the report API.
-12. Open **Settings** and confirm local workspace access, runtime health,
-    provider status, and diagnostics are visible without exposing secrets.
+   `bash scripts/launch-workbench.sh demo`. The application creates the
+   Online Shop Demo Workspace using the standard import and report services.
+3. Confirm that **Overview** shows 32 total findings. Compare the total
+   with the open count in **Triage**. Accepted and closed findings are
+   excluded from open work.
+4. In **Triage**, filter by priority, KEV, owner, service, or status.
+   Reset the filters before searching for a CVE.
+5. Open `CVE-2021-44228` and review the priority, EPSS, CVSS, KEV status,
+   component, asset, owner, and evidence. Select **ATT&CK / TTP** to inspect
+   the curated mapping.
+6. Open an unmapped XZ finding and confirm that the Workbench leaves its
+   ATT&CK mapping empty.
+7. Open **Assets** and check the service, owner, environment, exposure,
+   and linked findings for an asset.
+8. Open **Risk Acceptance** and compare active decisions, upcoming expirations,
+   and reviews due. A single decision can cover multiple findings.
+9. Open **Data Sources** to check NVD, EPSS, and KEV status, cache age,
+   snapshot mode, and data quality. A locked snapshot makes the demo
+   reproducible even after the snapshot becomes stale.
+10. Open **Evidence Center** and select the demo import run. Inspect the
+    Markdown, HTML, `analysis-result.v2.json`, CSV, SARIF, ATT&CK Navigator,
+    and Evidence ZIP artifacts generated from that run.
+11. Download the Evidence ZIP and select **Verify bundle** to check its
+    manifest.
+12. Open **Workspace Settings** to check local access, runtime health, and
+    diagnostics. Keep secrets out of screenshots and exports.
 
 ## Readiness Checks
 

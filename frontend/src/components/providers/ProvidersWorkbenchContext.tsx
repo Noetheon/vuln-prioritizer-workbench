@@ -1,14 +1,12 @@
 import { Link } from "@/lib/router"
 import {
   Activity,
-  AlertTriangle,
   Database,
   FileCheck2,
   FileText,
   LockKeyhole,
   Signal,
 } from "lucide-react"
-import type { ReactNode } from "react"
 import type { ProviderStatusPublic } from "@/api-client"
 import { Button } from "@/components/ui/button"
 import {
@@ -34,7 +32,6 @@ import {
   providerHealthTone,
   type ProvidersWorkbenchProps,
   snapshotModeLabel,
-  warningSummary,
 } from "./providers-workbench-model"
 
 type ProviderStatusAlertsProps = Pick<
@@ -44,28 +41,6 @@ type ProviderStatusAlertsProps = Pick<
   providerStatus: ProviderStatusPublic | null
 }
 
-function ProviderContextItem({
-  detail,
-  icon,
-  label,
-  tone,
-  value,
-}: {
-  detail: string
-  icon: ReactNode
-  label: string
-  tone: VpwCompactTone
-  value: string
-}): MetricStripMetric {
-  return {
-    description: detail,
-    icon,
-    label,
-    tone,
-    value,
-  }
-}
-
 export function ProvidersContext({
   onRefreshProviderStatus,
   providerStatus,
@@ -73,63 +48,53 @@ export function ProvidersContext({
   selectedProjectId,
 }: ProvidersWorkbenchProps) {
   const evidenceReadiness = evidenceReadinessLabel(providerStatus)
+  const refreshHelp = providerStatus?.snapshot.locked_provider_data
+    ? "Checks the locked snapshot without changing replay data."
+    : "Checks stored data without updating the sources."
   const projectSearch = selectedProjectRouteSearch(selectedProjectId)
-  const warningCount = providerStatus?.warnings?.length ?? 0
   const snapshotTone: VpwCompactTone = providerStatus?.snapshot
     .locked_provider_data
     ? "support"
     : "info"
   const metrics: MetricStripMetric[] = [
-    ProviderContextItem({
-      detail: "Provider signals for prioritization",
+    {
       icon: <Signal aria-hidden="true" />,
       label: "Provider health",
       tone: providerHealthTone(providerStatus),
       value: providerHealthLabel(providerStatus),
-    }),
-    ProviderContextItem({
-      detail: "Stored cache age and sync state",
+    },
+    {
       icon: <Database aria-hidden="true" />,
       label: "Freshness",
       tone: providerFreshnessTone(providerStatus),
       value: providerFreshnessLabel(providerStatus),
-    }),
-    ProviderContextItem({
-      detail: "Replay behavior for reports",
+    },
+    {
       icon: <LockKeyhole aria-hidden="true" />,
       label: "Snapshot",
       tone: snapshotTone,
       value: snapshotModeLabel(providerStatus),
-    }),
-    ProviderContextItem({
-      detail: "Report artifact metadata",
+    },
+    {
       icon: <FileCheck2 aria-hidden="true" />,
       label: "Evidence readiness",
       tone: evidenceReadinessCardTone(providerStatus),
       value: evidenceReadiness,
-    }),
-    ProviderContextItem({
-      detail: "Source warnings and update errors",
-      icon: <AlertTriangle aria-hidden="true" />,
-      label: "Warnings",
-      tone: providerStatus?.last_error
-        ? "critical"
-        : warningCount > 0
-          ? "warning"
-          : "success",
-      value: warningSummary(providerStatus),
-    }),
+    },
   ]
 
   return (
     <VpwSection>
       <VpwCommandPanel
+        variant="summary"
         className="providers-context-panel"
         actions={
           <VpwToolbar label="Provider actions" variant="plain">
             <VpwToolbarGroup>
               <Button
                 aria-busy={providerStatusLoading}
+                aria-description={refreshHelp}
+                title={refreshHelp}
                 disabled={providerStatusLoading}
                 onClick={onRefreshProviderStatus}
                 type="button"
@@ -146,13 +111,16 @@ export function ProvidersContext({
             </VpwToolbarGroup>
           </VpwToolbar>
         }
-        description="Monitor vulnerability intelligence sources, provider snapshot freshness, and evidence data quality."
-        eyebrow="Data source trust"
         title="Provider status"
       >
         <MetricStrip
           className="providers-context-strip"
-          metrics={metrics}
+          metrics={
+            providerHealthLabel(providerStatus) ===
+            providerFreshnessLabel(providerStatus)
+              ? metrics.slice(1)
+              : metrics
+          }
           minCardWidth="13rem"
         />
       </VpwCommandPanel>
@@ -178,10 +146,14 @@ function providerStatusSummary(
   switch (providerDataState(providerStatus)) {
     case "stale": {
       const warning =
-        warnings.find((item) => item.startsWith("Provider data is older than")) ??
-        null
+        warnings.find((item) =>
+          item.startsWith("Provider data is older than"),
+        ) ?? null
       return {
-        body: `${warning ?? "Provider data is older than the freshness threshold."} Prioritization continues with the data on hand.`,
+        body: providerStatus.snapshot.locked_provider_data
+          ? `${warning?.split(". ")[0] ?? "The provider data is stale"}. This replay uses a locked snapshot. Check source timestamps before relying on the recorded priorities.`
+          : (warning ??
+            "Provider data is older than the freshness threshold. Import again or update the affected sources."),
         consumedWarning: warning,
         title: "Provider data is stale",
         tone: "warning",
@@ -221,7 +193,7 @@ export function ProviderStatusAlerts({
   const summary = providerStatusError
     ? null
     : providerStatusSummary(providerStatus)
-  const providerWarnings = (providerStatus?.warnings ?? []).filter(
+  const providerWarnings = [...new Set(providerStatus?.warnings ?? [])].filter(
     (warning) => warning !== summary?.consumedWarning,
   )
 
@@ -240,13 +212,18 @@ export function ProviderStatusAlerts({
       ) : null}
 
       {summary ? (
-        <VpwStatusBanner title={summary.title} tone={summary.tone}>
+        <VpwStatusBanner inline title={summary.title} tone={summary.tone}>
           {summary.body}
         </VpwStatusBanner>
       ) : null}
 
       {providerWarnings.map((warning) => (
-        <VpwStatusBanner key={warning} title="Provider warning" tone="warning">
+        <VpwStatusBanner
+          inline
+          key={warning}
+          title="Provider warning"
+          tone="warning"
+        >
           {warning}
         </VpwStatusBanner>
       ))}

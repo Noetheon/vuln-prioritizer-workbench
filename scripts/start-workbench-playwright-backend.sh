@@ -22,6 +22,9 @@ fi
 export SQLALCHEMY_DATABASE_URI="sqlite:///$db_path"
 export REPORT_DIR="$report_dir"
 export PROVIDER_SNAPSHOT_DIR="$repo_root/data"
+# Keep the fixture's freshness independent of earlier imports and other test servers.
+provider_cache="$(mktemp -d "$repo_root/build/playwright-provider-cache.XXXXXXXX")"
+export PROVIDER_CACHE_DIR="$provider_cache"
 export DEMO_PROVIDER_SNAPSHOT_ENABLED=true
 export DEMO_WORKSPACE_ENABLED=true
 export RATE_LIMIT_ENABLED=false
@@ -41,6 +44,7 @@ worker_pid="$!"
 cleanup() {
   kill "$worker_pid" 2>/dev/null || true
   wait "$worker_pid" 2>/dev/null || true
+  rm -rf -- "$provider_cache"
 }
 trap cleanup EXIT INT TERM
 

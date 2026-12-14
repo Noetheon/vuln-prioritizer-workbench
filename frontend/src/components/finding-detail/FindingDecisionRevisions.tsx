@@ -26,13 +26,7 @@ export function FindingDecisionRevisions({ findingId }: { findingId: string }) {
       aria-label="Decision revisions"
       className="grid min-w-0 grid-cols-1 gap-4"
     >
-      <div>
-        <h3 className="font-semibold">Decision revisions</h3>
-        <p className="mt-1 text-sm text-[var(--vpw-text-secondary)]">
-          Evaluation time records when a decision was calculated. Observation
-          time records when its scanner evidence was last seen.
-        </p>
-      </div>
+      <h3 className="font-semibold">Decision revisions</h3>
       {revisions.isPending ? (
         <p role="status">Loading decision revisions…</p>
       ) : null}

@@ -1,8 +1,14 @@
+import { FindingQuickViewButton } from "./FindingQuickViewButton"
+import { FindingCveLink } from "./FindingCveLink"
 import { Link } from "@/lib/router"
-import { ExternalLink, Eye } from "lucide-react"
+import { ExternalLink } from "lucide-react"
 import type { FindingPublic } from "@/api-client"
 import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
+import {
+  type FindingsTableSelection,
+  SelectFinding,
+  SelectFindingsPage,
+} from "./FindingsSelection"
 import {
   Tooltip,
   TooltipContent,
@@ -18,17 +24,13 @@ import {
   type VpwDataTableColumn,
   type VpwDataTableSort,
 } from "@/components/vpw"
-import { VpwTableSortButton } from "@/components/vpw/VpwDataTableHeaderContent"
 import { formatDate } from "@/lib/date-format"
 import { isActionableFinding } from "@/lib/finding-queue-labels"
-import type { SelectAllState } from "@/lib/finding-bulk-selection"
 import { formatLabel as labelize } from "@/lib/ui-copy"
 import {
   assetLabel,
   componentLabel,
   findingActionLabel,
-  findingWhyNow,
-  findingWhyNowCompact,
   formatDateTime,
   findingSlaLabel,
   ownerLabel,
@@ -38,13 +40,6 @@ import {
 import type { FindingsUrlSearch } from "./findings-search-state"
 import { SlaDueBadge } from "./SlaDueBadge"
 import type { FindingsDirection, QueueSort } from "./remediation-queue-model"
-
-export type FindingsTableSelection = {
-  allState: SelectAllState
-  isSelected: (findingId: string) => boolean
-  onToggle: (findingId: string, checked: boolean) => void
-  onToggleAll: (checked: boolean) => void
-}
 
 type BuildFindingsColumnsOptions = {
   findingDirection: FindingsDirection
@@ -60,25 +55,13 @@ function selectionColumn(
 ): VpwDataTableColumn<FindingPublic> {
   return {
     id: "select",
-    header: (
-      <Checkbox
-        aria-label="Select all findings on this page"
-        checked={selection.allState}
-        onCheckedChange={(checked) => selection.onToggleAll(checked === true)}
-      />
-    ),
+    header: <SelectFindingsPage selection={selection} />,
     cell: (finding) => (
-      <Checkbox
-        aria-label={`Select ${findingActionLabel(finding)}`}
-        checked={selection.isSelected(finding.id)}
-        onCheckedChange={(checked) =>
-          selection.onToggle(finding.id, checked === true)
-        }
-      />
+      <SelectFinding selection={selection} finding={finding} />
     ),
-    className: "w-[2.75rem] px-2",
-    headerClassName: "w-[2.75rem] px-2",
-    width: "2.75rem",
+    className: "px-2",
+    headerClassName: "px-2",
+    width: "2rem",
   }
 }
 
@@ -96,73 +79,63 @@ export function buildFindingsDataTableColumns({
     label,
     onSort: () => onSort(sort),
   })
-  const ariaSort = (...sorts: QueueSort[]) =>
-    sorts
-      .map((sort) => sortAriaState(findingDirection, queueSort, sort))
-      .find(Boolean)
+  const ariaSort = (sort: QueueSort) =>
+    sortAriaState(findingDirection, queueSort, sort)
 
-  // Eight columns fit a 1,280 px laptop screen: priority and score share a
-  // cell, "why now" sits under the finding, and the owner under the asset.
   return [
     ...(selection ? [selectionColumn(selection)] : []),
     {
       id: "priority",
-      header: (
-        <div className="finding-sort-pair">
-          <VpwTableSortButton sort={sortable("priority", "Priority")}>
-            Priority
-          </VpwTableSortButton>
-          <VpwTableSortButton sort={sortable("score", "Score")}>
-            Score
-          </VpwTableSortButton>
-        </div>
-      ),
-      ariaSort: ariaSort("priority", "score"),
+      header: "Priority",
+      sort: sortable("priority", "Priority"),
+      ariaSort: ariaSort("priority"),
       cell: (finding) => <FindingPriorityCell finding={finding} />,
-      width: "6.75rem",
+      width: "clamp(5.25rem,9cqi,9rem)",
+    },
+    {
+      id: "score",
+      header: "Score",
+      sort: sortable("score", "Score"),
+      ariaSort: ariaSort("score"),
+      cell: (finding) =>
+        isActionableFinding(finding) ? (
+          <RiskScoreBadge density="compact" value={finding.risk_score} />
+        ) : (
+          "—"
+        ),
+      width: "clamp(4rem,8cqi - .875rem,7rem)",
     },
     {
       id: "finding",
-      header: (
-        <div className="finding-sort-pair">
-          <VpwTableSortButton sort={sortable("cve", "Finding")}>
-            Finding
-          </VpwTableSortButton>
-          <VpwTableSortButton sort={sortable("component", "Component")}>
-            Component
-          </VpwTableSortButton>
+      header: "Finding",
+      sort: sortable("cve", "Finding"),
+      ariaSort: ariaSort("cve"),
+      cell: (finding) => (
+        <div className="finding-primary-cell">
+          <FindingCveLink finding={finding} search={findingSearch} />
         </div>
       ),
-      ariaSort: ariaSort("cve", "component"),
-      cell: (finding) => {
-        const actionLabel = findingActionLabel(finding)
-        const whyNow = findingWhyNow(finding)
-        return (
-          <div className="finding-primary-cell">
-            <Link
-              className="finding-cve-link"
-              params={{ findingId: finding.id }}
-              search={findingSearch}
-              title={`Open finding ${actionLabel}`}
-              to="/findings/$findingId"
-            >
-              {finding.cve_id}
-            </Link>
-            <strong
-              className="finding-component-name"
-              title={finding.component_purl ?? componentLabel(finding)}
-            >
-              {componentLabel(finding)}
-            </strong>
-            {isActionableFinding(finding) ? (
-              <span className="finding-why-now" title={whyNow}>
-                {findingWhyNowCompact(finding)}
-              </span>
-            ) : null}
-          </div>
-        )
-      },
       className: "min-w-0",
+    },
+    {
+      id: "component",
+      header: "Component",
+      sort: sortable("component", "Component"),
+      ariaSort: ariaSort("component"),
+      cell: (finding) => (
+        <div
+          className="finding-component-name"
+          title={finding.component_purl ?? componentLabel(finding)}
+        >
+          <strong>{finding.component_name || componentLabel(finding)}</strong>
+          {finding.component_name && finding.component_version ? (
+            <span className="remediation-subtext block">
+              {finding.component_version}
+            </span>
+          ) : null}
+        </div>
+      ),
+      width: "clamp(6.25rem,20cqi - 5.25rem,17cqi)",
     },
     {
       id: "asset",
@@ -197,8 +170,8 @@ export function buildFindingsDataTableColumns({
         </div>
       ),
       className: "min-w-0",
-      sort: sortable("owner", "Owner"),
-      width: "19%",
+      sort: sortable("owner", "Asset / Owner"),
+      width: "clamp(8.625rem,30cqi - 9rem,20cqi)",
     },
     {
       id: "signals",
@@ -214,12 +187,14 @@ export function buildFindingsDataTableColumns({
           finding.cvss_base_score !== undefined ? (
             <SignalChip kind="cvss" value={finding.cvss_base_score} />
           ) : null}
-          {finding.attack_mapped ? <SignalChip kind="attack" /> : null}
+          {finding.attack_mapped ? (
+            <SignalChip overflow="wrap" kind="attack" />
+          ) : null}
           {finding.suppressed_by_vex ? <SignalChip kind="vex" /> : null}
         </VpwSignalCluster>
       ),
       sort: sortable("epss", "Signals"),
-      width: "7.25rem",
+      width: "clamp(6.625rem,14cqi - 2.5rem,16rem)",
     },
     {
       id: "status",
@@ -227,7 +202,7 @@ export function buildFindingsDataTableColumns({
       ariaSort: ariaSort("status"),
       cell: (finding) => <FindingStatusCell finding={finding} />,
       sort: sortable("status", "Status / SLA"),
-      width: "11.5rem",
+      width: "clamp(8.75rem,15cqi,18rem)",
     },
     {
       id: "view",
@@ -236,21 +211,10 @@ export function buildFindingsDataTableColumns({
         const actionLabel = findingActionLabel(finding)
         return (
           <div className="vpw-table-actions">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  aria-label={`Quick view ${actionLabel}`}
-                  className="vpw-table-action-button finding-view-action"
-                  onClick={() => onOpenSheet(finding)}
-                  size="icon-sm"
-                  type="button"
-                  variant="outline"
-                >
-                  <Eye aria-hidden="true" size={16} />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="left">Open drawer</TooltipContent>
-            </Tooltip>
+            <FindingQuickViewButton
+              finding={finding}
+              onOpenSheet={onOpenSheet}
+            />
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
@@ -279,12 +243,12 @@ export function buildFindingsDataTableColumns({
       className: "finding-actions-column px-2 text-right",
       headerClassName:
         "finding-actions-column finding-actions-header px-2 text-right",
-      width: "5.25rem",
+      width: "clamp(5rem,8cqi,6.25rem)",
     },
   ]
 }
 
-/** Priority and score for open work; closed findings are no longer ranked. */
+/** Priority for open work; closed findings are no longer ranked. */
 function FindingPriorityCell({ finding }: { finding: FindingPublic }) {
   if (!isActionableFinding(finding)) {
     return (
@@ -299,7 +263,6 @@ function FindingPriorityCell({ finding }: { finding: FindingPublic }) {
   return (
     <div className="finding-priority-cell">
       <RiskBadge density="compact" level={finding.priority} />
-      <RiskScoreBadge density="compact" value={finding.risk_score} />
     </div>
   )
 }

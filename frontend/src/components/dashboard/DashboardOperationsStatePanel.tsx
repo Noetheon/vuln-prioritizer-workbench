@@ -9,7 +9,6 @@ import {
   type VpwBadgeTone,
   VpwSurface,
   VpwSurfaceBody,
-  VpwSurfaceDescription,
   VpwSurfaceHeader,
   VpwSurfaceTitle,
 } from "@/components/vpw"
@@ -44,9 +43,6 @@ export function DashboardOperationsStatePanel({
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <VpwSurfaceTitle>Operations State</VpwSurfaceTitle>
-            <VpwSurfaceDescription className="mt-1 text-xs">
-              Provider recency and run evidence for the selected project.
-            </VpwSurfaceDescription>
           </div>
           <VpwBadge
             className="min-w-fit shrink-0"

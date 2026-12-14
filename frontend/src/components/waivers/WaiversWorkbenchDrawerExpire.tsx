@@ -1,12 +1,8 @@
-import { AlertTriangle, ShieldAlert } from "lucide-react"
+import { ShieldAlert } from "lucide-react"
 
 import type { WaiverPublic } from "@/api-client"
 import { Button } from "@/components/ui/button"
-import {
-  VpwPanel,
-  VpwSectionHeader,
-  VpwStatusBanner,
-} from "@/components/vpw"
+import { VpwPanel, VpwSectionHeader, VpwStatusBanner } from "@/components/vpw"
 import {
   type WaiversWorkbenchProps,
   waiverScopeLabel,
@@ -25,18 +21,10 @@ export function WaiverExpireContent({
 }) {
   return (
     <VpwPanel className="flex flex-col gap-4 p-5">
-      <VpwSectionHeader
-        description="This ends the active accepted-risk state while keeping the historical decision visible."
-        eyebrow="Expire acceptance"
-        title={waiverScopeLabel(waiver)}
-      />
-      <VpwStatusBanner title="Expire accepted-risk decision?" tone="critical">
-        <span className="flex items-start gap-2">
-          <AlertTriangle aria-hidden="true" className="mt-0.5 size-4" />
-          Expire accepted-risk decision? This will end the accepted-risk state
-          for matching findings, but the historical decision record remains
-          visible.
-        </span>
+      <VpwSectionHeader title={waiverScopeLabel(waiver)} />
+      <VpwStatusBanner inline title="Effect of expiry" tone="critical">
+        Matching findings lose their accepted-risk status. The decision stays in
+        the history.
       </VpwStatusBanner>
       <div className="flex flex-wrap gap-2">
         <Button

@@ -30,6 +30,7 @@ export function ImportsWorkbench(props: ImportsWorkbenchProps) {
       selectedRun={props.selectedRun}
       selectedRunId={props.selectedRunId}
       selectedRunSummary={props.selectedRunSummary}
+      supportedFormats={props.supportedFormats}
     />
   )
 

@@ -1,3 +1,4 @@
+import { runFileLabel } from "../../lib/run-source.ts"
 import type { AnalysisRunPublic } from "../../api-client"
 import { formatReportDateTime } from "../../lib/report-format.ts"
 
@@ -19,31 +20,7 @@ export type ReportRunScope = {
   tone: "info" | "warning"
 }
 
-function objectRecord(value: unknown): Record<string, unknown> {
-  return typeof value === "object" && value !== null
-    ? (value as Record<string, unknown>)
-    : {}
-}
-
-function stringRecordValue(record: Record<string, unknown>, key: string) {
-  const value = record[key]
-  return typeof value === "string" && value.trim() ? value : null
-}
-
-export function runFileLabel(run: AnalysisRunPublic): string {
-  const inputUpload = objectRecord(run.uploads?.input)
-  const uploadFilename =
-    stringRecordValue(inputUpload, "original_filename") ??
-    stringRecordValue(inputUpload, "stored_filename") ??
-    stringRecordValue(inputUpload, "filename")
-  if (run.filename ?? uploadFilename) {
-    return (run.filename ?? uploadFilename) as string
-  }
-  if (isProjectStateRun(run)) {
-    return "Project state"
-  }
-  return isReevaluationRun(run) ? "Re-evaluation" : `${run.input_type} upload`
-}
+export { runFileLabel }
 
 /** Name the run a report covers: its file, "Project state", or a short id. */
 export function reportRunName(
@@ -79,7 +56,9 @@ export function latestImportRunId(runs: readonly AnalysisRunPublic[]) {
   return (
     runs.find(
       (run) =>
-        isReportableRun(run) && !isReevaluationRun(run) && !isProjectStateRun(run),
+        isReportableRun(run) &&
+        !isReevaluationRun(run) &&
+        !isProjectStateRun(run),
     )?.id ?? ""
   )
 }
@@ -130,7 +109,8 @@ export function reportRunOptionLabelForRuns(
 ) {
   const base = reportRunOptionLabel(run)
   const duplicateCount = runs.reduce(
-    (count, candidate) => count + (reportRunOptionLabel(candidate) === base ? 1 : 0),
+    (count, candidate) =>
+      count + (reportRunOptionLabel(candidate) === base ? 1 : 0),
     0,
   )
   return duplicateCount > 1 ? `${base} · ${run.id.slice(0, 8)}` : base
@@ -142,9 +122,14 @@ export function currentProjectStateScope(
   const findings =
     findingCount === null || findingCount === undefined
       ? "all findings"
-      : `all ${findingCount} finding${findingCount === 1 ? "" : "s"}`
+      : findingCount === 1
+        ? "the only finding"
+        : `all ${findingCount} findings`
   return {
-    message: `Reports cover ${findings} of the project with their current status and priority. Generating a report records this state, so later changes do not alter it.`,
+    message:
+      findingCount === 0
+        ? "There are no findings in the current project."
+        : `Reports capture the current status and priority of ${findings}. Later changes leave saved reports intact.`,
     title: "Current project state",
     tone: "info",
   }

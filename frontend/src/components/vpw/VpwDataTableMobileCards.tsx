@@ -7,12 +7,14 @@ export function VpwDataTableMobileCards<TData>({
   columns,
   data,
   getRowKey,
+  paired,
 }: {
   ariaLabel?: string
   caption?: string
   columns: readonly VpwDataTableColumn<TData>[]
   data: readonly TData[]
   getRowKey: (row: TData, index: number) => string
+  paired: boolean
 }) {
   const [primaryColumn, ...detailColumns] = columns
 
@@ -20,6 +22,7 @@ export function VpwDataTableMobileCards<TData>({
     <section
       aria-label={`${ariaLabel ?? caption ?? "Data table"} cards`}
       className="vpw-table-mobile-cards"
+      data-layout={paired ? "paired" : "stacked"}
     >
       {data.length > 0 ? (
         <div className="vpw-table-mobile-card-list">
@@ -42,6 +45,8 @@ export function VpwDataTableMobileCards<TData>({
                         ? "vpw-table-mobile-card__row--actions"
                         : undefined,
                     )}
+                    data-column={column.id}
+                    data-full-width={column.mobileFullWidth || undefined}
                     key={column.id}
                   >
                     <span className="vpw-table-mobile-card__label">

@@ -135,7 +135,6 @@ export function EvidenceCenter({
         historyReportsLoading={historyReportsLoading}
         onCreateReport={onCreateReport}
         onDownloadReport={onDownloadReport}
-        onOpenGenerateDrawer={() => setGenerateDrawerOpen(true)}
         onVerifyReport={onVerifyReport}
         projectRuns={projectRuns}
         projectSummary={projectSummary}

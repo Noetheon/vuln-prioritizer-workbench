@@ -12,6 +12,8 @@ export type AssetRegisterFilters = {
   query: string
   rescore: AssetRescoreFilter
   service: string
+  // null means all groups, empty string means no assigned service.
+  serviceGroup: string | null
 }
 
 export const defaultAssetFilters: AssetRegisterFilters = {
@@ -23,6 +25,7 @@ export const defaultAssetFilters: AssetRegisterFilters = {
   query: "",
   rescore: "all",
   service: "",
+  serviceGroup: null,
 }
 
 export function filterAssets(
@@ -40,10 +43,17 @@ export function filterAssets(
         asset.name,
         asset.asset_key,
         asset.target_ref,
+        asset.owner,
+        asset.business_service,
       ].some((value) => includesNormalized(value, query))
     ) {
       return false
     }
+    if (
+      filters.serviceGroup != null &&
+      serviceKey(asset) !== filters.serviceGroup
+    )
+      return false
     if (service && !includesNormalized(asset.business_service, service)) {
       return false
     }
@@ -68,7 +78,7 @@ export function filterAssets(
     if (filters.findings === "linked" && (asset.finding_count ?? 0) === 0) {
       return false
     }
-    if (filters.findings === "none" && (asset.finding_count ?? 0) > 0) {
+    if (filters.findings === "none" && asset.finding_count !== 0) {
       return false
     }
     if (filters.rescore === "needed" && !asset.rescore_needed) {
@@ -90,6 +100,7 @@ export function hasActiveAssetFilters(filters: AssetRegisterFilters): boolean {
     filters.rescore !== defaultAssetFilters.rescore ||
     Boolean(filters.owner.trim()) ||
     Boolean(filters.query.trim()) ||
+    filters.serviceGroup != null ||
     Boolean(filters.service.trim())
   )
 }
@@ -99,5 +110,12 @@ function includesNormalized(value: string | null | undefined, query: string) {
 }
 
 function normalize(value: string | null | undefined) {
-  return String(value ?? "").trim().toLowerCase()
+  return String(value ?? "")
+    .trim()
+    .toLowerCase()
+}
+
+// Preserve case for exact group identities. Free text remains case-insensitive.
+export function serviceKey(asset: AssetPublic) {
+  return asset.business_service?.trim() ?? ""
 }

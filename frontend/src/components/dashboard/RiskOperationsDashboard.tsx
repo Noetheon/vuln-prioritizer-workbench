@@ -2,7 +2,6 @@ import { useMemo, useState } from "react"
 import { ReevaluateControl } from "@/components/evaluations/ReevaluateControl"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { Callout } from "@/components/vpw"
-import { formatProviderFreshness } from "@/lib/provider-format"
 import { DashboardContextBar } from "./DashboardContextBar"
 import { DashboardOnboardingChecklist } from "./DashboardOnboardingChecklist"
 import { DashboardMetricStrip } from "./DashboardMetricStrip"
@@ -69,8 +68,6 @@ export function RiskOperationsDashboard({
   const hasProviderStatus = selectedProject !== null && hasProjects
   const staleProvider = providerNeedsRefresh(hasProviderStatus, providerStatus)
 
-  const freshness = formatProviderFreshness(providerStatus)
-
   const queueFindings = useMemo(
     () => rankedDashboardQueueFindings(findings, filters.queueSearch),
     [findings, filters.queueSearch],
@@ -128,18 +125,22 @@ export function RiskOperationsDashboard({
         demoWorkspaceEnabled={demoWorkspaceEnabled}
         demoWorkspacePending={demoWorkspacePending}
         effectiveProjects={projects}
-        effectiveProviderStatus={providerStatus}
-        effectiveSelectedProject={selectedProject}
-        freshness={freshness}
+        totalFindings={projectSummary?.finding_count}
         hasFindings={hasFindings}
         isManagedDemoWorkspace={isManagedDemoWorkspace}
         onCreateProject={onCreateProject}
         onLoadDemoWorkspace={onLoadDemoWorkspace}
         onRefresh={onRefresh}
         onResetDemoWorkspace={onResetDemoWorkspace}
-        providerStatusLoading={providerStatusLoading}
         selectedProjectId={selectedProjectId}
-      />
+      >
+        {!showEmptyState && (
+          <DashboardMetricStrip
+            isLoading={isLoading}
+            metrics={summaryMetrics}
+          />
+        )}
+      </DashboardContextBar>
 
       {dashboardError ||
       signalError ||
@@ -159,13 +160,8 @@ export function RiskOperationsDashboard({
       ) : null}
 
       {staleProvider ? (
-        <DashboardProviderWarning detail={providerRefreshDetail(providerStatus)} />
-      ) : null}
-      {selectedProjectId && hasFindings ? (
-        <ReevaluateControl
-          key={selectedProjectId}
-          projectId={selectedProjectId}
-          latestProviderSnapshotId={providerStatus?.snapshot.id}
+        <DashboardProviderWarning
+          detail={providerRefreshDetail(providerStatus)}
         />
       ) : null}
 
@@ -175,15 +171,20 @@ export function RiskOperationsDashboard({
         <>
           {showOnboarding ? onboardingChecklist : null}
           <DashboardRiskReductionPanel
+            evaluationControl={
+              selectedProjectId && hasFindings ? (
+                <ReevaluateControl
+                  key={selectedProjectId}
+                  projectId={selectedProjectId}
+                  latestProviderSnapshotId={providerStatus?.snapshot.id}
+                />
+              ) : null
+            }
             isLoading={isLoading}
             kpis={kpis}
             projectSummary={projectSummary}
             riskReduction={riskReduction}
             selectedProjectId={selectedProjectId}
-          />
-          <DashboardMetricStrip
-            isLoading={isLoading}
-            metrics={summaryMetrics}
           />
           <DashboardRemediationSection
             findingsError={findingsError}

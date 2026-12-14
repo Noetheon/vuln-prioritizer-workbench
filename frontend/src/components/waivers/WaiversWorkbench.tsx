@@ -1,4 +1,6 @@
 import "@/styles/waivers.css"
+import { useState } from "react"
+import { matchesWaiverView } from "./waivers-register-model"
 
 import { VpwPageContainer, VpwStatusBanner } from "@/components/vpw"
 import {
@@ -22,11 +24,17 @@ export type {
 } from "./waivers-workbench-model"
 
 export function WaiversWorkbench(props: WaiversWorkbenchProps) {
+  const [evidenceView, setEvidenceView] = useState("all")
+  const [view, setView] = useState("all")
   const activeWaivers = props.waivers.filter(
     (waiver) => waiver.status === "active",
   ).length
-  const expiringSoon = summaryValue(props.waiverDebtSummary, "Expiring soon")
-  const reviewDue = summaryValue(props.waiverDebtSummary, "Review due")
+  const expiringSoon = String(
+    props.waivers.filter((w) => matchesWaiverView(w, "expiring")).length,
+  )
+  const reviewDue = String(
+    props.waivers.filter((w) => matchesWaiverView(w, "needs-review")).length,
+  )
   const acceptedFindings = summaryValue(
     props.waiverDebtSummary,
     "Accepted findings",
@@ -37,6 +45,10 @@ export function WaiversWorkbench(props: WaiversWorkbenchProps) {
   return (
     <VpwPageContainer className="waivers-workbench vpw-page-stack px-0 py-0">
       <WaiversContext
+        evidenceView={evidenceView}
+        setEvidenceView={setEvidenceView}
+        view={view}
+        setView={setView}
         acceptedFindings={acceptedFindings}
         activeWaivers={activeWaivers}
         expiringSoon={expiringSoon}
@@ -71,6 +83,10 @@ export function WaiversWorkbench(props: WaiversWorkbenchProps) {
       ) : null}
 
       <WaiverRegister
+        evidenceView={evidenceView}
+        setEvidenceView={setEvidenceView}
+        registerView={view}
+        setRegisterView={setView}
         openWaiverDrawer={props.openWaiverDrawer}
         onRefreshWaivers={props.onRefreshWaivers}
         selectedWaiverId={props.selectedWaiverId}

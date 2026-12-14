@@ -1,16 +1,10 @@
-import { Eye, ListTree, Pencil, RefreshCw } from "lucide-react"
+import { Pencil, RefreshCw } from "lucide-react"
 import type { ReactNode } from "react"
 
 import type { AssetPublic } from "../../api-client"
 import { Button } from "../ui/button"
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip"
-import {
-  CountBadge,
-  MetaTag,
-  RiskBadge,
-  StatusLozenge,
-  type VpwDataTableColumn,
-} from "../vpw"
+import { RiskBadge, StatusLozenge, type VpwDataTableColumn } from "../vpw"
 import { formatLabel as labelize, optionalText } from "../../lib/ui-copy"
 import type { AssetDrawerMode } from "./AssetsRoute"
 import { formatDateTime, scoreStatusLabel } from "./asset-model"
@@ -23,7 +17,6 @@ type BuildAssetColumnsArgs = {
   ) => void
   recalculateAsset: (asset: AssetPublic) => Promise<void>
   selectedAssetId: string
-  selectedHighestPriority: string
   setSelectedAssetId: (assetId: string) => void
   startEditAsset: (asset: AssetPublic) => void
 }
@@ -33,7 +26,6 @@ export function buildAssetColumns({
   openAssetDrawer,
   recalculateAsset,
   selectedAssetId,
-  selectedHighestPriority,
   setSelectedAssetId,
   startEditAsset,
 }: BuildAssetColumnsArgs): readonly VpwDataTableColumn<AssetPublic>[] {
@@ -43,48 +35,61 @@ export function buildAssetColumns({
         <Button
           aria-label={assetSelectionLabel(asset)}
           aria-current={selectedAssetId === asset.id ? "true" : undefined}
-          className="h-auto justify-start px-2 py-1 text-left"
-          onClick={() => setSelectedAssetId(asset.id)}
+          className="h-auto max-w-full justify-start whitespace-normal [overflow-wrap:anywhere] px-2 py-1 text-left"
+          onClick={() => openAssetDrawer("detail", asset)}
           type="button"
           variant="ghost"
         >
-          <span className="grid min-w-40 gap-0.5">
-            <span className="font-semibold text-[var(--vpw-text-primary)]">
+          <span className="grid min-w-0 gap-0.5">
+            <span className="font-semibold text-[var(--vpw-text-primary)] underline underline-offset-4 decoration-dotted">
               {asset.name}
             </span>
-            <span className="font-mono text-xs text-[var(--vpw-text-muted)]">
-              {asset.target_ref ?? asset.asset_key}
-            </span>
+            {(asset.target_ref ?? asset.asset_key) !== asset.name && (
+              <span className="asset-reference font-mono text-xs text-[var(--vpw-text-muted)]">
+                {asset.target_ref ?? asset.asset_key}
+              </span>
+            )}
           </span>
         </Button>
       ),
-      className: "min-w-44",
+      className: "min-w-0",
       header: "Asset / target ref",
       id: "asset",
-      width: "18%",
+      width: "21%",
     },
     {
       cell: (asset) => (
-        <div className="flex min-w-32 flex-wrap gap-1.5">
-          <MetaTag label={optionalText(asset.business_service)} />
-          <MetaTag label={optionalText(asset.owner)} />
+        <div className="grid gap-1 whitespace-normal break-words">
+          <span>{optionalText(asset.business_service)}</span>
+          <span className="text-xs text-muted-foreground">
+            {optionalText(asset.owner)}
+          </span>
         </div>
       ),
       className: "min-w-32",
       header: "Service / Owner",
       id: "service-owner",
-      width: "14%",
+      width: "17%",
     },
     {
       cell: (asset) => (
-        <div className="flex min-w-32 flex-wrap gap-1.5">
-          <MetaTag label={labelize(asset.environment)} />
-          <MetaTag label={labelize(asset.exposure)} />
+        <div className="grid gap-1">
+          <span>{labelize(asset.environment)}</span>
+          <span
+            className={
+              asset.exposure === "internet-facing"
+                ? "asset-external font-semibold"
+                : "text-muted-foreground"
+            }
+          >
+            {labelize(asset.exposure)}
+          </span>
         </div>
       ),
       className: "min-w-36",
       header: "Environment / Exposure",
       id: "environment-exposure",
+      mobileFullWidth: true,
       width: "16%",
     },
     {
@@ -95,27 +100,22 @@ export function buildAssetColumns({
       width: "8%",
     },
     {
-      cell: (asset) => {
-        const value =
-          asset.id === selectedAssetId
-            ? selectedHighestPriority
-            : asset.finding_count
-              ? "Linked"
-              : "None"
-        return (
-          <div className="flex min-w-24 flex-wrap gap-1.5">
-            <CountBadge value={asset.finding_count ?? 0} />
-            {["critical", "high", "medium", "low"].includes(
-              value.toLowerCase(),
-            ) ? (
-              <RiskBadge level={value} />
-            ) : (
-              <StatusLozenge label={value} status="unknown" />
-            )}
-          </div>
-        )
-      },
-      className: "min-w-28",
+      cell: (asset) =>
+        asset.finding_count == null ? (
+          "Unavailable"
+        ) : (
+          <Button
+            type="button"
+            variant="link"
+            aria-label={`Open linked findings for ${asset.name} (${asset.finding_count})`}
+            className="tabular-nums underline underline-offset-4"
+            onClick={() => openAssetDrawer("linked-findings", asset)}
+          >
+            {asset.finding_count}
+          </Button>
+        ),
+      className: "min-w-24 text-right",
+      headerClassName: "text-right",
       header: "Findings",
       id: "findings",
       width: "10%",
@@ -142,18 +142,16 @@ export function buildAssetColumns({
         <AssetTableActions
           asset={asset}
           assetActionLoading={assetActionLoading}
-          openAssetDrawer={openAssetDrawer}
           recalculateAsset={recalculateAsset}
-          selectedAssetId={selectedAssetId}
           setSelectedAssetId={setSelectedAssetId}
           startEditAsset={startEditAsset}
         />
       ),
-      className: "min-w-[9rem] text-right",
+      className: "min-w-[6.25rem] text-right",
       header: "Actions",
       headerClassName: "text-right",
       id: "actions",
-      width: "9rem",
+      width: "6.25rem",
     },
   ]
 }
@@ -161,9 +159,9 @@ export function buildAssetColumns({
 function assetSelectionLabel(asset: AssetPublic): string {
   const target = asset.target_ref ?? asset.asset_key
   if (!target || target === asset.name) {
-    return `Select asset ${asset.name}`
+    return `View details for ${asset.name}`
   }
-  return `Select asset ${asset.name}, target ${target}`
+  return `View details for ${asset.name}, target ${target}`
 }
 
 function AssetTableAction({
@@ -184,41 +182,14 @@ function AssetTableAction({
 function AssetTableActions({
   asset,
   assetActionLoading,
-  openAssetDrawer,
   recalculateAsset,
-  selectedAssetId,
   setSelectedAssetId,
   startEditAsset,
-}: Omit<BuildAssetColumnsArgs, "selectedHighestPriority"> & {
+}: Omit<BuildAssetColumnsArgs, "selectedAssetId" | "openAssetDrawer"> & {
   asset: AssetPublic
 }) {
   return (
     <div className="vpw-table-actions">
-      <AssetTableAction label="View asset">
-        <Button
-          aria-current={selectedAssetId === asset.id ? "true" : undefined}
-          aria-label={`View details for ${asset.name}`}
-          className="vpw-table-action-button"
-          onClick={() => openAssetDrawer("detail", asset)}
-          size="icon-sm"
-          type="button"
-          variant="outline"
-        >
-          <Eye aria-hidden="true" />
-        </Button>
-      </AssetTableAction>
-      <AssetTableAction label="Linked findings">
-        <Button
-          aria-label={`Open linked findings for ${asset.name}`}
-          className="vpw-table-action-button"
-          onClick={() => openAssetDrawer("linked-findings", asset)}
-          size="icon-sm"
-          type="button"
-          variant="outline"
-        >
-          <ListTree aria-hidden="true" />
-        </Button>
-      </AssetTableAction>
       <AssetTableAction label="Edit asset">
         <Button
           aria-label={`Edit ${asset.name}`}

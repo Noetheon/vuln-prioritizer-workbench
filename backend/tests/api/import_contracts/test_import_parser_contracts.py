@@ -37,6 +37,7 @@ NEGATIVE_FIXTURES = (
     ("cve-list", MATRIX_DIR / "cve-list" / "negative.txt"),
     ("generic-occurrence-csv", MATRIX_DIR / "generic-occurrence-csv" / "negative.csv"),
     ("trivy-json", MATRIX_DIR / "trivy-json" / "negative.json"),
+    ("osv-json", MATRIX_DIR / "osv-json" / "negative.json"),
     ("grype-json", MATRIX_DIR / "grype-json" / "negative.json"),
 )
 NEGATIVE_PAYLOADS = {

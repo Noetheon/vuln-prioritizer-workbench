@@ -11,36 +11,37 @@ import {
   VpwStatusBanner,
 } from "@/components/vpw"
 import { compareReportsForDisplay } from "@/lib/report-format"
-import { fetchReportDownload, startReportDownload } from "@/workbench/report-download"
+import {
+  fetchReportDownload,
+  startReportDownload,
+} from "@/workbench/report-download"
 import { workbenchQueryKeys } from "@/workbench/workbench-query-keys"
 import {
   formatDateTime,
-  formatDisplayType,
   runInputUpload,
-  runFileLabel,
+  runSourceFile,
 } from "./imports-workbench-model"
 import { CopyableValue } from "./ImportDiagnosticsDrawerParts"
 import { buildImportRunEvidenceColumns } from "./ImportRunEvidenceColumns"
 import {
   RunDetailRows,
   stringFromRecord,
-  type ImportRun,
-  type ImportRunSummary,
+  type RunSourceDetails,
 } from "./ImportRunDetailTabShared"
 
 export function EvidenceTab({
+  inputTypeLabel,
   run,
   summary,
-}: {
-  run: ImportRun
-  summary: ImportRunSummary
-}) {
+}: RunSourceDetails) {
   const runId = summary.id
   const queryClient = useQueryClient()
+  const file = runSourceFile(summary)
   const inputUpload = runInputUpload(summary)
   const reportsQuery = useQuery({
     enabled: Boolean(runId),
-    queryFn: ({ signal }) => ReportsService.readRunReports({ run_id: runId }, { signal }),
+    queryFn: ({ signal }) =>
+      ReportsService.readRunReports({ run_id: runId }, { signal }),
     queryKey: workbenchQueryKeys.reports(runId),
     retry: false,
     staleTime: 15_000,
@@ -51,9 +52,12 @@ export function EvidenceTab({
     },
   })
   const verifyMutation = useMutation({
-    mutationFn: (report: ReportPublic) => ReportsService.verifyReport({ report_id: report.id }),
+    mutationFn: (report: ReportPublic) =>
+      ReportsService.verifyReport({ report_id: report.id }),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: workbenchQueryKeys.reports(runId) })
+      await queryClient.invalidateQueries({
+        queryKey: workbenchQueryKeys.reports(runId),
+      })
     },
   })
   const reports = (reportsQuery.data?.data ?? [])
@@ -85,8 +89,11 @@ export function EvidenceTab({
         <VpwSectionHeader title="Imported evidence" />
         <RunDetailRows
           items={[
-            { label: "Original file", value: runFileLabel(summary) },
-            { label: "Input type", value: formatDisplayType(summary.input_type) },
+            ...(file ? [{ label: "Original file", value: file }] : []),
+            {
+              label: "Input type",
+              value: inputTypeLabel,
+            },
             {
               label: "File hash",
               value: stringFromRecord(inputUpload, "sha256") ? (
@@ -113,13 +120,12 @@ export function EvidenceTab({
             { label: "Finished", value: formatDateTime(summary.finished_at) },
             {
               label: "Run ID",
-              value: <CopyableValue label="Copy run ID" value={run.id} visualMask />,
+              value: (
+                <CopyableValue label="Copy run ID" value={run.id} visualMask />
+              ),
             },
           ]}
         />
-        <p className="text-sm leading-6 text-[var(--vpw-text-secondary)]">
-          Upload metadata and parser details are available in Diagnostics.
-        </p>
       </VpwPanel>
       <VpwPanel className="flex flex-col gap-4">
         <VpwSectionHeader title="Generated report artifacts" />
@@ -150,7 +156,10 @@ export function EvidenceTab({
           </div>
         )}
         <Button asChild className="w-fit" variant="outline">
-          <Link search={{ projectId: summary.project_id, runId }} to="/evidence">
+          <Link
+            search={{ projectId: summary.project_id, runId }}
+            to="/evidence"
+          >
             Open Evidence Center
           </Link>
         </Button>

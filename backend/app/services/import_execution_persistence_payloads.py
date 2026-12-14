@@ -367,6 +367,15 @@ def _decision_for_occurrence(
     analysis_result: WorkbenchAnalysisResult,
     occurrence: NormalizedOccurrence,
 ) -> PrioritizedFinding:
+    decision, _ = _decision_and_input_for_occurrence(analysis_result, occurrence)
+    return decision
+
+
+def _decision_and_input_for_occurrence(
+    analysis_result: WorkbenchAnalysisResult,
+    occurrence: NormalizedOccurrence,
+) -> tuple[PrioritizedFinding, ScopeEvaluationInput | None]:
+    """Read both fields from a single materialization of the scoped decision."""
     if analysis_result.decision_graph is not None:
         scoped = analysis_result.decision_graph.decision_for_occurrence(
             input_occurrence_from_workbench_occurrence(occurrence)
@@ -375,25 +384,11 @@ def _decision_for_occurrence(
             raise WorkbenchAnalysisError(
                 f"Decision graph did not produce the final finding scope for {occurrence.cve_id}."
             )
-        return scoped.decision
+        return scoped.decision, scoped.evaluation_input
     decision = analysis_result.findings_by_cve.get(occurrence.cve_id)
     if decision is None:
         raise WorkbenchAnalysisError(f"Decision analysis did not produce {occurrence.cve_id}.")
-    return decision
-
-
-def _evaluation_input_for_occurrence(
-    analysis_result: WorkbenchAnalysisResult,
-    occurrence: NormalizedOccurrence,
-) -> ScopeEvaluationInput | None:
-    if analysis_result.decision_graph is None:
-        return None
-    scoped = analysis_result.decision_graph.decision_for_occurrence(
-        input_occurrence_from_workbench_occurrence(occurrence)
-    )
-    if scoped is None:
-        raise WorkbenchAnalysisError(f"Missing evaluation input for {occurrence.cve_id}.")
-    return scoped.evaluation_input
+    return decision, None
 
 
 def _decision_priority(decision: PrioritizedFinding) -> FindingPriority:

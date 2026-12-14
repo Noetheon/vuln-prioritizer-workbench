@@ -93,20 +93,3 @@ export function waiverDrawerTitle(
       return "Risk acceptance"
   }
 }
-
-export function waiverDrawerDescription(
-  mode: WaiversWorkbenchProps["waiverDrawerMode"],
-) {
-  switch (mode) {
-    case "create":
-      return "Record a time-bound accepted-risk decision for an existing scope."
-    case "review":
-      return "Update owner, reason, approval evidence, review, expiry, or scope."
-    case "expire":
-      return "Confirm that this decision should no longer apply."
-    case "detail":
-      return "Inspect the decision, lifecycle state, evidence, and matched findings."
-    default:
-      return "Risk acceptance drawer."
-  }
-}

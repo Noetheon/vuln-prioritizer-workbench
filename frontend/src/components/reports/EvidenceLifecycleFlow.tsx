@@ -16,6 +16,7 @@ import {
 } from "./evidence-center-model"
 
 type EvidenceLifecycleProps = {
+  currentStateSelected: boolean
   activeReportFormat: string
   reportActionsEnabled: boolean
   reports: ReportPublic[]
@@ -27,6 +28,7 @@ type EvidenceLifecycleProps = {
 }
 
 export function EvidenceLifecycle({
+  currentStateSelected,
   activeReportFormat,
   reportActionsEnabled,
   reports,
@@ -49,21 +51,26 @@ export function EvidenceLifecycle({
     verificationTargetsZip && verificationReport && verifiedSummary.ok !== true,
   )
   const artifactsGenerated = effectiveReports.length > 0
+  const scopeSelected = currentStateSelected || Boolean(selectedReportRun)
   const lifecycle: VpwTimelineItem[] = [
     {
-      description: selectedReportRun
-        ? "A run is selected and anchors generated artifacts."
-        : "Select a completed import run before generating evidence.",
-      meta: selectedReportRun ? "Done" : "Pending",
-      title: "1. Run selected",
-      tone: selectedReportRun ? "success" : "neutral",
+      description: currentStateSelected
+        ? "Reports cover all findings in the current project state."
+        : selectedReportRun
+          ? "A run is selected and anchors generated artifacts."
+          : "Select a completed import run before generating evidence.",
+      meta: scopeSelected ? "Done" : "Pending",
+      title: currentStateSelected
+        ? "1. Project scope selected"
+        : "1. Run selected",
+      tone: scopeSelected ? "success" : "neutral",
     },
     {
       description: activeReportFormat
         ? "Artifact generation is currently running."
         : artifactsGenerated
           ? `${effectiveReports.length} artifacts are available.`
-          : "Generate at least one artifact for this run.",
+          : "Generate at least one artifact for the selected scope.",
       meta: activeReportFormat
         ? "Current"
         : artifactsGenerated
@@ -124,10 +131,7 @@ export function EvidenceLifecycle({
 
   return (
     <VpwSection>
-      <VpwSectionHeader
-        description="Run selection, artifact generation, bundle build, verification, and audit readiness."
-        title="Evidence lifecycle"
-      />
+      <VpwSectionHeader title="Evidence lifecycle" />
       <VpwPanel className="p-5">
         <VpwTimeline items={lifecycle} />
       </VpwPanel>

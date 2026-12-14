@@ -1,3 +1,4 @@
+import { Clock3, Gauge, ShieldAlert, TrendingUp } from "lucide-react"
 import type {
   FindingDetailPublic,
   FindingExplanationPublic,
@@ -21,7 +22,6 @@ import {
   findingGovernanceStatus,
   findingHeroSummary,
   findingRecommendedAction,
-  findingRecommendedActionParts,
   findingSlaLabel,
 } from "./finding-detail-model"
 
@@ -35,48 +35,41 @@ export function FindingDetailContext({
   finding,
 }: FindingDetailContextProps) {
   const recommendedAction = findingRecommendedAction(finding, explanation)
-  const action = findingRecommendedActionParts(recommendedAction)
   const governanceStatus = findingGovernanceStatus(finding)
   const governanceNote = findingGovernanceActionNote(finding)
   const due = slaDueSummary(finding)
-  const recommendationSummary = compactFindingText(
-    `${action.title}. Validate affected assets, then record the fix path in Triage.`,
-    150,
-  )
   const riskMetrics: MetricStripMetric[] = [
     {
-      description: governanceStatus
-        ? "Residual signal score"
-        : "Operational priority",
+      description: governanceStatus ? "Residual signal score" : undefined,
+      icon: <Gauge aria-hidden="true" />,
       label: "Risk score",
-      tone: governanceStatus ? "info" : "critical",
+      tone:
+        governanceStatus || finding.risk_score == null
+          ? "neutral"
+          : finding.priority === "critical"
+            ? "critical"
+            : finding.priority === "high"
+              ? "warning"
+              : "info",
       value: formatNullableNumber(finding.risk_score),
     },
     {
-      description: "Probability signal",
+      icon: <TrendingUp aria-hidden="true" />,
       label: "EPSS",
-      tone: "warning",
+      tone: finding.epss == null ? "neutral" : "info",
       value: formatEpss(finding.epss),
     },
     {
-      description: "Impact signal",
+      icon: <ShieldAlert aria-hidden="true" />,
       label: "CVSS",
-      tone: "info",
+      tone: finding.cvss_base_score == null ? "neutral" : "info",
       value: formatNullableNumber(finding.cvss_base_score),
     },
     {
-      description: due
-        ? due.label
-        : governanceStatus
-          ? "Governance state"
-          : "Response target",
+      description: due?.label,
+      icon: <Clock3 aria-hidden="true" />,
       label: "SLA",
-      tone:
-        due?.tone === "critical"
-          ? "critical"
-          : due?.tone === "warning"
-            ? "warning"
-            : "success",
+      tone: due?.tone ?? "neutral",
       value: (
         <PriorityPolicyLink projectId={finding.project_id}>
           {findingSlaLabel(finding)}
@@ -87,6 +80,7 @@ export function FindingDetailContext({
 
   return (
     <VpwCommandPanel
+      variant="summary"
       actions={
         <div className="finding-decision-badges">
           <RiskBadge level={finding.priority} />
@@ -98,13 +92,12 @@ export function FindingDetailContext({
       className="finding-detail-context"
       description={
         <>
-          <span className="font-semibold text-[var(--vpw-text-primary)]">
+          <span className="block font-semibold text-[var(--vpw-text-primary)]">
             {findingComponentDetailLabel(finding)}
           </span>{" "}
           {compactFindingText(findingHeroSummary(finding, explanation), 220)}
         </>
       }
-      eyebrow="Triage decision"
       note={
         governanceNote ? (
           <>
@@ -118,7 +111,7 @@ export function FindingDetailContext({
             <span className="font-semibold text-[var(--vpw-text-primary)]">
               Recommended action:{" "}
             </span>
-            <span title={recommendedAction}>{recommendationSummary}</span>
+            <span>{recommendedAction}</span>
           </>
         )
       }

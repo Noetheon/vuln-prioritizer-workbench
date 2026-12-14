@@ -17,6 +17,7 @@ import {
 import type { VpwEmptyStateProps } from "./VpwEmptyState"
 import { VpwFilterBar, type VpwFilterBarProps } from "./VpwFilterBar"
 import {
+  type MetricFilter,
   VpwCompactMetric,
   type VpwCompactTone,
   VpwMetricStrip,
@@ -175,6 +176,7 @@ export function ContextBar({
 }
 
 export type MetricStripMetric = {
+  filter?: MetricFilter
   ariaLabel?: string
   label: string
   value: ReactNode
@@ -189,6 +191,7 @@ export type MetricStripProps = Omit<
   "children"
 > & {
   loading?: boolean
+  numeric?: boolean
   loadingCardClassName?: string
   loadingCount?: number
   maxCardWidth?: string
@@ -200,6 +203,7 @@ export type MetricStripProps = Omit<
 export function MetricStrip({
   className,
   loading = false,
+  numeric = false,
   loadingCardClassName,
   loadingCount,
   maxCardWidth,
@@ -217,6 +221,7 @@ export function MetricStrip({
   return (
     <VpwMetricStrip
       className={cn("workbench-metric-strip", className)}
+      data-numeric={numeric || undefined}
       maxCardWidth={maxCardWidth}
       minCardWidth={minCardWidth}
       {...props}
@@ -230,6 +235,7 @@ export function MetricStrip({
           ))
         : visibleMetrics.map((metric) => (
             <VpwCompactMetric
+              filter={metric.filter}
               aria-label={metric.ariaLabel}
               description={metric.description}
               icon={metric.icon}

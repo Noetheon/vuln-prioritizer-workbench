@@ -7,21 +7,28 @@ import {
 } from "@/components/ui/tooltip"
 import { StatusLozenge } from "@/components/vpw"
 import { reportFormatLabel } from "@/lib/report-format"
-import { workflowStageLabel, workflowStatusLabel } from "@/workbench/workflow-model"
+import {
+  workflowStageLabel,
+  workflowStatusLabel,
+} from "@/workbench/workflow-model"
 
 export function ReportArtifactCell({ report }: { report: ReportPublic }) {
   return (
     <div className="min-w-0">
       <div className="flex min-w-0 items-center gap-2">
         <span
-          className="truncate font-mono text-xs font-medium"
+          className="min-w-0 font-mono text-xs font-medium [overflow-wrap:anywhere]"
           data-vpw-visual-mask="true"
         >
           {report.filename}
         </span>
       </div>
       <p className="mt-1 text-xs text-[var(--vpw-text-secondary)]">
-        {reportFormatLabel(report.format)} · {workflowStageLabel(report.workflow)}
+        {reportFormatLabel(report.format)}
+        {report.workflow?.status === "pending" ||
+        report.workflow?.status === "running"
+          ? ` · ${workflowStageLabel(report.workflow)}`
+          : null}
       </p>
     </div>
   )
@@ -39,8 +46,7 @@ export function ReportStatusCell({
   verificationOk: boolean
 }) {
   let status = "succeeded"
-  let label =
-    report.format === "zip" ? "Bundle available" : "Generated"
+  let label = report.format === "zip" ? "Bundle available" : "Generated"
 
   if (verificationInProgress) {
     status = "in_review"
@@ -61,7 +67,14 @@ export function ReportStatusCell({
     label = "Verify failed"
   }
 
-  return <StatusLozenge density="compact" label={label} status={status} />
+  return (
+    <StatusLozenge
+      overflow="wrap"
+      density="compact"
+      label={label}
+      status={status}
+    />
+  )
 }
 
 export function ReportVerificationCell({ label }: { label: string }) {
@@ -73,11 +86,18 @@ export function ReportVerificationCell({ label }: { label: string }) {
         : label === "Verification running" || label === "Verification pending"
           ? "review_due"
           : "unknown"
-  return <StatusLozenge density="compact" label={label} status={status} />
+  return (
+    <StatusLozenge
+      overflow="wrap"
+      density="compact"
+      label={label}
+      status={status}
+    />
+  )
 }
 
 export function ReportChecksumCell({ report }: { report: ReportPublic }) {
-  const checksum = `${report.sha256.slice(0, 12)}...`
+  const checksum = `${report.sha256.slice(0, 12)}…`
 
   return (
     <TooltipProvider>

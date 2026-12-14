@@ -1,10 +1,6 @@
 import type { ProviderStatusPublic, WorkbenchStatus } from "@/api-client"
 
-import {
-  VpwCodeBlock,
-  VpwStatusBanner,
-  VpwTableCard,
-} from "@/components/vpw"
+import { VpwCodeBlock, VpwTableCard } from "@/components/vpw"
 import { providerSnapshotSummary } from "@/lib/provider-format"
 import {
   type evidenceReadiness,
@@ -62,13 +58,10 @@ export function SettingsDiagnosticsPanel({
           Download Diagnostics
         </Button>
       }
-      description="Support-only facts for troubleshooting. Expand JSON only when you need to share safe diagnostics."
-      eyebrow="Diagnostics"
-      title="Safe diagnostics"
+      title="Diagnostics bundle"
     >
       <SettingsFactRows
         items={[
-          { label: "Frontend", value: "Vite app" },
           { label: "Frontend version", value: FRONTEND_VERSION },
           {
             label: "Backend version",
@@ -103,10 +96,6 @@ export function SettingsDiagnosticsPanel({
             value: evidence.label,
             tone: evidence.tone,
           },
-          {
-            label: "Diagnostics bundle",
-            value: "scripts/launch-workbench.sh diagnostics",
-          },
         ]}
       />
 
@@ -123,7 +112,7 @@ powershell -ExecutionPolicy Bypass -File scripts\\launch-workbench.ps1 diagnosti
 
       <details className="group rounded-[var(--vpw-radius-lg)] border border-[var(--vpw-border-default)] bg-[var(--vpw-bg-card)] mt-4">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-medium text-[var(--vpw-text-primary)] marker:hidden">
-          Safe diagnostics payload
+          Preview JSON
           <span className="font-mono text-xs text-[var(--vpw-text-muted)] group-open:hidden">
             Expand
           </span>
@@ -134,16 +123,11 @@ powershell -ExecutionPolicy Bypass -File scripts\\launch-workbench.ps1 diagnosti
         <div className="border-t border-[var(--vpw-border-subtle)] p-3">
           <VpwCodeBlock
             code={diagnosticsCode}
-            label="Safe diagnostics"
+            label="Diagnostics JSON"
             onCopy={() => void navigator.clipboard?.writeText(diagnosticsCode)}
           />
         </div>
       </details>
-
-      <VpwStatusBanner title="Generated client stays managed" tone="warning" className="mt-4">
-        API contracts are consumed through the generated client and should not
-        be edited by hand.
-      </VpwStatusBanner>
     </VpwTableCard>
   )
 }

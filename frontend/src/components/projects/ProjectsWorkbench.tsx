@@ -18,15 +18,11 @@ export function ProjectsWorkbench(props: ProjectsWorkbenchProps) {
   return (
     <VpwPageContainer className="projects-workbench vpw-page-stack px-0 py-0">
       <ProjectContext
-        onCreateProjectDrawerOpenChange={
-          props.onCreateProjectDrawerOpenChange
-        }
+        onCreateProjectDrawerOpenChange={props.onCreateProjectDrawerOpenChange}
         onRefreshProjects={props.onRefreshProjects}
         projectListLoading={props.projectListLoading}
-        projectSummary={props.projectSummary}
         projectSummaryById={props.projectSummaryById}
         projects={props.projects}
-        selectedProject={props.selectedProject}
       />
 
       {props.projectActionError ? (
@@ -46,9 +42,7 @@ export function ProjectsWorkbench(props: ProjectsWorkbenchProps) {
       ) : null}
 
       <ProjectDirectory
-        onCreateProjectDrawerOpenChange={
-          props.onCreateProjectDrawerOpenChange
-        }
+        onCreateProjectDrawerOpenChange={props.onCreateProjectDrawerOpenChange}
         onSelectProject={props.onSelectProject}
         projectListLoading={props.projectListLoading}
         projectSummaryById={props.projectSummaryById}
@@ -65,9 +59,7 @@ export function ProjectsWorkbench(props: ProjectsWorkbenchProps) {
         onCreateProjectDescriptionChange={
           props.onCreateProjectDescriptionChange
         }
-        onCreateProjectDrawerOpenChange={
-          props.onCreateProjectDrawerOpenChange
-        }
+        onCreateProjectDrawerOpenChange={props.onCreateProjectDrawerOpenChange}
         onCreateProjectNameChange={props.onCreateProjectNameChange}
         projectActionLoading={props.projectActionLoading}
       />

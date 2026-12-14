@@ -1,10 +1,16 @@
+import "@/styles/policy.css"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { type ReactNode, useEffect, useId, useState } from "react"
 import { ProjectsService } from "@/api-client"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { VpwBadge } from "@/components/vpw"
+import {
+  VpwBadge,
+  VpwCommandPanel,
+  VpwPanel,
+  RiskBadge,
+} from "@/components/vpw"
 import { apiErrorMessage } from "@/lib/app-errors"
 import {
   type PolicyFormErrors,
@@ -27,26 +33,26 @@ import {
 const priorityRows: readonly {
   cvss: ThresholdField
   epss: ThresholdField
-  label: string
+  level: SlaField
   rule: string
 }[] = [
   {
     cvss: "critical_cvss_threshold",
     epss: "critical_epss_threshold",
-    label: "Critical",
-    rule: "KEV, or EPSS and CVSS both at or above",
+    level: "critical",
+    rule: "CISA KEV listing or both thresholds met",
   },
   {
     cvss: "high_cvss_threshold",
     epss: "high_epss_threshold",
-    label: "High",
-    rule: "EPSS or CVSS at or above",
+    level: "high",
+    rule: "Either threshold met",
   },
   {
     cvss: "medium_cvss_threshold",
     epss: "medium_epss_threshold",
-    label: "Medium",
-    rule: "EPSS or CVSS at or above",
+    level: "medium",
+    rule: "Either threshold met",
   },
 ]
 
@@ -57,7 +63,13 @@ const slaLabels: Record<SlaField, string> = {
   medium: "Medium",
 }
 
-export function ProjectPolicyCard({ projectId }: { projectId: string }) {
+export function ProjectPolicyCard({
+  projectId,
+  projectName,
+}: {
+  projectId: string
+  projectName?: string
+}) {
   const queryClient = useQueryClient()
   const idPrefix = useId()
   const policyQuery = useQuery({
@@ -142,148 +154,203 @@ export function ProjectPolicyCard({ projectId }: { projectId: string }) {
     }
   }
 
+  const changes = [
+    ...priorityRows.flatMap((row) =>
+      [row.epss, row.cvss].map((field) => ({
+        label: `${slaLabels[row.level]} ${field === row.epss ? "EPSS" : "CVSS"}`,
+        before: saved[field],
+        after: form[field],
+      })),
+    ),
+    ...slaFields.map((field) => ({
+      label: `${slaLabels[field]} SLA (h)`,
+      before: saved.sla[field],
+      after: form.sla[field],
+    })),
+  ].filter(
+    (change) =>
+      change.after.trim() === "" ||
+      Number(change.after) !== Number(change.before),
+  )
   return (
-    <PolicyCardFrame
-      badge={
-        <VpwBadge tone={policy.is_default ? "neutral" : "info"}>
-          {policy.is_default ? "Defaults" : `Version ${policy.version}`}
-        </VpwBadge>
-      }
-    >
+    <PolicyCardFrame>
       <form
-        className="grid gap-5"
+        className="policy-layout"
         onSubmit={(event) => {
           event.preventDefault()
           void save()
         }}
       >
-        <fieldset className="grid gap-3">
-          <legend className="mb-2 text-sm font-semibold">
-            Base priority thresholds
-          </legend>
-          {priorityRows.map((row) => (
-            <div
-              className="grid gap-2 sm:grid-cols-[6rem_minmax(0,1fr)_minmax(0,1fr)] sm:items-end"
-              key={row.label}
+        <VpwCommandPanel
+          className="policy-rules"
+          title={
+            <span className="flex flex-wrap items-center gap-3">
+              <span>Priority rules</span>
+              <VpwBadge tone={policy.is_default ? "neutral" : "info"}>
+                {policy.is_default ? "Defaults" : `Version ${policy.version}`}
+              </VpwBadge>
+              {dirty && <VpwBadge tone="warning">Unsaved changes</VpwBadge>}
+            </span>
+          }
+          actions={
+            <Button
+              disabled={saving || policyFormsEqual(form, defaults)}
+              onClick={() => {
+                setForm(defaults)
+                setMessage("")
+                setError("")
+              }}
+              type="button"
+              variant="outline"
             >
-              <div className="text-sm">
-                <strong>{row.label}</strong>
-                <span className="block text-xs text-[var(--vpw-text-muted)]">
-                  {row.rule}
-                </span>
-              </div>
-              <PolicyNumberField
-                error={errors[row.epss]}
-                id={`${idPrefix}-${row.epss}`}
-                label={`${row.label} EPSS threshold`}
-                max="1"
-                onChange={(value) => updateField(row.epss, value)}
-                step="0.01"
-                value={form[row.epss]}
-              />
-              <PolicyNumberField
-                error={errors[row.cvss]}
-                id={`${idPrefix}-${row.cvss}`}
-                label={`${row.label} CVSS threshold`}
-                max="10"
-                onChange={(value) => updateField(row.cvss, value)}
-                step="0.1"
-                value={form[row.cvss]}
-              />
-            </div>
-          ))}
-        </fieldset>
-        <fieldset className="grid gap-3">
-          <legend className="mb-2 text-sm font-semibold">
-            SLA response targets (hours)
-          </legend>
-          <div className="grid gap-3 sm:grid-cols-4">
-            {slaFields.map((field) => (
-              <PolicyNumberField
-                error={errors[`sla.${field}`]}
-                hint={slaHoursHint(form.sla[field])}
-                id={`${idPrefix}-sla-${field}`}
-                key={field}
-                label={`${slaLabels[field]} SLA hours`}
-                max="8760"
-                onChange={(value) => updateSla(field, value)}
-                step="1"
-                value={form.sla[field]}
-              />
-            ))}
+              Use defaults
+            </Button>
+          }
+        >
+          <p>
+            First matching rule wins. SLA time starts when a finding is first
+            seen.
+          </p>
+          <div className="policy-row policy-head" aria-hidden="true">
+            <span>Priority</span>
+            <span>Condition</span>
+            <span>EPSS · 0–1</span>
+            <span>CVSS · 0–10</span>
+            <span>SLA · hours</span>
+            <span>Duration</span>
           </div>
-        </fieldset>
-        <div className="grid gap-2">
-          <Label htmlFor={`${idPrefix}-reason`}>Reason (optional)</Label>
-          <Input
-            id={`${idPrefix}-reason`}
-            maxLength={500}
-            onChange={(event) => setReason(event.target.value)}
-            placeholder="For example: risk committee decision of 2026-09-28"
-            value={reason}
-          />
-        </div>
-        {errors.form ? (
-          <p className="text-sm text-[var(--vpw-red)]" role="alert">
-            {errors.form}
-          </p>
-        ) : null}
-        {error ? (
-          <p className="text-sm text-[var(--vpw-red)]" role="alert">
-            {error}
-          </p>
-        ) : null}
-        {message ? (
-          <p className="text-sm" role="status">
-            {message}
-          </p>
-        ) : null}
-        <div className="flex flex-wrap gap-2">
-          <Button disabled={saving || !dirty || invalid} type="submit">
-            {saving ? "Saving…" : "Save and re-evaluate"}
-          </Button>
-          <Button
-            disabled={saving || policyFormsEqual(form, defaults)}
-            onClick={() => {
-              setForm(defaults)
-              setMessage("")
-            }}
-            type="button"
-            variant="outline"
-          >
-            Use defaults
-          </Button>
-        </div>
+          {slaFields.map((field) => {
+            const row = priorityRows.find((item) => item.level === field)
+            const label = slaLabels[field]
+            return (
+              <fieldset key={field} className="policy-row" aria-label={label}>
+                <RiskBadge level={field} />
+                <span className="policy-condition">
+                  {row?.rule ?? "No higher rule matches"}
+                </span>
+                {row ? (
+                  <>
+                    <PolicyNumberField
+                      error={errors[row.epss]}
+                      id={`${idPrefix}-${row.epss}`}
+                      label={`${label} EPSS threshold`}
+                      max="1"
+                      step="0.01"
+                      value={form[row.epss]}
+                      onChange={(value) => updateField(row.epss, value)}
+                    />
+                    <PolicyNumberField
+                      error={errors[row.cvss]}
+                      id={`${idPrefix}-${row.cvss}`}
+                      label={`${label} CVSS threshold`}
+                      max="10"
+                      step="0.1"
+                      value={form[row.cvss]}
+                      onChange={(value) => updateField(row.cvss, value)}
+                    />
+                  </>
+                ) : (
+                  <>
+                    <span className="policy-na">—</span>
+                    <span className="policy-na">—</span>
+                  </>
+                )}
+                <PolicyNumberField
+                  error={errors[`sla.${field}`]}
+                  id={`${idPrefix}-sla-${field}`}
+                  label={`${label} SLA hours`}
+                  max="8760"
+                  step="1"
+                  value={form.sla[field]}
+                  onChange={(value) => updateSla(field, value)}
+                />
+                <span className="policy-duration">
+                  {slaHoursHint(form.sla[field])}
+                </span>
+              </fieldset>
+            )
+          })}
+        </VpwCommandPanel>
+        <VpwPanel className="policy-review">
+          <h2>Review changes</h2>
+          {projectName ? (
+            <dl className="policy-target">
+              <dt>Project</dt>
+              <dd>{projectName}</dd>
+            </dl>
+          ) : null}
+          {dirty ? (
+            <dl className="policy-diff">
+              {changes.map((change) => (
+                <div key={change.label}>
+                  <dt>{change.label}</dt>
+                  <dd>
+                    {change.before} → <strong>{change.after || "—"}</strong>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
+          <div className="grid gap-2">
+            <Label htmlFor={`${idPrefix}-reason`}>Reason (optional)</Label>
+            <Input
+              id={`${idPrefix}-reason`}
+              maxLength={500}
+              onChange={(event) => setReason(event.target.value)}
+              placeholder="Why is the policy changing?"
+              value={reason}
+            />
+          </div>
+          {errors.form ? (
+            <p className="text-sm text-[var(--vpw-red)]" role="alert">
+              {errors.form}
+            </p>
+          ) : null}
+          {error ? (
+            <p className="text-sm text-[var(--vpw-red)]" role="alert">
+              {error}
+            </p>
+          ) : null}
+          {message ? (
+            <p className="text-sm" role="status">
+              {message}
+            </p>
+          ) : null}
+          {dirty ? (
+            <p className="text-sm text-[var(--vpw-text-secondary)]">
+              Saving creates a version and re-evaluates this project. Previous
+              decisions keep their original policy.
+            </p>
+          ) : null}
+          <div className="flex flex-wrap gap-2">
+            <Button disabled={saving || !dirty || invalid} type="submit">
+              {saving ? "Saving…" : "Save and re-evaluate"}
+            </Button>
+            {dirty && (
+              <Button
+                disabled={saving}
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setForm(saved)
+                  setReason("")
+                  setError("")
+                  setMessage("")
+                }}
+              >
+                Discard changes
+              </Button>
+            )}
+          </div>
+        </VpwPanel>
       </form>
     </PolicyCardFrame>
   )
 }
 
-function PolicyCardFrame({
-  badge,
-  children,
-}: {
-  badge?: ReactNode
-  children: ReactNode
-}) {
+function PolicyCardFrame({ children }: { children: ReactNode }) {
   return (
-    <section
-      aria-label="Priority policy"
-      className="project-drawer-card flex flex-col gap-4 rounded-xl border border-[var(--vpw-border-default)] bg-[var(--vpw-bg-card)] p-5"
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <h3 className="font-bold text-sm text-[var(--vpw-text-primary)]">
-            Priority policy
-          </h3>
-          <p className="text-xs text-[var(--vpw-text-secondary)]">
-            Thresholds for the base priority rule and the SLA each priority
-            gets. Saving records a new version and re-evaluates this project's
-            findings; decisions keep the policy they were made with.
-          </p>
-        </div>
-        {badge ? <div className="shrink-0">{badge}</div> : null}
-      </div>
+    <section aria-label="Priority policy" className="policy-editor">
       {children}
     </section>
   )
@@ -291,7 +358,6 @@ function PolicyCardFrame({
 
 function PolicyNumberField({
   error,
-  hint,
   id,
   label,
   max,
@@ -300,7 +366,6 @@ function PolicyNumberField({
   value,
 }: {
   error?: string
-  hint?: string
   id: string
   label: string
   max: string
@@ -310,11 +375,13 @@ function PolicyNumberField({
 }) {
   return (
     <div className="grid gap-1">
-      <Label className="text-xs" htmlFor={id}>
-        {label}
+      <Label className="policy-label" htmlFor={id}>
+        <span className="sr-only">{label.split(" ")[0]} </span>
+        {label.substring(label.indexOf(" ") + 1)}
       </Label>
       <Input
         aria-invalid={Boolean(error)}
+        aria-describedby={error ? `${id}-error` : undefined}
         id={id}
         inputMode="decimal"
         max={max}
@@ -325,9 +392,9 @@ function PolicyNumberField({
         value={value}
       />
       {error ? (
-        <span className="text-xs text-[var(--vpw-red)]">{error}</span>
-      ) : hint ? (
-        <span className="text-xs text-[var(--vpw-text-muted)]">{hint}</span>
+        <span id={`${id}-error`} className="text-xs text-[var(--vpw-red)]">
+          {error}
+        </span>
       ) : null}
     </div>
   )

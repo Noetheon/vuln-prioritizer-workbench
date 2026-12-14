@@ -17,20 +17,6 @@
   padding-bottom: 56px;
 }
 
-.finding-demo-preview {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  border: 1px solid color-mix(in srgb, var(--vpw-amber) 38%, var(--vpw-bg-card));
-  border-radius: var(--vpw-radius-lg);
-  padding: 11px 14px;
-  background: color-mix(in srgb, var(--vpw-bg-warning) 72%, var(--vpw-bg-card));
-  color: color-mix(in srgb, var(--vpw-amber) 55%, var(--vpw-text-primary));
-  font-size: 0.9rem;
-  font-weight: 700;
-  box-shadow: none;
-}
-
 .finding-decision-loading {
   display: grid;
   gap: 16px;
@@ -48,11 +34,8 @@
   background: var(--vpw-bg-card);
 }
 
-.finding-decision-reasons dt,
 .finding-decision-definition-list dt,
-.finding-provider-reasons > span,
-.finding-evidence-summary-description,
-.finding-detection-note span {
+.finding-evidence-summary-description {
   color: var(--vpw-text-muted);
   font-size: 0.75rem;
   font-weight: 850;
@@ -61,90 +44,20 @@
 }
 
 .finding-decision-workflow .vpw-label,
-.finding-decision-reasons dt,
 .finding-decision-definition-list dt {
   color: var(--vpw-text-secondary);
 }
 
-.finding-decision-fact-grid p,
-.finding-evidence-grid p,
-.finding-detection-note p {
+.finding-evidence-grid p {
   color: var(--vpw-text-muted);
   font-size: 0.86rem;
   line-height: 1.45;
-}
-
-.finding-decision-fact-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.92fr) minmax(
-      0,
-      1.22fr
-    );
-  gap: 16px;
-}
-
-.finding-decision-fact-grid .finding-fact-card {
-  overflow: hidden;
-  border-color: var(--vpw-border-default);
-  border-radius: var(--vpw-radius-lg);
-  box-shadow: none;
-}
-
-.finding-recommendation-card {
-  border-color: var(--vpw-border-default);
-  background: var(--vpw-bg-card);
 }
 
 .finding-evidence-summary-title {
   color: var(--vpw-text-primary);
   overflow-wrap: anywhere;
   white-space: normal;
-}
-
-.finding-fact-card-title {
-  display: -webkit-box;
-  overflow: hidden;
-  color: var(--vpw-text-primary);
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-height: 1.32;
-  overflow-wrap: anywhere;
-}
-
-.finding-decision-fact-grid p {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow-wrap: anywhere;
-}
-
-.finding-decision-main-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(400px, 0.82fr);
-  gap: 18px;
-}
-
-.finding-decision-card {
-  border-color: var(--vpw-border-default);
-  border-radius: var(--vpw-radius-lg);
-  box-shadow: none;
-}
-
-.finding-analysis-card {
-  border-color: var(--vpw-border-default);
-  box-shadow: none;
-}
-
-.finding-action-card {
-  border-color: var(--vpw-border-default);
-  background: var(--vpw-bg-card);
-  box-shadow: none;
-}
-
-.finding-analysis-card .finding-card-title,
-.finding-action-card .finding-card-title {
-  font-size: 1.12rem;
 }
 
 .finding-card-heading {
@@ -154,79 +67,12 @@
   gap: 16px;
 }
 
-.finding-decision-lead {
-  max-width: 960px;
-  margin: 0 0 18px;
-  color: var(--vpw-text-secondary);
-  font-size: 1.04rem;
-  line-height: 1.65;
-}
-
-.finding-decision-chain {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-  margin-bottom: 18px;
-  padding: 0;
-  list-style: none;
-}
-
-.finding-decision-chain li {
-  position: relative;
-  display: flex;
-  min-height: 40px;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid color-mix(in srgb, var(--vpw-blue) 16%, var(--vpw-bg-card));
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--vpw-bg-info) 68%, var(--vpw-bg-card));
-  color: color-mix(in srgb, var(--vpw-blue) 72%, var(--vpw-text-primary));
-  font-size: 0.8rem;
-  font-weight: 850;
-}
-
-.finding-decision-reasons {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin: 0;
-}
-
-.finding-decision-reasons dd,
 .finding-decision-definition-list dd,
 .finding-provider-reasons dd {
   margin: 0;
   overflow-wrap: anywhere;
   color: var(--vpw-text-primary);
   line-height: 1.5;
-}
-
-.finding-provider-reasons {
-  display: grid;
-  gap: 10px;
-  margin-top: 16px;
-  border-top: 1px solid var(--vpw-border-default);
-  padding-top: 14px;
-}
-
-.finding-provider-reasons dl {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 10px;
-  margin: 0;
-}
-
-.finding-provider-reasons dl div {
-  border: 1px solid var(--vpw-border-default);
-  border-radius: var(--vpw-radius-lg);
-  padding: 10px;
-  background: var(--vpw-bg-panel);
-}
-
-.finding-provider-reasons dt {
-  color: var(--vpw-text-secondary);
-  font-size: 0.78rem;
-  font-weight: 800;
 }
 
 .finding-decision-definition-list {
@@ -239,32 +85,6 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.finding-decision-workflow .finding-decision-definition-list div {
-  display: grid;
-  gap: 6px;
-  border: 1px solid var(--vpw-border-default);
-  border-radius: var(--vpw-radius-lg);
-  padding: 14px;
-  background: var(--vpw-bg-panel);
-}
-
-.finding-action-card .finding-decision-definition-list div:first-child {
-  border-color: color-mix(in srgb, var(--vpw-blue) 24%, var(--vpw-bg-card));
-  background: var(--vpw-bg-info);
-}
-
-.finding-action-card .finding-decision-definition-list div {
-  border-color: color-mix(in srgb, var(--vpw-amber) 38%, var(--vpw-bg-card));
-  background: var(--vpw-bg-warning);
-}
-
-.finding-decision-actions {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 14px;
-}
-
-.finding-decision-section__header span,
 .finding-detail-action-block span,
 .finding-provider-reasons summary > div > span,
 .finding-provider-reasons__count {
@@ -312,232 +132,6 @@
   flex: 1 1 100%;
 }
 
-.finding-decision-section {
-  display: grid;
-  gap: 1rem;
-  border: 1px solid var(--vpw-border-default);
-  border-radius: var(--vpw-radius-lg);
-  padding: clamp(1rem, 1.4vw, 1.25rem);
-  background: var(--vpw-bg-card);
-}
-
-.finding-decision-section__header {
-  display: flex;
-  min-width: 0;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-  border-bottom: 1px solid var(--vpw-border-subtle);
-  padding-bottom: 1rem;
-}
-
-.finding-decision-section__header h3 {
-  margin: 0.2rem 0 0;
-  color: var(--vpw-text-primary);
-  font-size: 1.15rem;
-  font-weight: 760;
-  line-height: 1.2;
-}
-
-.finding-decision-section__header p {
-  max-width: 70ch;
-  margin: 0.3rem 0 0;
-  color: var(--vpw-text-secondary);
-  font-size: 0.9rem;
-  line-height: 1.45;
-}
-
-.finding-decision-section .finding-decision-lead {
-  margin: 0;
-  font-size: 0.98rem;
-}
-
-.finding-decision-section .finding-decision-reasons {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.finding-decision-section .finding-decision-reasons li {
-  display: grid;
-  grid-template-columns: 2rem minmax(0, 1fr);
-  gap: 0.75rem;
-  align-items: start;
-  border: 1px solid var(--vpw-border-subtle);
-  border-radius: var(--vpw-radius-lg);
-  padding: 0.85rem;
-  background: var(--vpw-bg-panel);
-}
-
-.finding-decision-section .finding-decision-reasons li > span {
-  display: grid;
-  width: 2rem;
-  height: 2rem;
-  place-items: center;
-  border: 1px solid var(--vpw-border-default);
-  border-radius: var(--vpw-radius-pill);
-  background: var(--vpw-bg-card);
-  color: var(--vpw-text-secondary);
-  font-size: 0.78rem;
-  font-weight: 850;
-}
-
-.finding-decision-section .finding-decision-reasons li div {
-  display: grid;
-  gap: 0.3rem;
-}
-
-.finding-decision-section .finding-decision-reasons strong {
-  color: var(--vpw-text-muted);
-  font-size: 0.75rem;
-  font-weight: 850;
-  line-height: 1.25;
-  text-transform: uppercase;
-}
-
-.finding-decision-section .finding-decision-reasons p {
-  margin: 0;
-  color: var(--vpw-text-primary);
-  line-height: 1.48;
-  overflow-wrap: anywhere;
-}
-
-.finding-decision-section .finding-decision-reasons li[data-tone="critical"] {
-  box-shadow: inset 3px 0 0 var(--vpw-red);
-}
-
-.finding-decision-section .finding-decision-reasons li[data-tone="warning"] {
-  box-shadow: inset 3px 0 0 var(--vpw-amber);
-}
-
-.finding-decision-section .finding-decision-reasons li[data-tone="positive"] {
-  box-shadow: inset 3px 0 0 var(--vpw-green);
-}
-
-.finding-provider-reasons {
-  margin-top: 0;
-  border-top: 1px solid var(--vpw-border-subtle);
-  padding-top: 0.85rem;
-}
-
-.finding-provider-reasons summary {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.9rem;
-  cursor: pointer;
-  list-style: none;
-}
-
-.finding-provider-reasons summary::-webkit-details-marker {
-  display: none;
-}
-
-.finding-provider-reasons summary > div {
-  display: grid;
-  gap: 0.22rem;
-  min-width: 0;
-}
-
-.finding-decision-workflow .finding-provider-reasons summary strong {
-  color: var(--vpw-text-primary);
-  font-size: 0.95rem;
-  font-weight: 760;
-  line-height: 1.25;
-}
-
-.finding-provider-reasons summary p {
-  margin: 0;
-  color: var(--vpw-text-muted);
-  font-size: 0.84rem;
-  line-height: 1.4;
-}
-
-.finding-provider-reasons__count {
-  flex: none;
-  border: 1px solid var(--vpw-border-subtle);
-  border-radius: var(--vpw-radius-pill);
-  padding: 0.24rem 0.48rem;
-  background: var(--vpw-bg-panel);
-  text-transform: none;
-}
-
-.finding-provider-reasons summary::after {
-  align-self: center;
-  color: var(--vpw-text-muted);
-  font-size: 0.86rem;
-  font-weight: 850;
-  content: "Show";
-}
-
-.finding-provider-reasons[open] summary::after {
-  content: "Hide";
-}
-
-.finding-provider-reasons dl {
-  display: flex;
-  flex-wrap: wrap;
-  overflow: hidden;
-  margin-top: 0.85rem;
-  border: 1px solid var(--vpw-border-subtle);
-  border-radius: var(--vpw-radius-md);
-  background: var(--vpw-bg-card);
-}
-
-.finding-provider-reasons dl div {
-  display: grid;
-  align-content: start;
-  gap: 0.3rem;
-  flex: 1 1 14rem;
-  min-width: 0;
-  border: 0 solid var(--vpw-border-subtle);
-  border-width: 0 1px 1px 0;
-  border-radius: 0;
-  padding: 0.72rem 0.78rem;
-  background: var(--vpw-bg-card);
-}
-
-.finding-provider-reasons dt {
-  color: var(--vpw-text-muted);
-  font-size: 0.72rem;
-  font-weight: 840;
-  letter-spacing: 0;
-  line-height: 1.2;
-  text-transform: uppercase;
-}
-
-.finding-provider-reasons dd {
-  color: var(--vpw-text-secondary);
-  font-size: 0.86rem;
-  line-height: 1.42;
-}
-
-@media (max-width: 980px) {
-  .finding-decision-section .finding-decision-reasons {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 640px) {
-  .finding-decision-section__header {
-    flex-direction: column;
-  }
-}
-
-@media (max-width: 1320px) {
-  .finding-detail-workspace-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .finding-detail-action-rail {
-    position: static;
-    grid-row: 1;
-  }
-}
-
 .finding-detail-action-block {
   display: grid;
   gap: 0.45rem;
@@ -553,18 +147,29 @@
 }
 
 .finding-decision-section {
-  gap: 0;
-  padding: 0;
+  display: grid;
   overflow: hidden;
+  border: 1px solid var(--vpw-border-default);
+  border-radius: var(--vpw-radius-lg);
+  background: var(--vpw-bg-card);
 }
 
 .finding-decision-section__header {
+  display: flex;
+  min-width: 0;
   align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid var(--vpw-border-subtle);
   padding: 1rem 1.1rem;
 }
 
 .finding-decision-section__header h3 {
+  margin: 0.2rem 0 0;
+  color: var(--vpw-text-primary);
   font-size: 1.08rem;
+  font-weight: 760;
+  line-height: 1.2;
 }
 
 .finding-decision-brief {
@@ -582,7 +187,6 @@
   min-width: 0;
 }
 
-.finding-decision-brief__primary span,
 .finding-decision-brief__facts dt {
   color: var(--vpw-text-muted);
   font-size: 0.72rem;
@@ -609,19 +213,6 @@
   overflow: hidden;
 }
 
-.finding-decision-section .finding-decision-brief__facts div {
-  display: grid;
-  gap: 0.28rem;
-  border-right: 1px solid var(--vpw-border-subtle);
-  border-bottom: 0;
-  padding: 0.62rem 0.72rem;
-  background: var(--vpw-bg-card);
-}
-
-.finding-decision-section .finding-decision-brief__facts div:last-child {
-  border-right: 0;
-}
-
 .finding-decision-brief__facts dd {
   margin: 0;
   color: var(--vpw-text-primary);
@@ -630,75 +221,63 @@
   line-height: 1.3;
 }
 
-.finding-decision-owner-summary {
-  display: grid;
-  gap: 0.28rem;
-  margin: 1rem 1.1rem 0;
-  border: 1px solid var(--vpw-border-subtle);
-  border-radius: var(--vpw-radius-md);
-  padding: 0.78rem 0.85rem;
-  background: var(--vpw-bg-panel);
-  box-shadow: inset 2px 0 0 var(--vpw-teal);
-}
-
-.finding-decision-owner-summary span,
-.finding-decision-reasons-heading span,
-.finding-tab-intro span {
-  color: var(--vpw-text-muted);
-  font-size: 0.72rem;
-  font-weight: 840;
-  letter-spacing: 0;
-  text-transform: uppercase;
-}
-
-.finding-decision-workflow .finding-decision-owner-summary strong,
-.finding-decision-workflow .finding-decision-reasons-heading strong {
-  color: var(--vpw-text-primary);
-  font-size: 0.95rem;
-  line-height: 1.3;
-}
-
-.finding-decision-owner-summary p {
-  max-width: 90ch;
-  margin: 0;
-  color: var(--vpw-text-secondary);
-  font-size: 0.88rem;
-  line-height: 1.45;
-}
-
 .finding-decision-reasons-heading {
   display: grid;
   gap: 0.2rem;
   padding: 1rem 1.1rem 0;
 }
 
+.finding-decision-workflow .finding-decision-reasons-heading strong {
+  color: var(--vpw-text-primary);
+  font-size: 0.95rem;
+  line-height: 1.3;
+}
+
 .finding-decision-section .finding-decision-reasons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.65rem;
+  margin: 0;
   padding: 1rem 1.1rem;
+  list-style: none;
 }
 
 .finding-decision-section .finding-decision-reasons li {
+  display: grid;
   grid-template-columns: 1.65rem minmax(0, 1fr);
   gap: 0.65rem;
-  border-color: var(--vpw-border-subtle);
+  align-items: start;
+  border: 1px solid var(--vpw-border-subtle);
   border-radius: var(--vpw-radius-md);
   padding: 0.72rem;
   background: var(--vpw-bg-card);
 }
 
 .finding-decision-section .finding-decision-reasons li > span {
+  display: grid;
   width: 1.55rem;
   height: 1.55rem;
+  place-items: center;
+  border: 1px solid var(--vpw-border-default);
+  border-radius: var(--vpw-radius-pill);
+  background: var(--vpw-bg-card);
+  color: var(--vpw-text-secondary);
   font-size: 0.7rem;
+  font-weight: 850;
 }
 
 .finding-decision-section .finding-decision-reasons strong {
   color: var(--vpw-text-primary);
   font-size: 0.78rem;
   letter-spacing: 0;
+  font-weight: 850;
+  line-height: 1.25;
+  text-transform: uppercase;
 }
 
 .finding-decision-section .finding-decision-reasons p {
+  margin: 0;
+  overflow-wrap: anywhere;
   color: var(--vpw-text-secondary);
   font-size: 0.88rem;
   line-height: 1.42;
@@ -717,21 +296,64 @@
 }
 
 .finding-provider-reasons {
+  display: grid;
+  gap: 10px;
   margin: 1.1rem 1.1rem 1rem;
-  border-top: 0;
-  padding: 0;
 }
 
 .finding-provider-reasons summary {
+  display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem;
   border: 1px solid var(--vpw-border-subtle);
   border-radius: var(--vpw-radius-md);
   padding: 0.78rem 0.85rem;
   background: var(--vpw-bg-card);
+  cursor: pointer;
+  list-style: none;
 }
 
 .finding-provider-reasons[open] summary {
   border-color: var(--vpw-border-default);
+}
+
+.finding-provider-reasons summary::-webkit-details-marker {
+  display: none;
+}
+
+.finding-provider-reasons summary > div {
+  display: grid;
+  gap: 0.22rem;
+  min-width: 0;
+}
+
+.finding-decision-workflow .finding-provider-reasons summary strong {
+  color: var(--vpw-text-primary);
+  font-size: 0.95rem;
+  font-weight: 760;
+  line-height: 1.25;
+}
+
+.finding-provider-reasons__count {
+  flex: none;
+  border: 1px solid var(--vpw-border-subtle);
+  border-radius: var(--vpw-radius-pill);
+  padding: 0.24rem 0.48rem;
+  background: var(--vpw-bg-panel);
+  text-transform: none;
+}
+
+.finding-provider-reasons summary::after {
+  align-self: center;
+  color: var(--vpw-text-muted);
+  font-size: 0.86rem;
+  font-weight: 850;
+  content: "Show";
+}
+
+.finding-provider-reasons[open] summary::after {
+  content: "Hide";
 }
 
 .finding-provider-reasons__summary-action {
@@ -747,6 +369,15 @@
   margin-top: 0.8rem;
 }
 
+.finding-provider-reasons dt {
+  color: var(--vpw-text-muted);
+  font-size: 0.72rem;
+  font-weight: 840;
+  letter-spacing: 0;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
 .finding-provider-reasons .finding-provider-reasons__stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -760,16 +391,14 @@
 
 .finding-provider-reasons .finding-provider-reasons__stats div {
   display: grid;
+  min-width: 0;
+  align-content: start;
   gap: 0.22rem;
   border: 0 solid var(--vpw-border-subtle);
   border-width: 0 1px 0 0;
   border-radius: 0;
   padding: 0.58rem 0.7rem;
   background: var(--vpw-bg-card);
-}
-
-.finding-provider-reasons .finding-provider-reasons__stats div:last-child {
-  border-right: 0;
 }
 
 .finding-provider-reasons .finding-provider-reasons__stats dd {
@@ -779,8 +408,36 @@
   line-height: 1.2;
 }
 
+.finding-decision-workflow .finding-decision-definition-list div {
+  display: grid;
+  gap: 6px;
+  border: 1px solid var(--vpw-border-default);
+  border-radius: var(--vpw-radius-lg);
+  padding: 14px;
+  background: var(--vpw-bg-panel);
+}
+
+.finding-decision-section .finding-decision-brief__facts div {
+  display: grid;
+  gap: 0.28rem;
+  border-right: 1px solid var(--vpw-border-subtle);
+  border-bottom: 0;
+  padding: 0.62rem 0.72rem;
+  background: var(--vpw-bg-card);
+}
+
+.finding-decision-section .finding-decision-reasons li div {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.finding-decision-section .finding-decision-brief__facts div:last-child,
+.finding-provider-reasons .finding-provider-reasons__stats div:last-child {
+  border-right: 0;
+}
+
 .finding-provider-reasons__ledger-shell {
-  overflow: hidden;
+  overflow-x: auto;
   border: 1px solid var(--vpw-border-subtle);
   border-radius: var(--vpw-radius-md);
   background: var(--vpw-bg-card);
@@ -788,6 +445,7 @@
 
 .finding-provider-reasons__ledger {
   width: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
 }
 
@@ -802,6 +460,8 @@
 
 .finding-provider-reasons__ledger th,
 .finding-provider-reasons__ledger td {
+  white-space: normal;
+  overflow-wrap: anywhere;
   border-bottom: 1px solid var(--vpw-border-subtle);
   padding: 0.68rem 0.78rem;
   text-align: left;
@@ -837,7 +497,7 @@
   border-bottom: 0;
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 1320px) {
   .finding-detail-workspace-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -845,6 +505,23 @@
   .finding-detail-action-rail {
     position: static;
     grid-row: 1;
+  }
+}
+
+@media (max-width: 980px) {
+  .finding-decision-section .finding-decision-reasons,
+  .finding-decision-brief,
+  .finding-decision-brief__facts {
+    grid-template-columns: 1fr;
+  }
+
+  .finding-decision-section .finding-decision-brief__facts div {
+    border-right: 0;
+    border-bottom: 1px solid var(--vpw-border-subtle);
+  }
+
+  .finding-decision-section .finding-decision-brief__facts div:last-child {
+    border-bottom: 0;
   }
 }
 
@@ -894,18 +571,8 @@
   }
 }
 
-@media (max-width: 980px) {
-  .finding-decision-brief,
-  .finding-decision-brief__facts {
-    grid-template-columns: 1fr;
-  }
-
-  .finding-decision-section .finding-decision-brief__facts div {
-    border-right: 0;
-    border-bottom: 1px solid var(--vpw-border-subtle);
-  }
-
-  .finding-decision-section .finding-decision-brief__facts div:last-child {
-    border-bottom: 0;
+@media (max-width: 640px) {
+  .finding-decision-section__header {
+    flex-direction: column;
   }
 }

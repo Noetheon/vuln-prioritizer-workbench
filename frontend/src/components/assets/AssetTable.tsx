@@ -9,7 +9,6 @@ export function AssetTable({
   openAssetDrawer,
   recalculateAsset,
   selectedAssetId,
-  selectedHighestPriority,
   setSelectedAssetId,
   startEditAsset,
 }: {
@@ -21,7 +20,6 @@ export function AssetTable({
   ) => void
   recalculateAsset: (asset: AssetPublic) => Promise<void>
   selectedAssetId: string
-  selectedHighestPriority: string
   setSelectedAssetId: (assetId: string) => void
   startEditAsset: (asset: AssetPublic) => void
 }) {
@@ -30,27 +28,20 @@ export function AssetTable({
     openAssetDrawer,
     recalculateAsset,
     selectedAssetId,
-    selectedHighestPriority,
     setSelectedAssetId,
     startEditAsset,
   })
 
   return (
-    <VpwTableCard
-      className="assets-table-card"
-      description={`${assets.length} asset${
-        assets.length === 1 ? "" : "s"
-      } match the current project and filters.`}
-      eyebrow="Register"
-      title="Asset register"
-    >
+    <VpwTableCard className="assets-table-card" title="Asset register">
       <VpwDataTable
         caption="Assets table"
         columns={assetColumns}
         data={assets}
         density="compact"
         getRowKey={(asset) => asset.id}
-        minWidth="1040px"
+        minWidth="880px"
+        mobileCards="paired"
       />
     </VpwTableCard>
   )

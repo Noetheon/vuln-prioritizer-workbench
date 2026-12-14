@@ -1,28 +1,27 @@
 import { Link } from "@/lib/router"
 import {
-  AlertTriangle,
+  FileWarning,
   CalendarClock,
-  ClipboardCheck,
+  CalendarCheck,
   ExternalLink,
-  FileCheck2,
   Plus,
   ShieldCheck,
 } from "lucide-react"
-import type { ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 import { selectedProjectRouteSearch } from "@/workbench/selected-project-search"
 import {
-  VpwCommandPanel,
   MetricStrip,
   type MetricStripMetric,
+  VpwCommandPanel,
   VpwSection,
-  VpwToolbar,
-  VpwToolbarGroup,
-  type VpwCompactTone,
 } from "@/components/vpw"
 import type { WaiversWorkbenchProps } from "./waivers-workbench-model"
 
 type WaiverMetricValues = Pick<WaiversWorkbenchProps, "waiversLoading"> & {
+  evidenceView: string
+  setEvidenceView: (value: string) => void
+  view: string
+  setView: (value: string) => void
   acceptedFindings: string
   activeWaivers: number
   expiringSoon: string
@@ -31,6 +30,10 @@ type WaiverMetricValues = Pick<WaiversWorkbenchProps, "waiversLoading"> & {
 }
 
 export function WaiversContext({
+  evidenceView,
+  setEvidenceView,
+  view,
+  setView,
   acceptedFindings,
   activeWaivers,
   expiringSoon,
@@ -43,129 +46,96 @@ export function WaiversContext({
   waiversLoading,
 }: Pick<
   WaiversWorkbenchProps,
-  | "openWaiverDrawer"
-  | "projectListLoading"
-  | "projects"
-  | "selectedProjectId"
+  "openWaiverDrawer" | "projectListLoading" | "projects" | "selectedProjectId"
 > &
   WaiverMetricValues) {
   const projectSearch = selectedProjectRouteSearch(selectedProjectId)
 
+  const metrics: MetricStripMetric[] = []
+  if (missingApprovals > 0 || evidenceView === "missing") {
+    metrics.push({
+      icon: <FileWarning aria-hidden="true" />,
+      label: "Missing reference",
+      value: missingApprovals,
+      tone: missingApprovals ? "warning" : "neutral",
+      ariaLabel: `Missing reference · ${missingApprovals} ${missingApprovals === 1 ? "decision" : "decisions"} without approval reference or ticket`,
+      filter: {
+        title: "No approval reference or ticket",
+        pressed: evidenceView === "missing",
+        onClick: () =>
+          setEvidenceView(evidenceView === "missing" ? "all" : "missing"),
+      },
+    })
+  }
+  metrics.push(
+    {
+      icon: <CalendarCheck aria-hidden="true" />,
+      label: "Review due",
+      value: reviewDue,
+      tone: Number(reviewDue) > 0 ? "warning" : "neutral",
+      ariaLabel: `Review due · ${reviewDue}`,
+      filter: {
+        pressed: view === "needs-review",
+        onClick: () =>
+          setView(view === "needs-review" ? "all" : "needs-review"),
+      },
+    },
+    {
+      icon: <CalendarClock aria-hidden="true" />,
+      label: "Expiring in 30 days",
+      value: expiringSoon,
+      tone: Number(expiringSoon) > 0 ? "warning" : "neutral",
+      ariaLabel: `Expiring in 30 days · ${expiringSoon}`,
+      filter: {
+        pressed: view === "expiring",
+        onClick: () => setView(view === "expiring" ? "all" : "expiring"),
+      },
+    },
+    {
+      icon: <ShieldCheck aria-hidden="true" />,
+      label: "Accepted findings",
+      value: acceptedFindings,
+      tone: "info",
+    },
+  )
   return (
-    <VpwSection className="waivers-command-section">
+    <VpwSection>
       <VpwCommandPanel
+        variant="summary"
         actions={
-          <VpwToolbar
-            className="waivers-command-actions"
-            label="Risk Acceptance actions"
-            variant="plain"
-          >
-            <VpwToolbarGroup className="waivers-command-actions__group">
-              <Button
-                disabled={projectListLoading || projects.length === 0}
-                onClick={() => openWaiverDrawer("create")}
-                type="button"
+          <>
+            <Button
+              disabled={projectListLoading || projects.length === 0}
+              onClick={() => openWaiverDrawer("create")}
+              type="button"
+            >
+              <Plus aria-hidden="true" data-icon="inline-start" />
+              Record accepted risk
+            </Button>
+            <Button asChild variant="outline">
+              <Link
+                search={{ ...projectSearch, status: "accepted" }}
+                to="/triage"
               >
-                <Plus aria-hidden="true" data-icon="inline-start" />
-                Record accepted risk
-              </Button>
-              <Button asChild variant="outline">
-                <Link
-                  search={{ ...projectSearch, status: "accepted" }}
-                  to="/triage"
-                >
-                  <ExternalLink aria-hidden="true" data-icon="inline-start" />
-                  Open accepted findings
-                </Link>
-              </Button>
-            </VpwToolbarGroup>
-          </VpwToolbar>
+                <ExternalLink aria-hidden="true" data-icon="inline-start" />
+                View accepted
+              </Link>
+            </Button>
+          </>
         }
-        description="Govern time-boxed exceptions with owner, scope, expiry, and supporting evidence. Accepted risk remains visible in Triage and Finding Detail."
-        eyebrow="Risk acceptance"
-        title="Accepted risk control center"
+        title={
+          waiversLoading
+            ? "Loading decisions…"
+            : `${activeWaivers} active ${activeWaivers === 1 ? "decision" : "decisions"}`
+        }
       >
-        <WaiverMetrics
-          acceptedFindings={acceptedFindings}
-          activeWaivers={activeWaivers}
-          expiringSoon={expiringSoon}
-          missingApprovals={missingApprovals}
-          reviewDue={reviewDue}
-          waiversLoading={waiversLoading}
+        <MetricStrip
+          aria-label="Decision summary"
+          numeric
+          loading={waiversLoading}
+          metrics={metrics}
         />
       </VpwCommandPanel>
     </VpwSection>
   )
-}
-
-export function WaiverMetrics({
-  acceptedFindings,
-  activeWaivers,
-  expiringSoon,
-  missingApprovals,
-  reviewDue,
-  waiversLoading,
-}: WaiverMetricValues) {
-  const metrics: MetricStripMetric[] = [
-    WaiverKpiCard({
-      description: "accepted risk currently active",
-      icon: <ShieldCheck aria-hidden="true" className="h-4 w-4" />,
-      label: "Active decisions",
-      tone: "success",
-      value: waiversLoading ? "Loading" : activeWaivers,
-    }),
-    WaiverKpiCard({
-      description: "requires owner review",
-      icon: <ClipboardCheck aria-hidden="true" className="h-4 w-4" />,
-      label: "Review due",
-      tone: Number(reviewDue) > 0 ? "warning" : "success",
-      value: reviewDue,
-    }),
-    WaiverKpiCard({
-      description: "within the review window",
-      icon: <CalendarClock aria-hidden="true" className="h-4 w-4" />,
-      label: "Expiring soon",
-      tone: Number(expiringSoon) > 0 ? "warning" : "success",
-      value: expiringSoon,
-    }),
-    WaiverKpiCard({
-      description: "findings currently accepted",
-      icon: <FileCheck2 aria-hidden="true" className="h-4 w-4" />,
-      label: "Accepted findings",
-      tone: "info",
-      value: acceptedFindings,
-    }),
-    WaiverKpiCard({
-      description: "missing approval reference or ticket",
-      icon: <AlertTriangle aria-hidden="true" className="h-4 w-4" />,
-      label: "Evidence incomplete",
-      tone: missingApprovals > 0 ? "warning" : "success",
-      value: waiversLoading ? "Loading" : missingApprovals,
-    }),
-  ]
-
-  return (
-    <MetricStrip
-      aria-label="Risk acceptance summary"
-      className="waivers-kpi-strip"
-      metrics={metrics}
-      minCardWidth="11.5rem"
-    />
-  )
-}
-
-function WaiverKpiCard({
-  description,
-  icon,
-  label,
-  tone = "neutral",
-  value,
-}: {
-  description: string
-  icon: ReactNode
-  label: string
-  tone?: VpwCompactTone
-  value: ReactNode
-}): MetricStripMetric {
-  return { description, icon, label, tone, value }
 }

@@ -11,6 +11,7 @@ import type {
   ProviderStatusPublic,
 } from "@/api-client"
 import type { EpssBucketCounts } from "@/lib/chart-data"
+import { formatDateTime as formatWorkbenchDateTime } from "@/lib/date-format"
 import { runStatusLabel, runStatusTone } from "@/lib/risk-format"
 
 export { findingWhyNow } from "@/lib/finding-urgency-summary"
@@ -63,7 +64,6 @@ export type QueueFilterState = {
 }
 
 export type DashboardMetricSummary = {
-  detail: ReactNode
   icon: LucideIcon
   label: string
   tone: string
@@ -78,15 +78,16 @@ export type DashboardRunFact = {
 }
 
 export function formatDateTime(value: string | null | undefined) {
-  if (!value) return "Pending"
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return "Invalid"
-  return new Intl.DateTimeFormat(undefined, {
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(date)
+  return formatWorkbenchDateTime(value, {
+    emptyFallback: "Pending",
+    invalidFallback: "Invalid",
+    formatOptions: {
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    },
+  })
 }
 
 export function latestRunLabel(run: AnalysisRunPublic | null) {

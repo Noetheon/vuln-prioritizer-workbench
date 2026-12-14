@@ -22,9 +22,7 @@ export function RemediationQueueSavedViews({
 }: RemediationQueueSavedViewsProps) {
   return (
     <div className="findings-filter-field findings-filter-field--views">
-      <span className="vpw-label findings-filter-label">
-        View
-      </span>
+      <span className="vpw-label findings-filter-label">Quick view</span>
       <VpwSegmentedControl
         className="findings-saved-view-options findings-saved-view-options--segmented"
         label="Finding view"
@@ -40,7 +38,9 @@ export function RemediationQueueSavedViews({
           aria-label="Finding view"
           className="findings-filter-control findings-saved-view-select h-9 w-full text-sm"
         >
-          <SelectValue />
+          <SelectValue>
+            {activeSavedView === "all" ? "Default" : undefined}
+          </SelectValue>
         </SelectTrigger>
         <SelectContent>
           {findingsSavedViewOptions.map((option) => (

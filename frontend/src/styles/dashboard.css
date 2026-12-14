@@ -32,29 +32,6 @@
   letter-spacing: 0;
 }
 
-.dashboard-context-bar {
-  position: relative;
-  overflow: hidden;
-  background: var(--vpw-bg-card);
-}
-
-.dashboard-context-bar::before {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 4px;
-  background: var(--vpw-teal);
-  content: "";
-}
-
-.dashboard-context-bar [data-icon="inline-start"] {
-  width: 1rem;
-  height: 1rem;
-}
-
-.dashboard-context-actions {
-  padding-top: 0;
-}
-
 .dashboard-chart-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -214,21 +191,40 @@
   align-items: start;
 }
 
-@media (min-width: 1536px) {
-  section[aria-label="Findings Remediation Queue"] {
-    max-width: min(1960px, calc(100vw - 64px));
-  }
-}
 
+.dashboard-queue .vpw-table-mobile-card__rows {
+  grid-template-columns: minmax(5.5rem, 1fr) minmax(0, 1.65fr);
+  gap: .375rem .75rem;
+}
+.dashboard-queue .vpw-table-mobile-card__row {
+  align-content: start;
+  padding-block: .4rem;
+}
+.dashboard-queue [data-column="component"],
+.dashboard-queue [data-column="owner"],
+.dashboard-queue [data-column="action"] {
+  grid-column: 1 / -1;
+}
+.dashboard-queue .vpw-table-mobile-card {
+  position: relative;
+}
+.dashboard-queue .vpw-table-mobile-card__primary { padding-right: 3rem; }
+.dashboard-queue [data-column="view"] {
+  position: absolute;
+  top: .55rem;
+  right: .75rem;
+  border: 0;
+  padding-block: 0;
+  gap: 0;
+}
 .dashboard-queue-why {
   display: block;
   max-width: 44ch;
-  overflow: hidden;
+  overflow-wrap: anywhere;
   color: var(--vpw-text-secondary);
   font-size: 0.82rem;
   line-height: 1.35;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .dashboard-next-action {
@@ -276,6 +272,7 @@
 }
 
 .dashboard-risk-posture {
+  container-type: inline-size;
   --dashboard-risk-posture-critical-fill: color-mix(
     in srgb,
     var(--vpw-red) 12%,
@@ -301,6 +298,7 @@
 
 .dashboard-risk-posture-heading {
   display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
   align-items: center;
   justify-content: space-between;
@@ -976,10 +974,8 @@
 .dashboard-risk-posture-reducer-context {
   display: block;
   min-width: 0;
-  overflow: hidden;
+  overflow-wrap: anywhere;
   color: var(--vpw-text-muted);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .dashboard-risk-posture-reducer-tag--kev {
@@ -1013,7 +1009,25 @@
   }
 }
 
-@media (max-width: 1180px) {
+@container (max-width: 70rem) {
+  .dashboard-risk-posture-loading,
+  .dashboard-risk-posture-grid {
+    grid-template-columns: minmax(13rem, 0.42fr) minmax(0, 1fr);
+  }
+
+  .dashboard-risk-posture-reducers {
+    grid-column: 1 / -1;
+    border-left: 0;
+    border-top: 1px solid var(--dashboard-analyst-soft-border);
+    padding-inline: 0;
+  }
+
+  .dashboard-risk-posture-reducers ol {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
+  }
+}
+
+@container (max-width: 49rem) {
   .dashboard-risk-posture-loading,
   .dashboard-risk-posture-grid {
     grid-template-columns: minmax(0, 1fr);

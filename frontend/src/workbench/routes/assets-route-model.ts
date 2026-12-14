@@ -1,4 +1,8 @@
-import type { AssetPublic, FindingPublic, ProjectPublic } from "../../api-client"
+import type {
+  AssetPublic,
+  FindingPublic,
+  ProjectPublic,
+} from "../../api-client"
 import {
   defaultAssetFilters,
   filterAssets,
@@ -27,6 +31,7 @@ export type AssetFilterState = {
   owner: string
   query: string
   rescore: AssetRescoreFilter
+  serviceGroup: string | null
   service: string
 }
 
@@ -48,6 +53,7 @@ export function assetFiltersFromState(
     owner: state.owner,
     query: state.query,
     rescore: state.rescore,
+    serviceGroup: state.serviceGroup,
     service: state.service,
   }
 }
@@ -56,12 +62,13 @@ export function assetInventoryView(
   allAssets: readonly AssetPublic[],
   filters: AssetRegisterFilters,
 ) {
+  const assets = filterAssets(allAssets, filters)
   return {
     assetRecordsTotal: allAssets.length,
-    assetSummary: summarizeAssets(allAssets),
-    assets: filterAssets(allAssets, filters),
+    assetSummary: summarizeAssets(assets),
+    assets,
     hasAssetFilters: hasActiveAssetFilters(filters),
-    serviceRollups: buildServiceRollups(allAssets),
+    serviceRollups: buildServiceRollups(assets),
   }
 }
 
@@ -85,7 +92,9 @@ export function activeProjectLabel(
   selectedProject: Pick<ProjectPublic, "name"> | null,
   projectListLoading: boolean,
 ) {
-  return selectedProject?.name ?? (projectListLoading ? "Loading" : "No project")
+  return (
+    selectedProject?.name ?? (projectListLoading ? "Loading" : "No project")
+  )
 }
 
 export function assetActionLoading({
@@ -110,7 +119,7 @@ export function selectedHighestPriority(findings: readonly FindingPublic[]) {
       return label
     }
   }
-  return "No findings"
+  return findings.length ? "Priority unavailable" : "No findings"
 }
 
 export { defaultAssetFilters }

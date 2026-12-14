@@ -1,73 +1,56 @@
-import { Globe2, Link2, RefreshCw, Server, ShieldCheck } from "lucide-react"
-import type { ReactNode } from "react"
-
-import { MetricStrip, type MetricStripMetric } from "../vpw"
+import { Globe2, Link2, RefreshCw, ShieldAlert, UserRoundX } from "lucide-react"
+import { MetricStrip, type MetricStripMetric } from "@/components/vpw"
 import type { AssetSummary } from "./asset-model"
 
 export function AssetSummaryCards({
-  assetSummary,
+  assetSummary: summary,
+  unassigned,
+  exposure,
+  setExposure,
 }: {
   assetSummary: AssetSummary
+  unassigned: number
+  exposure: string
+  setExposure: (value: string) => void
 }) {
+  const external = exposure === "internet-facing"
   const metrics: MetricStripMetric[] = [
-    assetKpi({
-      description: "Assets and target references in scope",
-      icon: <Server aria-hidden="true" />,
-      label: "Total assets",
-      value: assetSummary.total,
-    }),
-    assetKpi({
-      description: "External exposure",
+    {
       icon: <Globe2 aria-hidden="true" />,
       label: "Internet-facing",
-      tone: "warning",
-      value: assetSummary.internetFacing,
-    }),
-    assetKpi({
-      description: "Critical or high context",
-      icon: <ShieldCheck aria-hidden="true" />,
-      label: "Critical services",
-      tone: "critical",
-      value: assetSummary.criticalServices,
-    }),
-    assetKpi({
-      description: "Associated findings",
+      value: summary.internetFacing,
+      tone: summary.internetFacing ? "warning" : "neutral",
+      filter: {
+        pressed: external,
+        onClick: () => setExposure(external ? "all" : "internet-facing"),
+      },
+    },
+    {
+      icon: <ShieldAlert aria-hidden="true" />,
+      label: "High or critical",
+      value: summary.highOrCritical,
+      tone: summary.highOrCritical ? "warning" : "neutral",
+    },
+    {
       icon: <Link2 aria-hidden="true" />,
       label: "Linked findings",
+      value: summary.linkedFindings ?? "Unavailable",
       tone: "info",
-      value: assetSummary.linkedFindings,
-    }),
-    assetKpi({
-      description: `${assetSummary.ownerCoverage}% owner coverage; ${assetSummary.production} production assets`,
-      icon: <RefreshCw aria-hidden="true" />,
-      label: "Rescore needed",
-      tone: assetSummary.rescoreNeeded > 0 ? "warning" : "success",
-      value: assetSummary.rescoreNeeded,
-    }),
+    },
   ]
-
-  return (
-    <MetricStrip
-      aria-label="Asset summary"
-      className="assets-summary-strip"
-      metrics={metrics}
-      minCardWidth="11.75rem"
-    />
-  )
-}
-
-function assetKpi({
-  description,
-  icon,
-  label,
-  tone = "info",
-  value,
-}: {
-  description: string
-  icon: ReactNode
-  label: string
-  tone?: "success" | "warning" | "critical" | "info"
-  value: ReactNode
-}): MetricStripMetric {
-  return { description, icon, label, tone, value }
+  if (unassigned > 0)
+    metrics.push({
+      icon: <UserRoundX aria-hidden="true" />,
+      label: "Without owner",
+      value: unassigned,
+      tone: "warning",
+    })
+  if (summary.rescoreNeeded > 0)
+    metrics.push({
+      icon: <RefreshCw aria-hidden="true" />,
+      label: "Pending recalculation",
+      value: summary.rescoreNeeded,
+      tone: "warning",
+    })
+  return <MetricStrip aria-label="Asset summary" numeric metrics={metrics} />
 }

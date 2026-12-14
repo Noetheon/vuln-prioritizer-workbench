@@ -31,7 +31,6 @@ export function FindingTtpContextSummary({
       aria-label="Threat informed context"
       className="finding-ttp-context-summary"
       description="This mapping explains why the finding is treated as an internet-facing Initial Access risk. It supports remediation priority and detection coverage review, but does not prove compromise."
-      eyebrow="Threat informed context"
       role="region"
       title={techniqueLabel}
     >

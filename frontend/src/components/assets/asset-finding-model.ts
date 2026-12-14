@@ -1,5 +1,4 @@
 import type { AssetPublic, FindingPublic } from "../../api-client"
-import { formatLabel as labelize } from "../../lib/ui-copy"
 import {
   assetFindingsUrlSearch,
   searchStringFromUrlSearch,
@@ -23,21 +22,13 @@ export function findingAssetLabel(finding: FindingPublic) {
 }
 
 export function assetFindingsHref(asset: AssetPublic) {
-  const search = searchStringFromUrlSearch(
-    assetFindingsUrlSearch({
+  const search = searchStringFromUrlSearch({
+    ...assetFindingsUrlSearch({
       assetId: asset.id,
       assetKey: asset.asset_key,
       projectId: asset.project_id,
     }),
-  )
+    status: "all",
+  })
   return `/triage?${search}`
-}
-
-export function highestFindingPriority(findings: readonly FindingPublic[]) {
-  const order = ["critical", "high", "medium", "low"]
-  const priorities = findings
-    .map((finding) => String(finding.priority ?? "").toLowerCase())
-    .filter(Boolean)
-  const highest = order.find((priority) => priorities.includes(priority))
-  return highest ? labelize(highest) : "No findings"
 }

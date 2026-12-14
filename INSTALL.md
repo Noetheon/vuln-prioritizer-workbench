@@ -251,6 +251,13 @@ When the Workbench accepts more than loopback, it needs a strong `SECRET_KEY`.
 public host name, for example the name a reverse proxy forwards.
 `VPW_DATA_DIR` changes the default data directory for every `vpw` command.
 
+For an in-place frontend update, optionally set `VPW_PREVIOUS_ASSETS` to an
+absolute directory containing only the preceding build's trusted public
+`static/assets` files before starting `vpw serve`. The current build takes
+precedence. Already-open tabs can still load hashed JS, CSS and font files
+from that directory. Rotate the directory at the next deployment and unset
+the variable to disable the fallback. Never use a workspace or data directory.
+
 ## Decision Ledger Maintenance
 
 Normal starts and migrations backfill the materialized current projection.

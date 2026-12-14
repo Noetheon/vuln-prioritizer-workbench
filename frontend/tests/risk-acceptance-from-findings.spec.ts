@@ -60,9 +60,9 @@ test("a finding's risk is accepted from its detail page", async ({ page }) => {
 
   const sheet = await fillDecision(page)
   // The finding is the scope: no UUID to type.
-  await expect(sheet.getByRole("list", { name: "Findings to accept" })).toContainText(
-    "CVE-2024-3094",
-  )
+  await expect(
+    sheet.getByRole("list", { name: "Findings to accept" }),
+  ).toContainText("CVE-2024-3094")
   await expect(sheet.getByLabel("Acceptance finding ID")).toHaveCount(0)
   await sheet.getByRole("button", { exact: true, name: "Accept risk" }).click()
 
@@ -144,6 +144,15 @@ test("the acceptance form picks findings and assets instead of UUIDs", async ({
     .first()
     .click()
   const drawer = page.getByRole("dialog", { name: "Record accepted risk" })
+  await expect(drawer.getByText("Scope preview", { exact: true })).toHaveCount(
+    1,
+  )
+  await expect(
+    drawer.getByRole("status", { name: "Evidence incomplete" }),
+  ).toContainText("approval reference")
+  await expect(drawer).not.toContainText(
+    "Record a time-bound accepted-risk decision",
+  )
   await expect(drawer.getByLabel("Acceptance finding ID")).toHaveCount(0)
   await expect(drawer.getByLabel("Acceptance asset ID")).toHaveCount(0)
 

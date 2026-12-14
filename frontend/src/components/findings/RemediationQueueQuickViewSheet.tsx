@@ -61,7 +61,9 @@ export function QuickViewSheet({
 }: QuickViewSheetProps) {
   if (!finding) return null
   const effectiveFinding = detail ?? finding
-  const component = detail ? findingComponentDetailLabel(detail) : componentLabel(finding)
+  const component = detail
+    ? findingComponentDetailLabel(detail)
+    : componentLabel(finding)
   const occurrences = findingOccurrenceRows(detail, explanation)
   const dataQualityRows = findingDataQualityRows(detail, explanation)
   const providerGaps = findingProviderGaps(detail, explanation)
@@ -69,7 +71,6 @@ export function QuickViewSheet({
     detail,
     explanation,
     occurrences,
-    dataQualityRows,
     providerGaps,
   )
   const attackContext = detail?.attack_context ?? null
@@ -77,10 +78,11 @@ export function QuickViewSheet({
   const attackEmpty = attackContextEmptyState(attackContext)
   const recommendedAction = detail
     ? findingRecommendedAction(detail, explanation)
-    : finding.recommended_action ?? "No recommended action has been recorded."
+    : (finding.recommended_action ?? "No recommended action has been recorded.")
   const rationale = detail
     ? findingWhyText(detail, explanation)
-    : finding.rationale ?? "No priority explanation has been recorded for this finding."
+    : (finding.rationale ??
+      "No priority explanation has been recorded for this finding.")
   const projectSearch = selectedProjectRouteSearch(effectiveFinding.project_id)
 
   return (
@@ -108,18 +110,23 @@ export function QuickViewSheet({
           </Button>
         </>
       }
+      onCloseAutoFocus={(event) => {
+        // A pointer click need not focus the button in WebKit. The active
+        // layout can also switch between rows and cards while the sheet is open.
+        const triggers = document.querySelectorAll<HTMLButtonElement>(
+          `button[data-finding-preview="${CSS.escape(finding.id)}"]`,
+        )
+        const trigger = Array.from(triggers).find(
+          (button) => button.getClientRects().length > 0,
+        )
+        if (!trigger) return
+        event.preventDefault()
+        trigger.focus()
+      }}
       onOpenChange={(v) => !v && onClose()}
       open={open}
       status={<QuickViewStatusRow finding={effectiveFinding} />}
-      title={
-        <>
-          <span className="font-mono">{finding.cve_id}</span>
-          <span className="font-normal text-[var(--vpw-text-muted)]">
-            {" "}
-            / {component}
-          </span>
-        </>
-      }
+      title={<span className="font-mono">{finding.cve_id}</span>}
     >
       <section
         aria-label="Finding quick view content"

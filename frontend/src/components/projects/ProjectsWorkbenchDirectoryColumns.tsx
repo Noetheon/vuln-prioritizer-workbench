@@ -1,10 +1,5 @@
 import { Link } from "@/lib/router"
-import {
-  FileInput,
-  FileText,
-  ListChecks,
-  Settings,
-} from "lucide-react"
+import { FileInput, FileText, Settings } from "lucide-react"
 import type { ReactNode } from "react"
 import type { ProjectPublic } from "@/api-client"
 import { Button } from "@/components/ui/button"
@@ -23,6 +18,7 @@ import {
   openFindings,
   type ProjectsWorkbenchProps,
   runTone,
+  shortId,
 } from "./projects-workbench-model"
 
 type BuildProjectDirectoryColumnsArgs = Pick<
@@ -66,9 +62,11 @@ export function buildProjectDirectoryColumns({
               <VpwBadge tone="success">Active</VpwBadge>
             ) : null}
           </div>
-          <p className="mt-1 line-clamp-2 text-sm text-[var(--vpw-text-secondary)]">
-            {project.description || "No description"}
-          </p>
+          {project.description ? (
+            <p className="mt-1 whitespace-normal [overflow-wrap:anywhere] text-sm text-[var(--vpw-text-secondary)]">
+              {project.description}
+            </p>
+          ) : null}
         </div>
       ),
       header: "Project",
@@ -81,19 +79,20 @@ export function buildProjectDirectoryColumns({
           <div className="flex flex-col gap-1">
             <p className="font-medium">
               {summary?.latest_run_id ? (
-                <span
-                  className="inline-block w-[5.75rem]"
-                  data-vpw-visual-mask="true"
-                >
-                  {latestRunLabel(summary)}
+                <span className="font-mono" data-vpw-visual-mask="true">
+                  {shortId(summary.latest_run_id)}
                 </span>
-              ) : (
+              ) : summary ? (
                 latestRunLabel(summary)
+              ) : (
+                "Unavailable"
               )}
             </p>
-            <VpwBadge tone={runTone(summary?.latest_run_status)}>
-              {latestRunStatus(summary)}
-            </VpwBadge>
+            {summary?.latest_run_status ? (
+              <VpwBadge tone={runTone(summary.latest_run_status)}>
+                {latestRunStatus(summary)}
+              </VpwBadge>
+            ) : null}
           </div>
         )
       },
@@ -104,12 +103,18 @@ export function buildProjectDirectoryColumns({
       cell: (project) => {
         const count = openFindings(projectSummaryById[project.id] ?? null)
         return (
-          <span className="font-medium">
-            {typeof count === "number" ? count : "No data"}
-          </span>
+          <Link
+            className="font-medium underline underline-offset-4"
+            aria-label={`Open findings for ${project.name}`}
+            onClick={() => onSelectProject(project.id)}
+            search={selectedProjectRouteSearch(project.id)}
+            to="/triage"
+          >
+            {typeof count === "number" ? `View ${count}` : "Open triage"}
+          </Link>
         )
       },
-      header: "Findings",
+      header: "Open findings",
       id: "findings",
     },
     {
@@ -124,9 +129,12 @@ export function buildProjectDirectoryColumns({
       cell: (project) => (
         <div className="min-w-36">
           <p>{formatDateTime(project.updated_at)}</p>
-          <p className="text-xs text-[var(--vpw-text-muted)]">
-            Created {formatDateTime(project.created_at)}
-          </p>
+          {formatDateTime(project.updated_at) !==
+          formatDateTime(project.created_at) ? (
+            <p className="text-xs text-[var(--vpw-text-muted)]">
+              Created {formatDateTime(project.created_at)}
+            </p>
+          ) : null}
         </div>
       ),
       header: "Updated",
@@ -151,16 +159,10 @@ export function buildProjectDirectoryColumns({
                 <Settings className="size-4" aria-hidden="true" />
               </Button>
             </ProjectTableAction>
-            {(["imports", "findings", "reports"] as const).map((route) => (
+            {(["imports", "reports"] as const).map((route) => (
               <ProjectTableAction
                 key={route}
-                label={
-                  route === "imports"
-                    ? "Open imports"
-                    : route === "findings"
-                      ? "Open findings"
-                      : "Open evidence"
-                }
+                label={route === "imports" ? "Open imports" : "Open evidence"}
               >
                 <Button
                   asChild
@@ -178,8 +180,6 @@ export function buildProjectDirectoryColumns({
                   >
                     {route === "imports" ? (
                       <FileInput aria-hidden="true" />
-                    ) : route === "findings" ? (
-                      <ListChecks aria-hidden="true" />
                     ) : (
                       <FileText aria-hidden="true" />
                     )}
@@ -190,11 +190,11 @@ export function buildProjectDirectoryColumns({
           </div>
         )
       },
-      className: "min-w-[10rem] text-right",
+      className: "min-w-[8rem] text-right",
       header: "Actions",
       headerClassName: "text-right",
       id: "actions",
-      width: "10rem",
+      width: "8rem",
     },
   ]
 }

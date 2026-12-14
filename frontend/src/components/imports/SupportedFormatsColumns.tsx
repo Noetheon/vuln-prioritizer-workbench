@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button"
 import type { VpwDataTableColumn } from "@/components/vpw"
-import type { SupportedFormat } from "@/lib/import-format-metadata"
+import { contextSupportLabel, type SupportedFormat } from "@/lib/import-format-metadata"
 
 type BuildSupportedFormatColumnsArgs = {
   onSelectInputType: (inputType: SupportedFormat["inputType"]) => void
@@ -17,7 +17,7 @@ export function buildSupportedFormatColumns({
       header: "Format",
       cell: (format) => (
         <Button
-          className="text-left font-medium text-[var(--vpw-text-primary)] underline-offset-4 hover:underline"
+          className="h-auto whitespace-normal text-left font-medium text-[var(--vpw-text-primary)] underline-offset-4 hover:underline"
           onClick={() => onSelectInputType(format.inputType)}
           size="sm"
           type="button"
@@ -55,7 +55,7 @@ export function buildSupportedFormatColumns({
     {
       id: "context",
       header: "Context support",
-      cell: (format) => format.contextSupport.replaceAll("-", " "),
+      cell: (format) => contextSupportLabel(format.contextSupport),
       width: "16%",
     },
     {
@@ -82,7 +82,7 @@ export function buildSupportedFormatColumns({
 function SupportedFormatText({ value }: { value: string }) {
   return (
     <span
-      className="line-clamp-2 max-w-[34rem] text-sm leading-5 text-[var(--vpw-text-secondary)]"
+      className="block whitespace-normal [overflow-wrap:anywhere] max-w-[34rem] text-sm leading-5 text-[var(--vpw-text-secondary)]"
       title={value}
     >
       {value}

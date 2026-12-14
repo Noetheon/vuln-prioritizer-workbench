@@ -1,9 +1,6 @@
 import { ChevronRight, RefreshCcw } from "lucide-react"
 import { Input } from "@/components/ui/input"
-import {
-  VpwBadge,
-  VpwSectionHeader,
-} from "@/components/vpw"
+import { VpwSectionHeader } from "@/components/vpw"
 import {
   getImportFormat,
   type ImportReadinessCheck,
@@ -12,6 +9,7 @@ import {
 import { importProviderReadiness } from "@/lib/provider-format"
 import {
   fileSizeLabel,
+  optionalContextItems,
   type ImportsWorkbenchProps,
 } from "./imports-workbench-model"
 import { PreviewSummary } from "./NewImportReviewPreview"
@@ -26,6 +24,7 @@ import {
 } from "./NewImportReviewShared"
 
 export function ReviewImportStep({
+  attackSources,
   importWizard,
   onResolveMissingChange,
   parserPreview,
@@ -38,35 +37,10 @@ export function ReviewImportStep({
   readiness: readonly ImportReadinessCheck[]
 }) {
   const format = getImportFormat(supportedFormats, importWizard.inputType)
-  const blockingChecks = readiness.filter(
-    (check) => check.status === "missing" || check.status === "error",
-  )
-  const requiredChecks = readiness.filter(
-    (check) =>
-      check.id !== "asset-context" &&
-      check.id !== "vex" &&
-      check.id !== "attack-context",
-  )
-  const requiredPassed = requiredChecks.filter(
-    (check) => check.status === "passed" || check.status === "warning",
-  ).length
-  const optionalChecks = readiness.filter(
-    (check) =>
-      check.id === "asset-context" ||
-      check.id === "vex" ||
-      check.id === "attack-context",
-  )
-  const optionalSelected = optionalChecks.filter((check) => check.status === "passed")
-  const providerCheck = readiness.find((check) => check.id === "provider-data")
-  const contextSummary =
-    optionalSelected.length > 0
-      ? optionalSelected.map((check) => check.label).join(", ")
-      : "No optional context selected"
   const providerData = importProviderReadiness(
     providerStatus,
     importWizard.providerSnapshotFile,
   )
-  const providerMessage = providerCheck?.message ?? providerData.message
   const resolveMissing = importWizard.resolveMissing ?? true
   const evidenceFileLabel = importWizard.file
     ? `${importWizard.file.name} - ${fileSizeLabel(importWizard.file)}`
@@ -98,24 +72,7 @@ export function ReviewImportStep({
       label: "Provider data",
       value: providerData.label,
     },
-    {
-      label: "Asset context",
-      value: importWizard.assetContextFile?.name ?? "Not selected",
-      muted: !importWizard.assetContextFile,
-    },
-    {
-      label: "VEX",
-      value: importWizard.vexFile?.name ?? "Not selected",
-      muted: !importWizard.vexFile,
-    },
-    {
-      label: "ATT&CK context",
-      value:
-        importWizard.attackSource && importWizard.attackSource !== "none"
-          ? "Reviewed defensive context configured"
-          : "Not selected",
-      muted: !importWizard.attackSource || importWizard.attackSource === "none",
-    },
+    ...optionalContextItems(importWizard, attackSources),
     {
       label: "Deterministic replay",
       value: importWizard.lockedProviderData ? "Yes" : "No",
@@ -129,22 +86,8 @@ export function ReviewImportStep({
   ]
   return (
     <section className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <VpwSectionHeader
-          description="Confirm the import package and start the recorded run."
-          title="Review import"
-        />
-        <VpwBadge tone={blockingChecks.length === 0 ? "success" : "critical"}>
-          {blockingChecks.length === 0 ? "Ready" : "Blocked"}
-        </VpwBadge>
-      </div>
-      <ReviewPreflightSummary
-        blockingCount={blockingChecks.length}
-        optionalContext={contextSummary}
-        providerMessage={providerMessage}
-        requiredPassed={requiredPassed}
-        requiredTotal={requiredChecks.length}
-      />
+      <VpwSectionHeader title="Review import" />
+      <ReviewPreflightSummary readiness={readiness} />
       <ReviewPackageSummary
         evidenceFile={evidenceFileLabel}
         inputType={format?.label ?? "Required"}
@@ -173,24 +116,18 @@ export function ReviewImportStep({
           <span className="mt-0.5 block text-xs leading-5 text-[var(--vpw-text-muted)]">
             Findings an earlier import of the same format reported for a target
             in this file are marked resolved when this file no longer lists
-            them. Turn this off for partial exports. A later import that
-            reports a resolved finding again reopens it.
+            them. Turn this off for partial exports. A later import that reports
+            a resolved finding again reopens it.
           </span>
         </span>
       </label>
       <div className="grid gap-4 min-[1800px]:grid-cols-[minmax(0,1.05fr)_minmax(18rem,0.95fr)] min-[1800px]:items-start">
         <section className="min-w-0">
-          <ReviewSectionHeading
-            description="Required checks are ready before the import starts."
-            title="Preflight checks"
-          />
+          <ReviewSectionHeading title="Preflight checks" />
           <ReadinessOverview readiness={readiness} />
         </section>
         <section className="min-w-0">
-          <ReviewSectionHeading
-            description="Shallow local validation only. Final parser results are recorded after import."
-            title="Preview"
-          />
+          <ReviewSectionHeading title="Local preview" />
           <PreviewSummary parserPreview={parserPreview} />
         </section>
       </div>
@@ -199,9 +136,6 @@ export function ReviewImportStep({
           <span className="min-w-0">
             <span className="block text-base font-semibold text-[var(--vpw-text-primary)]">
               Import settings
-            </span>
-            <span className="mt-1 block text-sm leading-5 text-[var(--vpw-text-secondary)]">
-              Full run metadata attached to this import.
             </span>
           </span>
           <ChevronRight

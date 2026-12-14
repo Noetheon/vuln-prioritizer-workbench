@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import { Link } from "@/lib/router"
+import { formatLabel } from "@/lib/ui-copy"
 import {
   RunsService,
   type AnalysisRunPublic,
@@ -8,17 +9,10 @@ import {
 } from "@/client"
 import { Button } from "@/components/ui/button"
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
-import {
-  MetricStrip,
-  type MetricStripMetric,
+  VpwSegmentedControl,
   VpwBadge,
+  VpwDataTable,
+  type VpwDataTableColumn,
   VpwEmptyState,
   VpwField,
   VpwPanel,
@@ -27,6 +21,7 @@ import {
   VpwSkeletonStack,
   VpwStatusBanner,
 } from "@/components/vpw"
+import { startReportDownload } from "@/workbench/report-download"
 import { selectedProjectRouteSearch } from "@/workbench/selected-project-search"
 import {
   comparableBaselineRuns,
@@ -34,6 +29,8 @@ import {
   diffRowsForFilter,
   formatBaselineRunOption,
   formatSignedDelta,
+  serializeRunDiffCsv,
+  serializeRunDiffJson,
   type RunDiffFilterKind,
 } from "./run-diff-model"
 
@@ -128,89 +125,90 @@ export function ImportRunCompareSection({
     return null
   }
 
-  const summary = diff?.summary
-  const rows = diffRowsForFilter(diff, filter)
-  const projectSearch = selectedProjectRouteSearch(projectId)
+  const current =
+    diff?.project_id === projectId &&
+    diff.base_run.id === baseRunId &&
+    diff.target_run.id === targetRunId
+      ? diff
+      : null
+  const summary = current?.summary
+  function download(format: "csv" | "json") {
+    if (!current) return
+    const csv = format === "csv"
+    const content = csv
+      ? serializeRunDiffCsv(current, filter)
+      : serializeRunDiffJson(current, filter)
+    startReportDownload({
+      filename: `diff-${baseRunId}-${targetRunId}-${filter}.${format}`,
+      blob: new Blob([content], {
+        type: csv ? "text/csv;charset=utf-8" : "application/json",
+      }),
+    })
+  }
+  const rows = diffRowsForFilter(current, filter)
   const baselineOptions = candidates.map((candidate) => ({
     label: formatBaselineRunOption(candidate),
     value: candidate.id,
   }))
 
-  const metrics: MetricStripMetric[] = summary
+  const riskChange = summary?.risk_index_delta
+
+  const filterButtons: {
+    id: RunDiffFilterKind
+    label: string
+    count: number
+  }[] = summary
     ? [
         {
-          label: "Added CVEs",
-          tone: (summary.added_count ?? 0) > 0 ? "warning" : "support",
-          value: `+${summary.added_count ?? 0}`,
+          id: "all",
+          label: "All changes",
+          count:
+            (summary.added_count ?? 0) +
+            (summary.resolved_count ?? 0) +
+            (summary.escalated_count ?? 0) +
+            (summary.downgraded_count ?? 0),
+        },
+        { id: "added", label: "Added", count: summary.added_count ?? 0 },
+        {
+          id: "resolved",
+          label: "Resolved",
+          count: summary.resolved_count ?? 0,
         },
         {
-          label: "Resolved CVEs",
-          tone: (summary.resolved_count ?? 0) > 0 ? "success" : "support",
-          value: `-${summary.resolved_count ?? 0}`,
-        },
-        {
+          id: "escalated",
           label: "Escalated",
-          tone: (summary.escalated_count ?? 0) > 0 ? "critical" : "support",
-          value: summary.escalated_count ?? 0,
+          count: summary.escalated_count ?? 0,
         },
         {
+          id: "downgraded",
           label: "Downgraded",
-          tone: (summary.downgraded_count ?? 0) > 0 ? "info" : "support",
-          value: summary.downgraded_count ?? 0,
-        },
-        {
-          label: "Risk index delta",
-          tone:
-            (summary.risk_index_delta ?? 0) > 0
-              ? "warning"
-              : (summary.risk_index_delta ?? 0) < 0
-                ? "success"
-                : "support",
-          value: formatSignedDelta(summary.risk_index_delta, 1),
+          count: summary.downgraded_count ?? 0,
         },
       ]
     : []
 
-  const filterButtons: { id: RunDiffFilterKind; label: string; count: number }[] =
-    summary
-      ? [
-          {
-            id: "all",
-            label: "All changes",
-            count:
-              (summary.added_count ?? 0) +
-              (summary.resolved_count ?? 0) +
-              (summary.escalated_count ?? 0) +
-              (summary.downgraded_count ?? 0),
-          },
-          { id: "added", label: "Added", count: summary.added_count ?? 0 },
-          {
-            id: "resolved",
-            label: "Resolved",
-            count: summary.resolved_count ?? 0,
-          },
-          {
-            id: "escalated",
-            label: "Escalated",
-            count: summary.escalated_count ?? 0,
-          },
-          {
-            id: "downgraded",
-            label: "Downgraded",
-            count: summary.downgraded_count ?? 0,
-          },
-        ]
-      : []
-
   return (
     <VpwPanel className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <VpwSectionHeader
-          description="Compare findings and priority changes in this run against an earlier baseline run in the same project."
-          title="Compare against baseline run"
-        />
+        <div className="flex flex-wrap items-center gap-3">
+          <VpwSectionHeader title="Run comparison" />
+          {!loading && !error && riskChange != null ? (
+            <VpwBadge
+              tone={
+                riskChange > 0
+                  ? "warning"
+                  : riskChange < 0
+                    ? "success"
+                    : "neutral"
+              }
+              overflow="wrap"
+            >
+              Risk index change {formatSignedDelta(riskChange, 1)}
+            </VpwBadge>
+          ) : null}
+        </div>
         <VpwField
-          className="min-w-[18rem]"
+          className="w-full min-w-0 sm:w-80"
           htmlFor="run-diff-baseline-select"
           label="Baseline run"
         >
@@ -234,92 +232,131 @@ export function ImportRunCompareSection({
 
       {!loading && !error && summary ? (
         <>
-          <MetricStrip metrics={metrics} minCardWidth="9rem" />
-
-          <fieldset
-            aria-label="Filter diff changes"
-            className="m-0 flex flex-wrap gap-2 border-0 p-0"
-          >
-            {filterButtons.map((btn) => (
-              <Button
-                key={btn.id}
-                onClick={() => setFilter(btn.id)}
-                size="sm"
-                type="button"
-                variant={filter === btn.id ? "default" : "outline"}
-              >
-                {btn.label} ({btn.count})
-              </Button>
-            ))}
-          </fieldset>
-
+          <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
+            <VpwSegmentedControl
+              className="min-w-0 max-w-full flex-wrap [&>button]:grow"
+              label="Filter diff changes"
+              options={filterButtons.map((btn) => ({
+                value: btn.id,
+                label: `${btn.label} (${btn.count})`,
+              }))}
+              value={filter}
+              onChange={(v) => setFilter(v as RunDiffFilterKind)}
+            />
+            {rows.length > 0 ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-sm text-muted-foreground">Export</span>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  aria-label="Export diff as CSV"
+                  onClick={() => download("csv")}
+                >
+                  CSV
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  aria-label="Export diff as JSON"
+                  onClick={() => download("json")}
+                >
+                  JSON
+                </Button>
+              </div>
+            ) : null}
+          </div>
           {rows.length === 0 ? (
             <VpwEmptyState
               description="No findings match the selected change category between these two runs."
               title="No finding changes"
             />
           ) : (
-            <div className="overflow-x-auto rounded-md border border-border">
+            <div className="grid min-w-0 gap-3">
               {rows.length > 50 ? (
                 <p className="border-b border-border bg-muted/30 px-3 py-1.5 text-xs text-muted-foreground">
-                  Showing first 50 of {rows.length} changed findings. Use the Run Diff API for the full list.
+                  Showing first 50 of {rows.length} changed findings. Exports
+                  include every matching change.
                 </p>
               ) : null}
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Change</TableHead>
-                    <TableHead>CVE</TableHead>
-                    <TableHead>Priority</TableHead>
-                    <TableHead>Risk delta</TableHead>
-                    <TableHead>Action</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {rows.slice(0, 50).map((row) => {
-                    const priorityText =
-                      row.base_priority && row.target_priority
-                        ? `${row.base_priority.toUpperCase()} -> ${row.target_priority.toUpperCase()}`
-                        : (
-                            row.target_priority ??
-                            row.base_priority ??
-                            "-"
-                          ).toUpperCase()
-                    return (
-                      <TableRow key={`${row.change}-${row.finding_id}`}>
-                        <TableCell>
-                          <VpwBadge tone={CHANGE_BADGE_TONE[row.change]}>
-                            {CHANGE_LABEL[row.change]}
-                          </VpwBadge>
-                        </TableCell>
-                        <TableCell className="font-mono text-xs">
-                          <Link
-                            className="text-primary underline-offset-4 hover:underline"
-                            params={{ findingId: row.finding_id }}
-                            search={projectSearch}
-                            to="/findings/$findingId"
-                          >
-                            {row.cve_id}
-                          </Link>
-                        </TableCell>
-                        <TableCell className="text-xs font-medium">
-                          {priorityText}
-                        </TableCell>
-                        <TableCell className="font-mono text-xs">
-                          {formatSignedDelta(row.risk_score_delta, 1)}
-                        </TableCell>
-                        <TableCell className="max-w-[28rem] whitespace-normal break-words text-xs text-muted-foreground">
-                          {row.recommended_action ?? "-"}
-                        </TableCell>
-                      </TableRow>
-                    )
-                  })}
-                </TableBody>
-              </Table>
+              <VpwDataTable
+                caption="Changes from baseline"
+                columns={runChangeColumns(projectId)}
+                data={rows.slice(0, 50)}
+                density="compact"
+                getRowKey={(row) => `${row.change}-${row.finding_id}`}
+                minWidth="0"
+                tableClassName="table-fixed"
+              />
             </div>
           )}
         </>
       ) : null}
     </VpwPanel>
   )
+}
+
+function runChangeColumns(
+  projectId: string,
+): readonly VpwDataTableColumn<RunDiffFindingPublic>[] {
+  const projectSearch = selectedProjectRouteSearch(projectId)
+  return [
+    {
+      header: "CVE",
+      id: "cve",
+      width: "18%",
+      cell: (row) => (
+        <Link
+          className="font-mono text-xs text-primary underline-offset-4 hover:underline"
+          params={{ findingId: row.finding_id }}
+          search={projectSearch}
+          to="/findings/$findingId"
+        >
+          {row.cve_id}
+        </Link>
+      ),
+    },
+    {
+      header: "Change",
+      id: "change",
+      width: "15%",
+      cell: (row) => (
+        <VpwBadge overflow="wrap" tone={CHANGE_BADGE_TONE[row.change]}>
+          {CHANGE_LABEL[row.change]}
+        </VpwBadge>
+      ),
+    },
+    {
+      header: "Priority",
+      id: "priority",
+      width: "17%",
+      cell: (row) =>
+        row.base_priority &&
+        row.target_priority &&
+        row.base_priority !== row.target_priority
+          ? `${formatLabel(row.base_priority)} → ${formatLabel(row.target_priority)}`
+          : formatLabel(row.target_priority ?? row.base_priority ?? "—"),
+    },
+    {
+      header: "Risk delta",
+      id: "delta",
+      width: "13%",
+      cell: (row) => (
+        <span className="font-mono text-xs">
+          {formatSignedDelta(row.risk_score_delta, 1)}
+        </span>
+      ),
+    },
+    {
+      header: "Action",
+      id: "action",
+      width: "37%",
+      cell: (row) => (
+        <span className="text-sm text-[var(--vpw-text-secondary)]">
+          {row.recommended_action ?? "—"}
+        </span>
+      ),
+    },
+  ]
 }

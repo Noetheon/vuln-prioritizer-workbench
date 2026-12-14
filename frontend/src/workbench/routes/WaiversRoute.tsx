@@ -230,6 +230,7 @@ function WaiversRouteContent() {
   return (
     <section className="w-full">
       <WaiversWorkbench
+        key={selectedProjectId}
         assets={assetsQuery.data?.data ?? []}
         findings={effectiveFindings}
         findingsError={

@@ -33,10 +33,12 @@ test("workbench demo workspace seeds persisted dashboard and reports", async ({
   ).toBeVisible({ timeout: 60_000 })
   await expect(page.getByText("Persisted local demo data")).toHaveCount(0)
   // Open work only: 13 of the 19 critical findings are still open.
-  await expect(page.getByLabel("Open Critical summary card")).toContainText(
+  await expect(page.getByLabel("Open critical summary card")).toContainText(
     "13",
   )
-  await expect(page.getByLabel("High EPSS summary card")).toContainText("13")
+  await expect(page.getByLabel("Open EPSS ≥70% summary card")).toContainText(
+    "13",
+  )
   await expect(
     page.getByRole("region", { name: "Risk posture" }),
   ).toContainText("Top risk reducers")
@@ -65,11 +67,17 @@ test("workbench demo workspace seeds persisted dashboard and reports", async ({
   await expect(
     page.getByRole("heading", { name: "Risk Acceptance" }),
   ).toBeVisible()
-  const riskSummary = page.getByLabel("Risk acceptance summary")
-  await expect(riskSummary).toContainText("Active decisions")
-  await expect(riskSummary).toContainText("3")
-  await expect(riskSummary).toContainText("Expiring soon")
-  await expect(riskSummary).toContainText("1")
+  await expect(
+    page.getByRole("heading", { name: "3 active decisions" }),
+  ).toBeVisible()
+  await expect(
+    page
+      .locator(".vpw-summary .vpw-compact-metric")
+      .filter({ hasText: "Accepted findings" }),
+  ).toHaveText("Accepted findings 4")
+  await expect(
+    page.getByRole("button", { name: "Expiring in 30 days · 1" }),
+  ).toBeVisible()
   await expect(page.getByText("DEMO-RISK-1001").first()).toBeVisible()
   await expect(page.getByText("DEMO-RISK-1004").first()).toBeVisible()
 

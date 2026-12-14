@@ -72,8 +72,9 @@ export function EvidenceGenerateDrawer({
       )?.reportFormat ?? "",
     [artifactCards, attackAvailable],
   )
-  const [selectedFormat, setSelectedFormat] =
-    useState<ReportFormat | "">(firstAvailableFormat)
+  const [selectedFormat, setSelectedFormat] = useState<ReportFormat | "">(
+    firstAvailableFormat,
+  )
   const selectedCard = selectedFormat
     ? artifactCardForFormat(artifactCards, selectedFormat)
     : null
@@ -87,7 +88,10 @@ export function EvidenceGenerateDrawer({
     (selectedFormat !== "attack-navigator" || attackAvailable)
 
   useEffect(() => {
-    if (!selectedFormat || !artifactCardForFormat(artifactCards, selectedFormat)) {
+    if (
+      !selectedFormat ||
+      !artifactCardForFormat(artifactCards, selectedFormat)
+    ) {
       setSelectedFormat(firstAvailableFormat)
     }
   }, [artifactCards, firstAvailableFormat, selectedFormat])
@@ -133,11 +137,7 @@ export function EvidenceGenerateDrawer({
     >
       <div className="flex flex-col gap-5">
         <VpwPanel className="p-4">
-          <VpwSectionHeader
-            description="The selected run anchors every generated artifact."
-            eyebrow="Run context"
-            title="Run context"
-          />
+          <VpwSectionHeader title="Run context" />
           <VpwKeyValueList
             columns={2}
             density="compact"
@@ -159,10 +159,7 @@ export function EvidenceGenerateDrawer({
               },
               {
                 label: "Provider snapshot",
-                value: providerSnapshotLabel(
-                  selectedReportRun,
-                  providerStatus,
-                ),
+                value: providerSnapshotLabel(selectedReportRun, providerStatus),
               },
             ]}
           />
@@ -171,7 +168,6 @@ export function EvidenceGenerateDrawer({
         <VpwPanel className="flex flex-col gap-4 p-4">
           <VpwSectionHeader
             description="Choose one artifact type. Existing artifacts can be regenerated."
-            eyebrow="Artifact type"
             title="Choose artifact type"
           />
           <VpwGrid columns={1}>
@@ -218,7 +214,7 @@ export function EvidenceGenerateDrawer({
         </VpwPanel>
 
         <VpwPanel className="flex flex-col gap-4 p-4">
-          <VpwSectionHeader eyebrow="Options" title="Options" />
+          <VpwSectionHeader title="Options" />
           <DrawerOption checked label="Include provider snapshot metadata" />
           <DrawerOption checked label="Include accepted-risk evidence" />
           <DrawerOption
@@ -233,7 +229,7 @@ export function EvidenceGenerateDrawer({
         </VpwPanel>
 
         <VpwPanel className="flex flex-col gap-4 p-4">
-          <VpwSectionHeader eyebrow="Readiness" title="Readiness checklist" />
+          <VpwSectionHeader title="Readiness checklist" />
           <VpwKeyValueList
             columns={2}
             density="compact"
@@ -263,10 +259,7 @@ export function EvidenceGenerateDrawer({
                   "Not recorded"
                     ? "success"
                     : "warning",
-                value: providerSnapshotLabel(
-                  selectedReportRun,
-                  providerStatus,
-                ),
+                value: providerSnapshotLabel(selectedReportRun, providerStatus),
               },
               {
                 label: "Parser errors",

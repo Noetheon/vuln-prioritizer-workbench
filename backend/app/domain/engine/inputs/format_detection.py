@@ -65,6 +65,22 @@ def detect_input_format(path: Path, *, explicit_format: str = "auto") -> str:
         return "grype-json"
     if (
         isinstance(document, dict)
+        and isinstance(document.get("results"), list)
+        and any(
+            isinstance(result, dict)
+            and isinstance(result.get("packages"), list)
+            and any(
+                isinstance(entry, dict)
+                and isinstance(entry.get("package"), dict)
+                and "vulnerabilities" in entry
+                for entry in result["packages"]
+            )
+            for result in document["results"]
+        )
+    ):
+        return "osv-json"
+    if (
+        isinstance(document, dict)
         and "bomFormat" in document
         and "CycloneDX" in str(document.get("bomFormat"))
     ):

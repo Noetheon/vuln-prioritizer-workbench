@@ -1,6 +1,11 @@
 import { cn } from "@/lib/utils"
 
-import { VpwBadge, type BadgeDensity, type VpwBadgeTone } from "./VpwBadge"
+import {
+  VpwBadge,
+  type BadgeDensity,
+  type VpwBadgeTone,
+  type VpwBadgeProps,
+} from "./VpwBadge"
 import {
   type RiskLevel,
   type SignalKind,
@@ -17,15 +22,8 @@ import {
   statusTone,
 } from "./semantic-badge-model"
 
-function semanticBadgeClass(
-  kind: string,
-  className?: string,
-) {
-  return cn(
-    "vpw-semantic-badge",
-    `vpw-semantic-badge--${kind}`,
-    className,
-  )
+function semanticBadgeClass(kind: string, className?: string) {
+  return cn("vpw-semantic-badge", `vpw-semantic-badge--${kind}`, className)
 }
 
 export function RiskBadge({
@@ -75,11 +73,13 @@ export function StatusLozenge({
   className,
   density = "default",
   label,
+  overflow,
   status,
 }: {
   className?: string
   density?: BadgeDensity
   label?: string
+  overflow?: VpwBadgeProps["overflow"]
   status: StatusKind | string | null | undefined
 }) {
   const normalized = normalizeStatus(status)
@@ -87,6 +87,7 @@ export function StatusLozenge({
     <VpwBadge
       className={semanticBadgeClass("status", className)}
       density={density}
+      overflow={overflow}
       tone={statusTone(normalized)}
     >
       {label ?? statusLabel(normalized)}
@@ -99,18 +100,21 @@ export function SignalChip({
   density = "compact",
   kind,
   label,
+  overflow,
   value,
 }: {
   className?: string
   density?: BadgeDensity
   kind: SignalKind | string
   label?: string
+  overflow?: VpwBadgeProps["overflow"]
   value?: string | number | null
 }) {
   return (
     <VpwBadge
       className={semanticBadgeClass("signal", className)}
       density={density}
+      overflow={overflow}
       tone={signalTone(kind)}
     >
       {label ?? signalLabel({ kind, value })}
@@ -166,17 +170,20 @@ export function SourceMark({
   className,
   density = "compact",
   label,
+  overflow,
   source,
 }: {
   className?: string
   density?: BadgeDensity
   label?: string
+  overflow?: VpwBadgeProps["overflow"]
   source: string
 }) {
   return (
     <VpwBadge
       className={semanticBadgeClass("source", className)}
       density={density}
+      overflow={overflow}
       tone="info"
     >
       {label ?? source.toUpperCase()}

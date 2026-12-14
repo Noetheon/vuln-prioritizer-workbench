@@ -1,10 +1,4 @@
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 
 import { VpwBadge, type VpwBadgeTone } from "./VpwBadge"
@@ -31,12 +25,7 @@ export function VpwExecutiveDecisionSummary({
   return (
     <Card className={cn("vpw-card py-0", className)}>
       <CardHeader className="pb-3 pt-6">
-        <div>
-          <CardTitle className="text-lg">Executive Decision Summary</CardTitle>
-          <CardDescription>
-            Risk translated to business language for CISO review
-          </CardDescription>
-        </div>
+        <CardTitle className="text-lg">Executive Decision Summary</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-4 pb-6">
         <div className="grid gap-3 lg:grid-cols-2">

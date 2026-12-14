@@ -104,6 +104,7 @@ test("formats risk reduction chart values and context labels", () => {
   assert.equal(riskReductionPercent(0, 100), 0)
   assert.equal(riskReductionPercent(2, 100), 4)
   assert.equal(riskReductionPercent(50, 100), 50)
+  assert.equal(formatRiskReductionScore(1234.5), "1,234.5")
   assert.equal(formatRiskReductionScore(99), "99")
   assert.equal(formatRiskReductionScore(99.25), "99.3")
   assert.equal(shortContextList([]), "Unassigned")

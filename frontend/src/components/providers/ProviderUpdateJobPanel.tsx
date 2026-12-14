@@ -21,11 +21,7 @@ export function ProviderUpdateJobPanel({
 }) {
   return (
     <VpwPanel className="flex flex-col gap-4 p-5">
-      <VpwSectionHeader
-        description="Latest provider update-job state from the existing provider status response."
-        eyebrow="Update job"
-        title="Latest provider update"
-      />
+      <VpwSectionHeader title="Latest provider update" />
       {providerStatus?.latest_update_job ? (
         <VpwKeyValueList
           columns={2}

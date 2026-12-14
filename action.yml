@@ -10,7 +10,7 @@ inputs:
     description: "Path to scanner, SBOM, or CVE list file to analyze."
     required: true
   input-type:
-    description: "VPW input format (e.g. grype-json, trivy-json, cyclonedx-json, spdx-json, cve-list)."
+    description: "VPW input format (e.g. grype-json, osv-json, trivy-json, cyclonedx-json, spdx-json, cve-list)."
     required: false
     default: "grype-json"
   project-name:

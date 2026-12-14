@@ -1,4 +1,7 @@
-import type { GovernanceWaiverDebtEntryPublic, WaiverPublic } from "@/api-client"
+import type {
+  GovernanceWaiverDebtEntryPublic,
+  WaiverPublic,
+} from "@/api-client"
 import type { VpwTimelineItem } from "@/components/vpw"
 import { statusLabel, statusTone } from "./waiver-lifecycle-model"
 import {
@@ -6,7 +9,10 @@ import {
   formatDate,
   waiverScopeLabel,
 } from "./waiver-scope-model"
-import type { WaiverDebtSummaryItem, WaiverOwnerRollup } from "./waivers-workbench-model"
+import type {
+  WaiverDebtSummaryItem,
+  WaiverOwnerRollup,
+} from "./waivers-workbench-model"
 
 export function ownerRollups(waivers: readonly WaiverPublic[]) {
   const rollups = new Map<string, WaiverOwnerRollup>()
@@ -65,7 +71,10 @@ export function reviewQueue(
       .map((item) => ({
         id: item.id,
         owner: item.owner,
-        reason: `${statusLabel(item.status)} decision affecting ${item.matched_findings ?? 0} ${item.matched_findings === 1 ? "finding" : "findings"}.`,
+        reason:
+          item.matched_findings == null
+            ? "Matches unavailable"
+            : `${item.matched_findings} matched ${item.matched_findings === 1 ? "finding" : "findings"}`,
         dateLabel: item.review_at ? "Review" : "Expires",
         reviewDate: item.review_at
           ? formatDate(item.review_at)

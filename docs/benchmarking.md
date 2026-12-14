@@ -91,31 +91,27 @@ through the Workbench API with locked provider data, verifies that
 10,000 findings are persisted, and checks that a high-offset findings page is
 stable across repeated requests. It then imports one additional scope into the
 same project and proves that all 10,001 current projections have contiguous,
-globally unique operational ranks. This second phase exercises the bounded
-project-wide convergence path rather than only the all-new bulk path.
+globally unique operational ranks.
 
-Default MVP thresholds:
+The performance test enforces these default limits.
 
-- import: 60 seconds or less
-- incremental import plus global rerank: 60 seconds or less
-- tail-page query: 1 second or less
-- process RSS delta: 512 MiB or less
+| Measurement | Limit |
+| --- | ---: |
+| Initial import of 10,000 rows | 60 seconds |
+| Incremental import and global reranking | 3 seconds |
+| Each tail-page query | 1 second |
+| Increase in peak resident memory | 512 MiB |
 
-The original VPW-072 baseline remains frozen in:
+Each run writes its own measurements to `build/vpw-072-performance-smoke.json`.
+Compare results on similar hardware with no competing workloads. The original
+April measurements in `archive/vpw-evidence/vpw-072-performance-smoke.md` and
+`archive/vpw-evidence/vpw-072-performance-smoke.json` are historical references.
 
-- `archive/vpw-evidence/vpw-072-performance-smoke.md`
-- `archive/vpw-evidence/vpw-072-performance-smoke.json`
-
-Each current run writes its candidate-specific evidence to
-`build/vpw-072-performance-smoke.json`; do not treat the frozen April baseline
-as proof for a later release candidate.
-
-Known limits: this smoke uses local SQLite and FastAPI `TestClient`. It is not a
-Postgres or concurrent-user benchmark. The large all-new bulk path still emits
-the same Decision/Evidence Kernel v2 result as the normal path: bounded
-`AnalysisEvidenceV2` for run-wide facts plus per-finding
-`FindingDecisionEvidenceV2` rows. Normalized provider details remain on
-vulnerability records instead of being duplicated into run-wide evidence.
+This test uses local SQLite and FastAPI's `TestClient`. Its timings apply to a
+single user on SQLite. Both the bulk and normal import paths produce the same
+Decision/Evidence Kernel v2 records. `AnalysisEvidenceV2` holds run-wide facts,
+and a separate `FindingDecisionEvidenceV2` row records each finding.
+Vulnerability records hold normalized provider details.
 
 ## Edge-Case Policy
 

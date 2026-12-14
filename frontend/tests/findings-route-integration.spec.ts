@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test"
 import { evidenceScreenshotPath } from "./evidence-paths"
 import {
+  holdMockResponse,
   mockFinding,
   mockProject,
   routeWorkbenchShell,
@@ -181,45 +182,31 @@ test("finding detail still renders when optional explanation fails", async ({
   ).toBeVisible()
 })
 
-test("findings table owns horizontal scroll without page overflow", async ({
+test("findings remain visible without horizontal scrolling as the table turns into cards", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 768, height: 1024 })
   await routeWorkbenchShell(page, {
     findings: [mockFinding],
     projects: [mockProject],
   })
-
   await page.goto("/triage")
-
-  await expect(
-    page.getByRole("table", { name: "Findings remediation queue" }),
-  ).toContainText("CVE-2024-3094")
-  const scrollRegion = page.getByRole("region", {
-    name: "Findings table scroll region",
-  })
-  const metrics = await scrollRegion.evaluate((region) => {
-    const documentElement = document.documentElement
-    region.scrollLeft = region.scrollWidth
-    return {
-      bodyScrollWidth: document.body.scrollWidth,
-      documentScrollWidth: documentElement.scrollWidth,
-      regionClientWidth: region.clientWidth,
-      regionScrollLeft: region.scrollLeft,
-      regionScrollWidth: region.scrollWidth,
-      viewportWidth: documentElement.clientWidth,
-    }
-  })
-
-  expect(metrics.bodyScrollWidth).toBeLessThanOrEqual(metrics.viewportWidth + 1)
-  expect(metrics.documentScrollWidth).toBeLessThanOrEqual(
-    metrics.viewportWidth + 1,
-  )
-  expect(metrics.regionClientWidth).toBeLessThanOrEqual(
-    metrics.viewportWidth + 1,
-  )
-  expect(metrics.regionScrollWidth).toBeGreaterThan(metrics.regionClientWidth)
-  expect(metrics.regionScrollLeft).toBeGreaterThan(0)
+  for (const width of [1024, 999, 768, 390, 1280]) {
+    await page.setViewportSize({ width, height: 1024 })
+    const region = page.getByRole("region", {
+      name:
+        width < 1000
+          ? "Findings remediation cards"
+          : "Findings table scroll region",
+    })
+    await expect(region).toBeVisible()
+    await expect(region).toContainText("CVE-2024-3094")
+    const clips = await region.evaluate((el) =>
+      [document.documentElement, document.body, el].map(
+        (node) => node.scrollWidth - node.clientWidth,
+      ),
+    )
+    expect(Math.max(...clips), `${width}px`).toBeLessThanOrEqual(1)
+  }
 })
 
 test("findings URL search state survives reload and drives API params", async ({
@@ -376,6 +363,55 @@ test("findings controls update canonical URLs and preserve detail back context",
   await expect(page).toHaveURL(/offset=10/)
 })
 
+test("a long recorded explanation can be read in full in the mobile drawer", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const reason =
+    "The decision accounts for the current asset and its exposure. ".repeat(5) +
+    "Review is due next month."
+  await routeWorkbenchShell(page, {
+    findings: [mockFinding],
+    projects: [mockProject],
+  })
+  await page.route("**/api/v1/findings/finding-1/explain", (route) =>
+    route.fulfill({
+      json: { decision_explanation: { human_readable: reason } },
+    }),
+  )
+  await page.goto("/triage")
+  await page
+    .getByRole("button", {
+      name: new RegExp(`Quick view ${mockFinding.cve_id}`),
+    })
+    .click()
+  const drawer = page.getByRole("dialog", { name: mockFinding.cve_id })
+  const summary = drawer.getByText("Full recorded rationale", { exact: true })
+  const rationale = drawer.getByText(reason, { exact: true })
+  await expect(summary).toBeVisible()
+  await expect(rationale).toBeHidden()
+  await summary.press("Enter")
+  await expect(rationale).toBeVisible()
+  await summary.press("Space")
+  await expect(rationale).toBeHidden()
+  const trigger = page.getByRole("button", {
+    name: new RegExp(`Quick view ${mockFinding.cve_id}`),
+  })
+  await page.keyboard.press("Escape")
+  await expect(trigger).toBeFocused()
+  await trigger.press("Enter")
+  await expect(drawer).toBeVisible()
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.keyboard.press("Escape")
+  await expect(trigger).toBeFocused()
+  await trigger.click()
+  await expect(drawer).toBeVisible()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.keyboard.press("Escape")
+  await expect(trigger).toBeFocused()
+  await expect(trigger).toBeInViewport()
+})
+
 test("findings detail, drawer preview, and scroll evidence are covered", async ({
   page,
 }) => {
@@ -459,6 +495,14 @@ test("findings detail, drawer preview, and scroll evidence are covered", async (
   const quickViewSheet = page.getByRole("dialog", { name: cvePattern })
   await expect(quickViewSheet).toBeVisible()
   await expect(quickViewSheet).toContainText("Recommended action")
+  await expect(quickViewSheet).toHaveAccessibleName(mockFinding.cve_id)
+  await expect(
+    quickViewSheet.locator(".finding-drawer-status-row"),
+  ).toHaveCount(1)
+  await expect(
+    quickViewSheet.getByText("Primary driver", { exact: true }),
+  ).toHaveCount(0)
+  await expect(quickViewSheet).not.toContainText("Recommended remediation:")
   await expect(quickViewSheet).toContainText(
     "Critical because KEV is listed, EPSS is high, CVSS is critical, and production context increases operational urgency.",
   )
@@ -497,9 +541,16 @@ test("findings detail, drawer preview, and scroll evidence are covered", async (
   await expect(
     page.getByRole("region", { name: "Risk to decision" }),
   ).toBeVisible()
+  const triageSummary = page.getByRole("complementary", {
+    name: "Triage summary",
+  })
+  await expect(triageSummary).toContainText("Open in Triage")
   await expect(
-    page.getByRole("complementary", { name: "Triage summary" }),
-  ).toContainText("Open in Triage")
+    triageSummary.getByRole("combobox", { name: "Workflow status" }),
+  ).toBeVisible()
+  await expect(triageSummary.getByText("Status", { exact: true })).toHaveCount(
+    0,
+  )
   await expect(
     page.getByRole("button", { name: "Refresh evidence" }),
   ).toHaveCount(1)
@@ -521,14 +572,61 @@ test("findings detail, drawer preview, and scroll evidence are covered", async (
   ).toHaveCount(0)
 
   await page.getByRole("tab", { name: "Evidence" }).click()
-  await expect(page.getByRole("tabpanel", { name: "Evidence" })).toContainText(
-    "Evidence used for this decision",
-  )
+  const evidencePanel = page.getByRole("tabpanel", { name: "Evidence" })
+  await expect(
+    evidencePanel.getByRole("region", { name: "Evidence summary" }),
+  ).toBeVisible()
+  await expect(
+    evidencePanel.getByRole("region", { name: "Data quality notes" }),
+  ).toBeVisible()
+  await expect(
+    evidencePanel.getByText("Affected components and assets", { exact: true }),
+  ).toHaveCount(0)
 
   await page.getByRole("tab", { name: "Occurrences" }).click()
   const occurrencesPanel = page.getByRole("tabpanel", { name: "Occurrences" })
+  await expect(
+    occurrencesPanel.getByText("Affected components and assets", {
+      exact: true,
+    }),
+  ).toBeVisible()
   await expect(occurrencesPanel).toContainText("Package / PURL")
   await expect(occurrencesPanel).toContainText("Environment")
+  const occurrenceTable = occurrencesPanel.getByRole("table", {
+    name: "Occurrences table",
+  })
+  for (const width of [1000, 1280, 1440, 1680, 2560]) {
+    await page.setViewportSize({ width, height: 900 })
+    await expect(occurrenceTable).toBeVisible()
+    expect(
+      await occurrenceTable.evaluate(
+        (el) => el.scrollWidth - (el.parentElement?.clientWidth ?? 0),
+      ),
+    ).toBeLessThanOrEqual(1)
+    await expect(
+      occurrencesPanel
+        .getByText(mockFinding.component_purl, { exact: false })
+        .filter({ visible: true }),
+    ).toHaveCount(1)
+  }
+  for (const width of [320, 390, 714, 999]) {
+    await page.setViewportSize({ width, height: 844 })
+    await expect(occurrenceTable).toBeHidden()
+    const card = occurrencesPanel.getByRole("article")
+    await expect(card).toHaveCount(1)
+    await expect(card).toContainText(mockFinding.component_purl)
+    await expect(card).toContainText("imported evidence")
+    await expect(card).toContainText("platform")
+    await expect(
+      occurrencesPanel
+        .getByText(mockFinding.component_purl, { exact: false })
+        .filter({ visible: true }),
+    ).toHaveCount(1)
+    expect(
+      await card.evaluate((el) => el.scrollWidth - el.clientWidth),
+    ).toBeLessThanOrEqual(1)
+  }
+  await page.setViewportSize({ width: 1440, height: 900 })
 
   await page.getByRole("tab", { name: "ATT&CK" }).click()
   await expect(
@@ -544,7 +642,15 @@ test("findings detail, drawer preview, and scroll evidence are covered", async (
 
   await page.getByRole("tab", { name: "Governance" }).click()
   const governancePanel = page.getByRole("tabpanel", { name: "Governance" })
-  await expect(governancePanel).toContainText("No accepted risk record exists")
+  await expect(
+    governancePanel.getByText("No accepted risk record exists.", {
+      exact: true,
+    }),
+  ).toHaveCount(1)
+  await expect(governancePanel.getByText("VEX", { exact: true })).toBeVisible()
+  await expect(
+    governancePanel.getByText("VEX overlay", { exact: true }),
+  ).toHaveCount(0)
   await expect(
     governancePanel.getByRole("link", { name: "Risk acceptance" }),
   ).toBeVisible()
@@ -627,21 +733,26 @@ test("finding detail remains scrollable from shell surfaces at MacBook viewport"
 test("findings loading and disabled control semantics are observable", async ({
   page,
 }) => {
+  const response = holdMockResponse()
   await routeWorkbenchShell(page, {
     findings: [mockFinding],
-    findingsDelayMs: 500,
+    findingsReady: response.ready,
     projects: [mockProject],
   })
 
-  await page.goto("/triage")
+  try {
+    await page.goto("/triage")
 
-  const loadingRegion = page.getByRole("status", { name: "Loading findings" })
-  await expect(loadingRegion).toBeVisible()
-  await expect(loadingRegion).toHaveAttribute("aria-busy", "true")
-  await expect(page.locator(".findings-remediation-layout")).toHaveAttribute(
-    "aria-busy",
-    "true",
-  )
+    const loadingRegion = page.getByRole("status", { name: "Loading findings" })
+    await expect(loadingRegion).toBeVisible()
+    await expect(loadingRegion).toHaveAttribute("aria-busy", "true")
+    await expect(page.locator(".findings-remediation-layout")).toHaveAttribute(
+      "aria-busy",
+      "true",
+    )
+  } finally {
+    response.release()
+  }
 
   await expect(
     page.getByRole("table", { name: "Findings remediation queue" }),
@@ -817,7 +928,9 @@ test("SLA due dates flag overdue work and filter the queue", async ({
     .toBe("overdue")
   await expect(page.getByText("SLA: Overdue")).toBeVisible()
 
-  await page.getByRole("link", { exact: true, name: mockFinding.cve_id }).click()
+  await page
+    .getByRole("link", { exact: true, name: mockFinding.cve_id })
+    .click()
   await expect(page.getByText(/SLA due/).first()).toBeVisible()
   await expect(page.getByText(/· Overdue$/)).toBeVisible()
 })
@@ -848,8 +961,9 @@ test("triage lists open work by default and its tiles count the filtered list", 
   await expect(table.getByText("CVE-2021-44228")).toHaveCount(0)
   expect(requests.at(-1)?.searchParams.get("open_work")).toBe("true")
   expect(requests.at(-1)?.searchParams.get("include_summary")).toBe("true")
-  const tiles = page.getByLabel("Queue signal summary")
-  await expect(tiles).toContainText("Critical, open work")
+  await expect(
+    page.getByRole("button", { name: "Filter by Critical 1", exact: true }),
+  ).toBeEnabled()
 
   await page.getByRole("combobox", { name: "Status" }).click()
   await page.getByRole("option", { name: "All statuses" }).click()
@@ -858,6 +972,8 @@ test("triage lists open work by default and its tiles count the filtered list", 
   await expect
     .poll(() => requests.at(-1)?.searchParams.get("open_work"))
     .toBeNull()
-  await expect(tiles).toContainText("Critical, matching the filters")
+  await expect(
+    page.getByRole("button", { name: "Filter by Critical 2", exact: true }),
+  ).toBeEnabled()
   await expect(page.getByText("Status: all statuses")).toBeVisible()
 })

@@ -33,21 +33,6 @@
   background: var(--vpw-bg-card);
 }
 
-.finding-ttp-chain li::after {
-  position: absolute;
-  top: 27px;
-  right: -11px;
-  z-index: 1;
-  width: 11px;
-  height: 2px;
-  background: var(--vpw-border-strong);
-  content: "";
-}
-
-.finding-ttp-chain li:last-child::after {
-  content: none;
-}
-
 .finding-ttp-chain li[data-tone="signal"] {
   border-color: color-mix(in srgb, var(--vpw-red) 28%, var(--vpw-bg-card));
   background: color-mix(in srgb, var(--vpw-red) 6%, var(--vpw-bg-card));
@@ -266,23 +251,6 @@
   background: color-mix(in srgb, var(--vpw-bg-info) 42%, var(--vpw-bg-card));
 }
 
-.finding-detection-note {
-  display: grid;
-  gap: 6px;
-  margin-top: 14px;
-  border: 1px solid color-mix(in srgb, var(--vpw-amber) 38%, var(--vpw-bg-card));
-  background: var(--vpw-bg-warning);
-}
-
-.finding-defensive-note {
-  margin-top: 12px;
-  border: 1px solid color-mix(in srgb, var(--vpw-blue) 24%, var(--vpw-bg-card));
-  background: var(--vpw-bg-info);
-  color: color-mix(in srgb, var(--vpw-blue) 72%, var(--vpw-text-primary));
-  font-size: 0.86rem;
-  font-weight: 700;
-}
-
 .finding-ttp-card {
   border-radius: var(--vpw-radius-lg);
 }
@@ -321,10 +289,6 @@
   padding: 0.78rem 0.84rem;
   background: var(--vpw-bg-card);
   box-shadow: none;
-}
-
-.finding-ttp-chain li::after {
-  content: none;
 }
 
 .finding-ttp-chain li[data-tone="signal"],
@@ -376,13 +340,6 @@
   border-color: var(--vpw-border-subtle);
   border-radius: var(--vpw-radius-md);
   padding: 0;
-  background: var(--vpw-bg-card);
-}
-
-.finding-defensive-note,
-.finding-detection-note {
-  margin-top: 0;
-  border-radius: var(--vpw-radius-md);
   background: var(--vpw-bg-card);
 }
 

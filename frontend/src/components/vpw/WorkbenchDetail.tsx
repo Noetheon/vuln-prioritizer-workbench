@@ -134,8 +134,7 @@ export function DecisionSummary({
     >
       <div className="flex min-w-0 flex-col gap-3 md:flex-row md:items-start md:justify-between">
         <div className="min-w-0">
-          <p className="vpw-label">Rationale</p>
-          <h2 className="mt-1 text-base font-semibold leading-tight text-[var(--vpw-text-primary)]">
+          <h2 className="text-base font-semibold leading-tight text-[var(--vpw-text-primary)]">
             {title}
           </h2>
         </div>
@@ -148,13 +147,12 @@ export function DecisionSummary({
       </div>
       {whyThisPriority ? (
         <div className="rounded-[var(--vpw-radius-lg)] border border-[var(--vpw-border-subtle)] bg-[var(--vpw-bg-panel)] px-3 py-2.5 text-sm leading-6 text-[var(--vpw-text-secondary)]">
-          <span className="font-semibold text-[var(--vpw-text-primary)]">
-            Why this priority:{" "}
-          </span>
           {whyThisPriority}
         </div>
       ) : null}
-      {items.length > 0 ? <DefinitionList columns={2} items={items} /> : null}
+      {items.length > 0 ? (
+        <DefinitionList columns={items.length === 1 ? 1 : 2} items={items} />
+      ) : null}
       {evidence ? (
         <div className="min-w-0 border-t border-[var(--vpw-border-subtle)] pt-3">
           {evidence}
@@ -278,7 +276,7 @@ export function DetailRail({
               </h2>
             ) : null}
             {description ? (
-              <p className="mt-1 text-sm leading-5 text-[var(--vpw-text-secondary)]">
+              <p className="mt-1 text-sm leading-5 text-[var(--vpw-text-secondary)] [overflow-wrap:anywhere]">
                 {description}
               </p>
             ) : null}
@@ -307,6 +305,7 @@ export type DetailDrawerProps = {
   className?: string
   description?: ReactNode
   footer?: ReactNode
+  onCloseAutoFocus?: (event: Event) => void
   onOpenChange?: (open: boolean) => void
   open?: boolean
   side?: "left" | "right"
@@ -321,6 +320,7 @@ export function DetailDrawer({
   className,
   description,
   footer,
+  onCloseAutoFocus,
   onOpenChange,
   open,
   side = "right",
@@ -332,6 +332,8 @@ export function DetailDrawer({
     <Sheet onOpenChange={onOpenChange} open={open}>
       {trigger ? <SheetTrigger asChild>{trigger}</SheetTrigger> : null}
       <SheetContent
+        onCloseAutoFocus={onCloseAutoFocus}
+        {...(description ? {} : { "aria-describedby": undefined })}
         className={cn(
           "vpw-sheet-content w-full gap-0 overflow-hidden p-0 shadow-none sm:max-w-xl",
           className,
@@ -341,11 +343,11 @@ export function DetailDrawer({
         <SheetHeader className="border-b border-[var(--vpw-border-subtle)] px-5 py-4 text-left">
           <div className="flex min-w-0 flex-col gap-3 pr-8">
             <div className="min-w-0">
-              <SheetTitle className="text-base text-[var(--vpw-text-primary)]">
+              <SheetTitle className="text-base text-[var(--vpw-text-primary)] [overflow-wrap:anywhere]">
                 {title}
               </SheetTitle>
               {description ? (
-                <SheetDescription className="mt-1 text-sm leading-5 text-[var(--vpw-text-secondary)]">
+                <SheetDescription className="mt-1 text-sm leading-5 text-[var(--vpw-text-secondary)] [overflow-wrap:anywhere]">
                   {description}
                 </SheetDescription>
               ) : null}
@@ -360,7 +362,7 @@ export function DetailDrawer({
         </SheetHeader>
         <section
           aria-label="Drawer content"
-          className="min-h-0 flex-1 overflow-y-auto px-5 py-4"
+          className="relative min-h-0 flex-1 overflow-y-auto px-5 py-4"
           // biome-ignore lint/a11y/noNoninteractiveTabindex: Scrollable drawer bodies must be keyboard-focusable.
           tabIndex={0}
         >

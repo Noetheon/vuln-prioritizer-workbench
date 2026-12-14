@@ -1,3 +1,4 @@
+import { X } from "lucide-react"
 import { Link } from "@/lib/router"
 import {
   type FormEventHandler,
@@ -8,7 +9,7 @@ import {
   useState,
 } from "react"
 import { Button } from "@/components/ui/button"
-import { VpwPanel, VpwStatusBanner } from "@/components/vpw"
+import { VpwPanel } from "@/components/vpw"
 import {
   buildImportReadinessChecks,
   buildParserPreview,
@@ -63,7 +64,10 @@ export function NewImportRoute(props: NewImportRouteProps) {
   const stepPanelRef = useRef<HTMLDivElement | null>(null)
   const stepContentRef = useRef<HTMLDivElement | null>(null)
   const previousStepRef = useRef(step)
-  const format = selectedFormat(props.supportedFormats, props.importWizard.inputType)
+  const format = selectedFormat(
+    props.supportedFormats,
+    props.importWizard.inputType,
+  )
   const metadataFormat = getImportFormat(
     props.supportedFormats,
     props.importWizard.inputType,
@@ -113,7 +117,8 @@ export function NewImportRoute(props: NewImportRouteProps) {
     props.selectedProjectId,
     props.supportedFormats,
   ])
-  const canStartImport = !capabilitiesUnavailable && !readinessBlocksImport(readiness)
+  const canStartImport =
+    !capabilitiesUnavailable && !readinessBlocksImport(readiness)
   const continueDisabledReason = capabilitiesUnavailable
     ? props.capabilitiesError ||
       "Runtime capabilities are required before imports can start."
@@ -163,7 +168,10 @@ export function NewImportRoute(props: NewImportRouteProps) {
     const container = layout?.closest<HTMLElement>(".vpw-page-container")
     if (!layout || !content || !container) return
     const updatePanelHeight = () => {
-      if (!window.matchMedia("(min-width: 1440px)").matches) {
+      if (
+        !window.matchMedia("(min-width: 1024px) and (min-height: 640px)")
+          .matches
+      ) {
         layout.style.removeProperty("--imports-wizard-panel-height")
         return
       }
@@ -185,6 +193,8 @@ export function NewImportRoute(props: NewImportRouteProps) {
     const observer = new ResizeObserver(updatePanelHeight)
     observer.observe(content)
     observer.observe(container)
+    if (layout.previousElementSibling)
+      observer.observe(layout.previousElementSibling)
     window.addEventListener("resize", updatePanelHeight)
     return () => {
       observer.disconnect()
@@ -211,7 +221,10 @@ export function NewImportRoute(props: NewImportRouteProps) {
   useEffect(() => {
     const file = props.importWizard.assetContextFile
     if (!file) {
-      setOptionalContextValidation((state) => ({ ...state, assetContext: null }))
+      setOptionalContextValidation((state) => ({
+        ...state,
+        assetContext: null,
+      }))
       return
     }
     const currentFileKey = fileKey(file)
@@ -290,17 +303,27 @@ export function NewImportRoute(props: NewImportRouteProps) {
       className="imports-page-shell flex w-full min-w-0 flex-col gap-4"
       onSubmit={handleSubmit}
     >
-      <div className="flex justify-end">
-        <Button asChild variant="outline">
-          <Link search={projectSearch} to="/imports">
-            Cancel
+      <VpwPanel padded={false} className="imports-step-nav">
+        <StepNav
+          currentStep={step}
+          onStepChange={setStep}
+          readiness={readiness}
+        />
+        <Button asChild variant="outline" className="max-sm:size-9 max-sm:p-0">
+          <Link
+            aria-label="Cancel"
+            title="Cancel import"
+            search={projectSearch}
+            to="/imports"
+          >
+            <X className="sm:hidden" aria-hidden="true" />
+            <span className="max-sm:sr-only">Cancel</span>
           </Link>
         </Button>
-      </div>
-      <div className="imports-wizard-layout grid min-w-0 gap-6" ref={layoutRef}>
-        <StepNav currentStep={step} onStepChange={setStep} readiness={readiness} />
+      </VpwPanel>
+      <div className="imports-wizard-layout grid min-w-0" ref={layoutRef}>
         <div className="min-w-0 lg:h-full" ref={stepPanelRef}>
-          <VpwPanel className="flex min-w-0 flex-col overflow-hidden p-0 lg:h-full lg:max-h-[var(--imports-wizard-panel-height)]">
+          <VpwPanel className="flex min-w-0 flex-col overflow-clip p-0 lg:h-full lg:max-h-[var(--imports-wizard-panel-height)]">
             <div
               className="flex min-h-0 min-w-0 flex-1 flex-col gap-5 overflow-y-auto p-5 sm:p-6"
               ref={stepContentRef}
@@ -326,15 +349,8 @@ export function NewImportRoute(props: NewImportRouteProps) {
               {step === 4 && importFailed ? (
                 <ImportFailurePanel
                   failedImportRunId={props.failedImportRunId}
-                  importWizard={props.importWizard}
                   importError={props.importError}
-                  selectedProjectId={props.selectedProjectId}
                 />
-              ) : null}
-              {props.importLoading ? (
-                <VpwStatusBanner title="Importing">
-                  Preparing upload, uploading evidence, and creating a run.
-                </VpwStatusBanner>
               ) : null}
             </div>
             {importFailed ? (
@@ -356,19 +372,12 @@ export function NewImportRoute(props: NewImportRouteProps) {
                 onSubmitClick={() => {
                   submitRequestedRef.current = true
                 }}
-                readiness={readiness}
                 step={step}
               />
             )}
           </VpwPanel>
         </div>
-        <SummaryRail
-          importFailed={importFailed}
-          inputTypeLabel={metadataFormat?.label ?? "Not selected"}
-          props={props}
-          readiness={readiness}
-          step={step}
-        />
+        <SummaryRail inputTypeLabel={metadataFormat?.label} props={props} />
       </div>
     </form>
   )

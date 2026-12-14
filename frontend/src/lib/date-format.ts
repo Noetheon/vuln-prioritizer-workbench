@@ -1,3 +1,5 @@
+import { workbenchLocale } from "./workbench-locale.ts"
+
 type DateFormatOptions = {
   emptyFallback?: string
   formatOptions?: Intl.DateTimeFormatOptions
@@ -21,7 +23,7 @@ function formatDateValue(
       ? invalidFallback(value)
       : invalidFallback
   }
-  return new Intl.DateTimeFormat(undefined, formatOptions).format(date)
+  return new Intl.DateTimeFormat(workbenchLocale, formatOptions).format(date)
 }
 
 export function formatDateTime(

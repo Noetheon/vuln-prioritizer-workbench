@@ -29,6 +29,10 @@ import {
 import type { WaiversWorkbenchProps } from "./waivers-workbench-model"
 
 export function WaiverRegister({
+  evidenceView,
+  setEvidenceView,
+  registerView,
+  setRegisterView,
   openWaiverDrawer,
   onRefreshWaivers,
   selectedWaiverId,
@@ -45,9 +49,12 @@ export function WaiverRegister({
   | "waiverActionLoading"
   | "waivers"
   | "waiversLoading"
->) {
-  const [registerView, setRegisterView] = useState("all")
-  const [evidenceView, setEvidenceView] = useState("all")
+> & {
+  evidenceView: string
+  setEvidenceView: (value: string) => void
+  registerView: string
+  setRegisterView: (value: string) => void
+}) {
   const [findingView, setFindingView] = useState("all")
   const [ownerView, setOwnerView] = useState("all")
   const [registerSearch, setRegisterSearch] = useState("")
@@ -84,13 +91,14 @@ export function WaiverRegister({
       waivers,
     ],
   )
-  const hasRegisterFilters =
-    registerView !== "all" ||
-    evidenceView !== "all" ||
-    findingView !== "all" ||
-    ownerView !== "all" ||
-    scopeTypeView !== "all" ||
-    registerSearch.trim().length > 0
+  const filterCount = [
+    registerView,
+    evidenceView,
+    findingView,
+    ownerView,
+    scopeTypeView,
+  ].filter((value) => value !== "all").length
+  const hasRegisterFilters = filterCount > 0 || registerSearch.trim().length > 0
   const resetRegisterFilters = () => {
     setRegisterView("all")
     setEvidenceView("all")
@@ -111,6 +119,7 @@ export function WaiverRegister({
       <VpwSection className="waivers-register-filter-section">
         <VpwFilterBar
           className="waivers-filter-bar"
+          compactFilterCount={filterCount}
           actions={
             <Button
               aria-label="Reset risk acceptance filters"
@@ -126,7 +135,7 @@ export function WaiverRegister({
           onSearchChange={setRegisterSearch}
           searchClassName="vpw-filter-field--md"
           searchLabel="Risk acceptance search"
-          searchPlaceholder="Scope, owner, reason"
+          searchPlaceholder="Scope or owner"
           searchTitle="Search"
           searchValue={registerSearch}
         >
@@ -186,10 +195,20 @@ export function WaiverRegister({
               Refresh
             </Button>
           }
-          description="Accepted risk remains visible after creation and expiry."
-          eyebrow="Register"
-          className="waivers-register-card"
-          title="Decision register"
+          className="waivers-register-card vpw-table-card--inline-actions"
+          title={
+            <>
+              Decision register
+              {!waiversLoading && filteredWaivers.length !== waivers.length && (
+                <span
+                  className="ml-2 text-sm font-medium text-[var(--vpw-text-muted)]"
+                  role="status"
+                >
+                  {filteredWaivers.length} of {waivers.length}
+                </span>
+              )}
+            </>
+          }
         >
           {waiversLoading ? (
             <VpwSkeletonStack rows={5} />
@@ -239,7 +258,8 @@ export function WaiverRegister({
                 />
               }
               getRowKey={(waiver) => waiver.id}
-              minWidth="1080px"
+              minWidth="900px"
+              mobileCards="paired"
               tableClassName="table-fixed"
             />
           )}

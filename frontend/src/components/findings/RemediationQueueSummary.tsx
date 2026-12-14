@@ -1,16 +1,25 @@
+import { MetricStrip } from "@/components/vpw"
 import { Link } from "@/lib/router"
-import { AlertTriangle, ArrowUp, Clock, FileDown, Upload } from "lucide-react"
+import {
+  AlertTriangle,
+  ClockAlert,
+  FileDown,
+  ShieldAlert,
+  OctagonAlert,
+  Upload,
+} from "lucide-react"
 import type { ProjectPublic } from "@/api-client"
 import { Button } from "@/components/ui/button"
 import { selectedProjectRouteSearch } from "@/workbench/selected-project-search"
-import {
-  VpwCommandPanel,
-  MetricStrip,
-  type MetricStripMetric,
-  VpwSection,
-} from "@/components/vpw"
+import { VpwCommandPanel, VpwSection } from "@/components/vpw"
+
+import type { RemediationQueueProps } from "./RemediationQueue"
 
 type RemediationQueueSummaryProps = {
+  filters: RemediationQueueProps["findingFilters"]
+  onFilterChange: RemediationQueueProps["onFilterChange"]
+  totalCount: number
+  available: boolean
   criticalCount: number
   displayProject: ProjectPublic | null
   highCount: number
@@ -21,6 +30,10 @@ type RemediationQueueSummaryProps = {
 }
 
 export function RemediationQueueSummary({
+  filters,
+  onFilterChange,
+  totalCount,
+  available,
   criticalCount,
   displayProject,
   highCount,
@@ -29,67 +42,87 @@ export function RemediationQueueSummary({
   scope,
 }: RemediationQueueSummaryProps) {
   const projectSearch = selectedProjectRouteSearch(displayProject?.id ?? "")
-  const projectName = displayProject?.name ?? "the selected project"
-  const inView = scope === "filtered" ? "matching the filters" : "open work"
-  const metrics: MetricStripMetric[] = [
+  const shortcuts = [
     {
-      description: `Critical, ${inView}`,
-      icon: <AlertTriangle aria-hidden="true" className="h-4 w-4" />,
       label: "Critical",
-      tone: "critical",
-      value: criticalCount,
+      icon: OctagonAlert,
+      count: criticalCount,
+      key: "priority",
+      value: "critical",
     },
     {
-      description: `High, ${inView}`,
-      icon: <ArrowUp aria-hidden="true" className="h-4 w-4" />,
       label: "High",
-      tone: "warning",
-      value: highCount,
+      icon: AlertTriangle,
+      count: highCount,
+      key: "priority",
+      value: "high",
     },
     {
-      description: `Known exploited, ${inView}`,
-      icon: <AlertTriangle aria-hidden="true" className="h-4 w-4" />,
       label: "KEV",
-      tone: "support",
-      value: kevCount,
+      icon: ShieldAlert,
+      count: kevCount,
+      key: "kev",
+      value: "true",
     },
     {
-      description: `Past SLA, ${inView}`,
-      icon: <Clock aria-hidden="true" className="h-4 w-4" />,
       label: "Overdue",
-      tone: overdueCount > 0 ? "critical" : "info",
-      value: overdueCount,
+      icon: ClockAlert,
+      count: overdueCount,
+      key: "sla",
+      value: "overdue",
     },
-  ]
-
+  ] as const
   return (
     <VpwSection>
       <VpwCommandPanel
         actions={
-          <div className="findings-triage-overview__actions">
+          <>
             <Button asChild size="sm" variant="outline">
               <Link search={projectSearch} to="/evidence">
                 <FileDown aria-hidden="true" className="mr-1.5" size={14} />
                 Generate evidence
               </Link>
             </Button>
-            <Button asChild size="sm">
+            <Button asChild size="sm" variant="outline">
               <Link search={projectSearch} to="/imports">
                 <Upload aria-hidden="true" className="mr-1.5" size={14} />
                 Import findings
               </Link>
             </Button>
-          </div>
+          </>
         }
-        className="findings-triage-overview"
-        description={`Prioritized vulnerability findings for ${projectName}. Review owner-ready evidence, context, and remediation state.`}
-        eyebrow="Remediation workspace"
-        title="Findings queue"
+        variant="summary"
+        title={
+          available
+            ? `${totalCount} ${scope === "filtered" ? "matching" : "open"} ${totalCount === 1 ? "finding" : "findings"}`
+            : scope === "filtered"
+              ? "Filtered results"
+              : "Open work"
+        }
       >
         <MetricStrip
-          aria-label="Queue signal summary"
-          metrics={metrics}
-          minCardWidth="10.75rem"
+          aria-label="Finding filters"
+          numeric
+          metrics={shortcuts.map(({ label, icon: Icon, count, key, value }) => {
+            const pressed = filters[key] === value
+            return {
+              label,
+              icon: <Icon aria-hidden="true" />,
+              value: available ? count : "—",
+              ariaLabel: `Filter by ${label} ${available ? count : "unavailable"}`,
+              filter: {
+                pressed,
+                disabled: !available,
+                onClick: () => onFilterChange(key, pressed ? "" : value),
+              },
+              tone:
+                !available || !count
+                  ? "neutral"
+                  : label === "Critical"
+                    ? "critical"
+                    : "warning",
+            }
+          })}
         />
       </VpwCommandPanel>
     </VpwSection>

@@ -42,7 +42,7 @@ export function AppShellMobileNav({
       <SheetTrigger asChild>
         <Button
           aria-label="Open navigation"
-          className="mt-0.5 size-9 shrink-0 border-[var(--vpw-border-default)] bg-[var(--vpw-bg-card)] text-[var(--vpw-text-secondary)] lg:hidden"
+          className="mt-0.5 size-9 shrink-0 border-[var(--vpw-border-default)] bg-[var(--vpw-bg-card)] text-[var(--vpw-text-secondary)] xl:hidden"
           ref={mobileNavButtonRef}
           size="icon"
           type="button"

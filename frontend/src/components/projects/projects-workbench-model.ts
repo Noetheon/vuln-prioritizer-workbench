@@ -65,27 +65,7 @@ export function latestRunStatus(summary: ProjectDecisionSummaryPublic | null) {
     : "No runs yet"
 }
 
-export function openFindings(summary: ProjectDecisionSummaryPublic | null) {
-  return summary?.open_finding_count ?? summary?.finding_count ?? null
-}
-
-export function totalOpenFindings(
-  projects: ProjectPublic[],
-  summaryById: Record<string, ProjectDecisionSummaryPublic>,
-) {
-  let total = 0
-  let hasKnownValue = false
-
-  for (const project of projects) {
-    const count = openFindings(summaryById[project.id] ?? null)
-    if (typeof count === "number") {
-      total += count
-      hasKnownValue = true
-    }
-  }
-
-  return hasKnownValue ? total : null
-}
+export { openFindings, totalOpenFindings } from "./project-counts"
 
 export function evidenceState(summary: ProjectDecisionSummaryPublic | null) {
   if (!summary) {
@@ -114,16 +94,4 @@ export function evidenceState(summary: ProjectDecisionSummaryPublic | null) {
     label: "Not generated yet",
     tone: "info" as VpwBadgeTone,
   }
-}
-
-export function readinessProgress(
-  selectedProject: ProjectPublic | null,
-  summary: ProjectDecisionSummaryPublic | null,
-) {
-  if (!selectedProject) return 0
-  let value = 25
-  if (summary?.latest_run_id) value += 30
-  if ((summary?.finding_count ?? 0) > 0) value += 25
-  if (!summary?.provider_degraded) value += 20
-  return Math.min(value, 100)
 }

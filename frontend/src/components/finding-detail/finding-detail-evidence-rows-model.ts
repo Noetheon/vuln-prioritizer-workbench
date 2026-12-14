@@ -1,4 +1,7 @@
-import type { FindingDetailPublic, FindingExplanationPublic } from "@/api-client"
+import type {
+  FindingDetailPublic,
+  FindingExplanationPublic,
+} from "@/api-client"
 import { joinedValues, objectRecord, stringValue } from "@/lib/app-errors"
 import { formatLabel as labelize, optionalText } from "@/lib/ui-copy"
 import type { FindingWaiverEvidence } from "@/lib/waiver-view"
@@ -7,13 +10,11 @@ import type {
   FindingDetailRow,
   FindingOccurrenceRow,
 } from "./finding-detail-shared"
-import type { findingDataQualityRows } from "./finding-detail-occurrence-model"
 
 export function findingEvidenceRows(
   finding: FindingDetailPublic | null,
   explanation: FindingExplanationPublic | null,
   occurrences: readonly FindingOccurrenceRow[],
-  dataQualityRows: ReturnType<typeof findingDataQualityRows>,
   providerGaps: readonly string[],
 ): FindingDetailRow[] {
   const firstOccurrence = occurrences[0]
@@ -35,9 +36,6 @@ export function findingEvidenceRows(
     stringValue(evidence.report_reference) ??
     stringValue(evidence.artifact_reference) ??
     stringValue(firstOccurrence?.vex_source_path)
-  const dataQualityLabels = Array.from(
-    new Set(dataQualityRows.map((row) => labelize(row.code))),
-  )
 
   return [
     {
@@ -60,8 +58,7 @@ export function findingEvidenceRows(
         formatSourceRecordRef(
           stringValue(firstOccurrence?.source_record_id) ??
             stringValue(firstOccurrence?.raw_reference),
-        ) ??
-          stringValue(firstOccurrence?.source_id),
+        ) ?? stringValue(firstOccurrence?.source_id),
       ),
       label: "Input source",
       value: optionalText(
@@ -80,20 +77,14 @@ export function findingEvidenceRows(
       ),
     },
     {
-      detail:
-        dataQualityRows.length > 0
-          ? dataQualityLabels.join(", ")
-          : "No data quality flags recorded.",
-      label: "Data quality notes",
+      label: "Data quality confidence",
       value:
         explanation?.data_quality_confidence ??
         finding?.evidence?.priority_evidence?.data_quality_confidence ??
         stringValue(finding?.evidence?.governance?.data_quality?.confidence) ??
-        "Recorded",
+        "Not supplied",
     },
     {
-      detail:
-        "Report or evidence bundle reference when supplied by input data.",
       label: "Report / artifact references",
       value: optionalText(artifactRef),
     },

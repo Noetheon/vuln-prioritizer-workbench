@@ -6,7 +6,7 @@ import {
   VpwKeyValueList,
   VpwPanel,
 } from "@/components/vpw"
-import type { SupportedFormat } from "@/lib/import-format-metadata"
+import { contextSupportLabel, type SupportedFormat } from "@/lib/import-format-metadata"
 import { importFormatUrlSearch } from "@/workbench/import-route-search"
 import { projectSearchString } from "./supported-formats-route-model"
 
@@ -23,6 +23,11 @@ export function SupportedFormatDetailPanel({
     projectSearchString(projectId),
     format.inputType,
   )
+  const description = format.shortDescription.trim()
+  const showDescription =
+    description &&
+    description !== format.expectedShape.trim() &&
+    description !== format.bestFor.trim()
   const copyExample = () => {
     void navigator.clipboard?.writeText(format.exampleSnippet)
   }
@@ -42,7 +47,9 @@ export function SupportedFormatDetailPanel({
       </div>
       <VpwKeyValueList
         items={[
-          { label: "About this format", value: format.shortDescription },
+          ...(showDescription
+            ? [{ label: "About this format", value: description }]
+            : []),
           { label: "Best for", value: format.bestFor },
           { label: "Expected shape", value: format.expectedShape },
           { label: "Minimum fields", value: format.minimumFields.join(", ") },
@@ -55,7 +62,7 @@ export function SupportedFormatDetailPanel({
           },
           {
             label: "Context support",
-            value: format.contextSupport.replaceAll("-", " "),
+            value: contextSupportLabel(format.contextSupport),
           },
         ]}
       />

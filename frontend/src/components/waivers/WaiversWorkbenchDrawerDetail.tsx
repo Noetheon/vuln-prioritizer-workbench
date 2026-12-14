@@ -70,14 +70,9 @@ export function WaiverDetailContent({
       <VpwPanel className="flex flex-col gap-4 p-5">
         <VpwSectionHeader
           className="sm:flex-col sm:items-start"
-          description="Decision audit, lifecycle state, evidence, and current finding matches."
-          eyebrow="Accepted risk decision"
           title={scope.primary}
         />
         <div className="flex flex-col gap-2 border-t border-[var(--vpw-border-subtle)] pt-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-[var(--vpw-text-muted)]">
-            Acceptance ID remains available for audit and review records.
-          </p>
           <VpwToolbarGroup>
             <Button
               onClick={() => void copyAcceptanceId()}
@@ -149,24 +144,18 @@ export function WaiverDetailContent({
             {
               label: "Owner",
               value: waiver.owner,
-              description: "Accountable owner",
             },
           ]}
         />
       </VpwPanel>
 
-      <VpwStatusBanner title="Accepted risk stays visible" tone="info">
-        Accepted risk remains visible in Triage and Finding Detail; it does not
-        hide or delete evidence.
+      <VpwStatusBanner inline title="Accepted risk stays visible" tone="info">
+        The decision stays in Triage and Finding Detail. Evidence is preserved.
       </VpwStatusBanner>
 
       <VpwGrid columns={2}>
         <VpwPanel className="flex flex-col gap-4 p-5">
-          <VpwSectionHeader
-            eyebrow="Scope"
-            title="Scope"
-            description="Decision scope used to match affected findings."
-          />
+          <VpwSectionHeader title="Scope" />
           <VpwKeyValueList
             density="compact"
             items={[
@@ -181,11 +170,7 @@ export function WaiverDetailContent({
         </VpwPanel>
 
         <VpwPanel className="flex flex-col gap-4 p-5">
-          <VpwSectionHeader
-            eyebrow="Decision"
-            title="Decision"
-            description="Owner rationale captured for audit review."
-          />
+          <VpwSectionHeader title="Decision" />
           <VpwKeyValueList
             density="compact"
             items={[
@@ -196,11 +181,7 @@ export function WaiverDetailContent({
         </VpwPanel>
 
         <VpwPanel className="flex flex-col gap-4 p-5">
-          <VpwSectionHeader
-            eyebrow="Timebox"
-            title="Timebox"
-            description="Review and expiry checkpoints for this decision."
-          />
+          <VpwSectionHeader title="Timebox" />
           <VpwKeyValueList
             density="compact"
             items={[
@@ -222,11 +203,7 @@ export function WaiverDetailContent({
         </VpwPanel>
 
         <VpwPanel className="flex flex-col gap-4 p-5">
-          <VpwSectionHeader
-            eyebrow="Evidence"
-            title="Evidence"
-            description="Approval evidence remains auditable after expiry."
-          />
+          <VpwSectionHeader title="Evidence" />
           <VpwKeyValueList
             density="compact"
             items={[
@@ -257,8 +234,6 @@ export function WaiverDetailContent({
               </Link>
             </Button>
           }
-          description="Current findings that match this accepted-risk scope."
-          eyebrow="Matched findings"
           title={`${matchedCount} affected finding${matchedCount === 1 ? "" : "s"}`}
         />
         {matches.length > 0 ? (
@@ -292,8 +267,9 @@ export function WaiverDetailContent({
           </div>
         ) : (
           <VpwStatusBanner title="No current matches" tone="warning">
-            No matching findings are currently loaded for {waiverScopeLabel(waiver)}.
-            The historical decision record remains visible.
+            No matching findings are currently loaded for{" "}
+            {waiverScopeLabel(waiver)}. The historical decision record remains
+            visible.
           </VpwStatusBanner>
         )}
       </VpwPanel>

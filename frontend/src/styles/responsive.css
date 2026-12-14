@@ -1,72 +1,24 @@
 @media (min-width: 1600px) {
-  .finding-decision-fact-grid {
-    grid-template-columns:
-      minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.9fr)
-      minmax(360px, 1.18fr);
-  }
-
-  .finding-decision-main-grid {
-    grid-template-columns: minmax(0, 1.58fr) minmax(460px, 0.72fr);
-    gap: 22px;
-  }
-
-  .finding-decision-reasons {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .finding-evidence-detail-grid {
-    grid-template-columns: minmax(0, 1.68fr) minmax(420px, 0.68fr);
-    gap: 18px;
-  }
-
   .finding-evidence-grid {
     grid-template-columns: repeat(5, minmax(140px, 1fr));
   }
 }
 
 @media (max-width: 1280px) {
-  .finding-decision-main-grid {
-    grid-template-columns: minmax(0, 1.2fr) minmax(340px, 0.8fr);
-  }
-
-  .finding-decision-fact-grid,
   .finding-evidence-grid,
   .finding-history-timeline,
-  .finding-ttp-chain,
-  .governance-debt-grid {
+  .finding-ttp-chain {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .finding-ttp-chain li::after {
-    content: none;
-  }
-
-  .finding-evidence-detail-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .finding-decision-reasons {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 1180px) {
-  .finding-decision-main-grid {
-    grid-template-columns: 1fr;
   }
 }
 
 @media (max-width: 960px) {
   .dashboard-chart-grid,
   .dashboard-cockpit-grid,
-  .finding-decision-fact-grid,
-  .finding-decision-reasons,
-  .finding-evidence-detail-grid,
   .finding-evidence-grid,
   .finding-history-timeline,
   .finding-ttp-chain,
-  .finding-ttp-main-facts,
-  .governance-debt-grid {
+  .finding-ttp-main-facts {
     grid-template-columns: 1fr;
   }
 
@@ -86,24 +38,12 @@
     width: 100%;
   }
 
-  .finding-card-heading,
-  .finding-demo-preview {
+  .finding-card-heading {
     align-items: flex-start;
     flex-direction: column;
   }
 
-  .finding-decision-chain,
   .finding-decision-definition-list.compact {
     grid-template-columns: 1fr;
-  }
-
-  .finding-detail-tabs-list {
-    overflow-x: auto;
-    width: 100%;
-  }
-
-  .finding-detail-tabs-list [role="tab"] {
-    min-width: max-content;
-    flex: 0 0 auto;
   }
 }

@@ -17,13 +17,14 @@ export type VpwBadgeProps = Omit<BadgeProps, "children" | "variant"> & {
   children: ReactNode
   density?: BadgeDensity
   overflow?: "truncate" | "wrap"
-  tone?: VpwBadgeTone
+  tone?: VpwBadgeTone | "high"
 }
 
-const toneClass: Record<VpwBadgeTone, string> = {
+const toneClass: Record<VpwBadgeTone | "high", string> = {
   neutral: "vpw-badge-neutral",
   info: "vpw-badge-info",
   success: "vpw-badge-success",
+  high: "vpw-badge-high",
   warning: "vpw-badge-warning",
   critical: "vpw-badge-critical",
   support: "vpw-badge-support",

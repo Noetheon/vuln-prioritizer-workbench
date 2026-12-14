@@ -11,7 +11,11 @@ export {
   type AssetFormState,
 } from "./asset-form-model"
 export { formatDateTime } from "./asset-format-model"
-export { defaultAssetFilters, filterAssets, hasActiveAssetFilters } from "./asset-filter-model"
+export {
+  defaultAssetFilters,
+  filterAssets,
+  hasActiveAssetFilters,
+} from "./asset-filter-model"
 export type {
   AssetFindingFilter,
   AssetRegisterFilters,
@@ -20,7 +24,6 @@ export type {
 export {
   assetFindingsHref,
   findingAssetLabel,
-  highestFindingPriority,
   matchesAsset,
 } from "./asset-finding-model"
 export {

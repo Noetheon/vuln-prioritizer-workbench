@@ -1,44 +1,25 @@
 import type { ReactNode } from "react"
 import { cn } from "@/lib/utils"
 
-export function ReviewSectionHeading({
-  description,
-  title,
-}: {
-  description: string
-  title: string
-}) {
+export function ReviewSectionHeading({ title }: { title: string }) {
   return (
-    <div>
-      <h3 className="text-base font-semibold text-[var(--vpw-text-primary)]">
-        {title}
-      </h3>
-      <p className="mt-1 text-sm leading-5 text-[var(--vpw-text-secondary)]">
-        {description}
-      </p>
-    </div>
+    <h3 className="text-base font-semibold text-[var(--vpw-text-primary)]">
+      {title}
+    </h3>
   )
 }
 
 export function ReviewMetric({
   label,
-  tone,
   value,
 }: {
   label: string
-  tone?: "critical" | "success"
   value: ReactNode
 }) {
   return (
-    <div className="min-w-0 px-3 py-2 md:first:pl-3 md:last:pr-3">
+    <div className="min-w-0 px-3 py-2">
       <dt className="vpw-label">{label}</dt>
-      <dd
-        className={cn(
-          "mt-1 min-w-0 font-medium leading-5 text-[var(--vpw-text-primary)] [overflow-wrap:anywhere]",
-          tone === "success" && "text-[var(--vpw-green)]",
-          tone === "critical" && "text-[var(--vpw-red)]",
-        )}
-      >
+      <dd className="mt-1 min-w-0 font-medium leading-5 text-[var(--vpw-text-primary)] [overflow-wrap:anywhere]">
         {value}
       </dd>
     </div>

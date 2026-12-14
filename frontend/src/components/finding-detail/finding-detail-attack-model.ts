@@ -76,9 +76,5 @@ export function defensiveActionItems(value: string | null | undefined) {
 }
 
 export function attackContextEmptyState(context: FindingAttackContext | null) {
-  return (
-    !context ||
-    context.mapped !== true ||
-    attackTechniqueRows(context).length === 0
-  )
+  return context?.mapped !== true || attackTechniqueRows(context).length === 0
 }

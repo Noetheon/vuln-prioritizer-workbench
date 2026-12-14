@@ -55,6 +55,16 @@ type MockFinding = {
   vulnerability_id: string
 }
 
+// Keep a mocked response pending until its loading state has been inspected.
+// A fixed delay can expire while the test runner is waiting for the browser.
+export function holdMockResponse() {
+  let resume: () => void
+  const ready = new Promise<void>((resolve) => {
+    resume = resolve
+  })
+  return { ready, release: () => resume() }
+}
+
 type RouteWorkbenchShellOptions = {
   demoWorkspaceEnabled?: boolean
   capabilities?: WorkbenchCapabilitiesPublic
@@ -63,13 +73,13 @@ type RouteWorkbenchShellOptions = {
   apiDocsPath?: string | null
   assets?: AssetPublic[]
   findings?: MockFinding[]
-  findingsDelayMs?: number
+  findingsReady?: Promise<void>
   lifecycleEvents?: Record<string, unknown>[]
   onBulkStatusRequest?: (body: Record<string, unknown>) => void
   onPolicyUpdate?: (body: Record<string, unknown>) => void
   onFindingsRequest?: (url: URL) => void
   providerStatus?: ProviderStatusPublic
-  providerStatusDelayMs?: number
+  providerStatusReady?: Promise<void>
   providerStatusError?: boolean
   projects?: MockProject[]
   governanceRollups?: ProjectGovernanceRollupsPublic
@@ -79,12 +89,15 @@ type RouteWorkbenchShellOptions = {
   waivers?: WaiverPublic[]
 }
 
+export const osvFormatLabel = "OSV-Scanner JSON"
+
 export const mockWorkbenchCapabilities: WorkbenchCapabilitiesPublic = {
   schema_version: "workbench-capabilities.v1",
   import_formats: [
     importCapability("cve-list", "CVE list", "simple", "Simple inputs", [".txt", ".csv"]),
     importCapability("generic-occurrence-csv", "Generic occurrence CSV", "simple", "Simple inputs", [".csv"]),
     importCapability("trivy-json", "Trivy JSON", "scanner", "Scanner exports", [".json"]),
+    importCapability("osv-json", osvFormatLabel, "scanner", "Scanner exports", [".json"]),
     importCapability("grype-json", "Grype JSON", "scanner", "Scanner exports", [".json"]),
     importCapability(
       "cyclonedx-json",
@@ -318,7 +331,6 @@ export async function routeWorkbenchShell(
   const findings = options.findings ?? []
   const runs = options.runs ?? []
   const runSummaries = options.runSummaries ?? {}
-  const findingsDelayMs = options.findingsDelayMs ?? 0
   const demoWorkspaceEnabled = options.demoWorkspaceEnabled ?? false
   const capabilities = options.capabilities ?? mockWorkbenchCapabilities
   const capabilitiesError = options.capabilitiesError ?? false
@@ -342,7 +354,6 @@ export async function routeWorkbenchShell(
     },
     sources: [],
   }
-  const providerStatusDelayMs = options.providerStatusDelayMs ?? 0
   const providerStatusError = options.providerStatusError ?? false
   const governanceRollups = options.governanceRollups
   await page.route("**/api/v1/workbench/status", (route) =>
@@ -413,9 +424,7 @@ export async function routeWorkbenchShell(
     }),
   )
   await page.route("**/api/v1/providers/status", async (route) => {
-    if (providerStatusDelayMs > 0) {
-      await new Promise((resolve) => setTimeout(resolve, providerStatusDelayMs))
-    }
+    if (options.providerStatusReady) await options.providerStatusReady
     if (providerStatusError) {
       return route.fulfill({
         contentType: "application/json",
@@ -847,13 +856,11 @@ export async function routeWorkbenchShell(
       async (route) => {
         const url = new URL(route.request().url())
         onFindingsRequest?.(url)
-        if (findingsDelayMs > 0) {
-          await new Promise((resolve) => setTimeout(resolve, findingsDelayMs))
-        }
-        const { data, count } = mockFindingsPage(findings, url)
+        if (options.findingsReady) await options.findingsReady
+        const result = mockFindingsPage(findings, url)
         return route.fulfill({
           contentType: "application/json",
-          body: JSON.stringify({ data, count }),
+          body: JSON.stringify(result),
         })
       },
     )
@@ -1231,6 +1238,7 @@ function compareText(
 }
 
 function mockFindingsPage(findings: MockFinding[], url: URL) {
+  const sla = url.searchParams.get("sla")
   const priority = url.searchParams.get("priority")
   const status = url.searchParams.get("status")
   const exposure = url.searchParams.get("exposure")
@@ -1248,6 +1256,7 @@ function mockFindingsPage(findings: MockFinding[], url: URL) {
   const offset = numericParam(url, "offset") ?? 0
   const limit = numericParam(url, "limit") ?? 100
   const filtered = findings.filter((finding) => {
+    if (sla && finding.sla_state !== sla) return false
     if (priority && finding.priority !== priority) return false
     if (status && finding.status !== status) return false
     if (openWork !== null && isMockOpenWork(finding) !== openWork) return false

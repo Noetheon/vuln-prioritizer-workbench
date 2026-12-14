@@ -11,7 +11,7 @@ from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
 from app.domain.engine.services.remediation import _adapt_guidance_without_fix
-from app.importers import ImporterError, build_importer_registry
+from app.importers import ImporterError, ImporterParseError, build_importer_registry
 from app.services.report_cyclonedx_vex import (
     CYCLONEDX_VEX_SPEC_VERSION,
     render_cyclonedx_vex_report,
@@ -311,3 +311,18 @@ def test_fuzz_run_diff_conservation_invariants(
     )
     assert s.finding_count_delta == s.target_finding_count - s.base_finding_count
     assert s.finding_count_delta == s.added_count - s.resolved_count
+
+
+@pytest.mark.property
+@FUZZ_SETTINGS
+@given(raw_bytes=st.binary(max_size=2048))
+def test_osv_json_returns_occurrences_or_a_format_specific_parse_error(raw_bytes: bytes) -> None:
+    try:
+        rows = _REGISTRY.parse("osv-json", raw_bytes, filename="osv.json")
+    except ImporterParseError as exc:
+        assert "osv-json" in str(exc)
+    else:
+        assert isinstance(json.loads(raw_bytes)["results"], list)
+        assert isinstance(rows, list)
+        assert rows
+        assert all(row.source == "osv-json" for row in rows)

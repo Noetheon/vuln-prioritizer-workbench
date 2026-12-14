@@ -49,46 +49,6 @@
   line-height: 1.45;
 }
 
-.finding-detail-tabs-list {
-  display: flex;
-  flex-wrap: wrap;
-  flex: none;
-  width: fit-content;
-  max-width: 100%;
-  overflow-x: auto;
-  height: auto;
-  border: 1px solid var(--vpw-border-default);
-  border-radius: var(--vpw-radius-md);
-  padding: 4px;
-  background: var(--vpw-bg-panel);
-}
-
-.finding-detail-tab-trigger {
-  position: relative;
-  min-width: 104px;
-  border-radius: var(--vpw-radius-md);
-  color: var(--vpw-text-muted);
-  font-size: 0.82rem;
-  font-weight: 800;
-}
-
-.finding-detail-tabs-list [data-state="active"] {
-  background: var(--vpw-bg-card);
-  color: var(--vpw-text-primary);
-  box-shadow: none;
-}
-
-.finding-detail-tabs-list [data-state="active"]::after {
-  position: absolute;
-  right: 14px;
-  bottom: 4px;
-  left: 14px;
-  height: 2px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--vpw-teal) 70%, var(--vpw-bg-card));
-  content: "";
-}
-
 .finding-detail-tab-panel {
   display: grid;
   min-width: 0;
@@ -99,28 +59,6 @@
 .finding-evidence-tab-layout {
   display: grid;
   gap: 16px;
-}
-
-.finding-tab-intro {
-  display: grid;
-  gap: 0.3rem;
-  max-width: 74rem;
-}
-
-.finding-tab-intro h3 {
-  margin: 0;
-  color: var(--vpw-text-primary);
-  font-size: 1.05rem;
-  font-weight: 760;
-  line-height: 1.25;
-}
-
-.finding-tab-intro p {
-  max-width: 86ch;
-  margin: 0;
-  color: var(--vpw-text-secondary);
-  font-size: 0.9rem;
-  line-height: 1.45;
 }
 
 .finding-occurrences-tab-layout,
@@ -144,14 +82,6 @@
 
 .finding-evidence-tab-layout {
   min-width: 0;
-}
-
-.finding-evidence-detail-grid {
-  display: grid;
-  min-width: 0;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
-  gap: 14px;
 }
 
 .finding-evidence-grid {
@@ -221,7 +151,6 @@
 .finding-occurrences-card {
   min-width: 0;
   max-width: 100%;
-  overflow: hidden;
 }
 
 .finding-data-quality-card {
@@ -241,61 +170,7 @@
   -webkit-overflow-scrolling: touch;
 }
 
-.finding-occurrences-mobile-list {
-  display: none;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.finding-occurrence-mobile-card {
-  display: grid;
-  gap: 10px;
-  border: 1px solid var(--vpw-border-default);
-  border-radius: var(--vpw-radius-lg);
-  padding: 12px;
-  background: var(--vpw-bg-card);
-}
-
-.finding-occurrence-mobile-card div {
-  display: grid;
-  gap: 3px;
-  border-bottom: 1px solid var(--vpw-border-subtle);
-  padding-bottom: 10px;
-}
-
-.finding-occurrence-mobile-card div:last-child {
-  border-bottom: 0;
-  padding-bottom: 0;
-}
-
-.finding-occurrence-mobile-card span {
-  color: var(--vpw-text-muted);
-  font-size: 0.72rem;
-  font-weight: 850;
-  line-height: 1.2;
-  text-transform: uppercase;
-}
-
-.finding-occurrence-mobile-card strong {
-  color: var(--vpw-text-primary);
-  font-size: 0.95rem;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-}
-
-.finding-occurrence-mobile-card small {
-  color: var(--vpw-text-muted);
-  font-size: 0.82rem;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-}
-
 @media (max-width: 1600px) {
-  .finding-evidence-detail-grid {
-    grid-template-columns: 1fr;
-  }
-
   .finding-evidence-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -306,23 +181,9 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .finding-evidence-detail-grid {
-    grid-template-columns: 1fr;
-  }
-
   .finding-tabs-toolbar {
     align-items: stretch;
     flex-direction: column;
-  }
-
-  .finding-detail-tabs-list {
-    overflow-x: auto;
-    width: 100%;
-  }
-
-  .finding-detail-tab-trigger {
-    flex: 0 0 auto;
-    min-width: max-content;
   }
 }
 
@@ -330,17 +191,7 @@
   .finding-evidence-grid {
     grid-template-columns: 1fr;
   }
-
-  .finding-occurrences-table {
-    display: none;
-  }
-
-  .finding-occurrences-mobile-list {
-    display: grid;
-    gap: 10px;
-  }
 }
-
 
 .finding-data-quality-list {
   display: grid;
@@ -384,47 +235,4 @@
 .finding-data-quality-list p {
   margin: 0;
   color: var(--vpw-text-secondary);
-}
-
-.finding-empty-panel,
-.finding-detection-note,
-.finding-defensive-note {
-  border-radius: var(--vpw-radius-lg);
-  padding: 14px;
-}
-
-.finding-empty-panel {
-  display: grid;
-  gap: 10px;
-  border: 1px dashed color-mix(in srgb, var(--vpw-blue) 22%, var(--vpw-bg-card));
-  background: color-mix(in srgb, var(--vpw-bg-info) 58%, var(--vpw-bg-card));
-}
-
-.finding-empty-panel-heading {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.finding-empty-panel strong,
-.finding-empty-panel p,
-.finding-defensive-note {
-  margin: 0;
-  color: var(--vpw-text-secondary);
-  line-height: 1.5;
-}
-
-.finding-ttp-card {
-  overflow: hidden;
-  border-color: color-mix(in srgb, var(--vpw-blue) 22%, var(--vpw-bg-card));
-}
-
-.finding-ttp-card-header {
-  background: color-mix(in srgb, var(--vpw-bg-info) 54%, var(--vpw-bg-panel));
-}
-
-.finding-ttp-card-content {
-  display: grid;
-  gap: 16px;
 }

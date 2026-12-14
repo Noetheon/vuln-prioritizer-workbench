@@ -8,7 +8,9 @@ import {
   VpwSkeletonStack,
   VpwStatusBanner,
 } from "@/components/vpw"
+import { CopyableValue } from "./ImportDiagnosticsDrawerParts"
 import { ImportDiagnosticsDrawerTabs } from "./ImportDiagnosticsDrawerTabs"
+import { formatDisplayType, type ImportsWorkbenchProps } from "./imports-workbench-model"
 
 type ImportDiagnosticsDrawerProps = {
   diagnosticsOpen: boolean
@@ -19,6 +21,7 @@ type ImportDiagnosticsDrawerProps = {
   selectedRun: AnalysisRunPublic | null
   selectedRunId: string
   selectedRunSummary: AnalysisRunSummaryPublic | null
+  supportedFormats: ImportsWorkbenchProps["supportedFormats"]
 }
 
 export function ImportDiagnosticsDrawer({
@@ -30,6 +33,7 @@ export function ImportDiagnosticsDrawer({
   selectedRun,
   selectedRunId,
   selectedRunSummary,
+  supportedFormats,
 }: ImportDiagnosticsDrawerProps) {
   const waitingForSelectedRun = Boolean(
     diagnosticsRunId && selectedRunId !== diagnosticsRunId,
@@ -38,7 +42,15 @@ export function ImportDiagnosticsDrawer({
   return (
     <DetailDrawer
       className="w-screen max-w-none max-sm:left-0 max-sm:right-0 max-sm:w-auto max-sm:max-w-none sm:w-[600px] sm:max-w-[640px]"
-      description={`Run ID ${diagnosticsRunId ? diagnosticsRunId.slice(0, 8) : "not selected"}`}
+      description={
+        diagnosticsRunId ? (
+          <CopyableValue
+            label="Copy run ID"
+            value={diagnosticsRunId}
+            visualMask
+          />
+        ) : undefined
+      }
       footer={
         selectedRunSummary ? (
           <>
@@ -76,6 +88,7 @@ export function ImportDiagnosticsDrawer({
         </VpwStatusBanner>
       ) : selectedRun && selectedRunSummary ? (
         <ImportDiagnosticsDrawerTabs
+          inputTypeLabel={formatDisplayType(selectedRunSummary.input_type, supportedFormats)}
           run={selectedRun}
           summary={selectedRunSummary}
         />

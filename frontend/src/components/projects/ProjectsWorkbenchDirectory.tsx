@@ -35,17 +35,11 @@ export function ProjectDirectory({
     selectedProjectId,
     onStartEditProject,
   })
-  const projectCount = `${projects.length} project${
-    projects.length === 1 ? "" : "s"
-  }`
-
   return (
     <VpwSection className="projects-directory-section">
       <VpwTableCard
         className="projects-register-card"
-        description={`${projectCount} available in the local workbench.`}
-        eyebrow="Register"
-        title="Project register"
+        title="Projects directory"
       >
         {projectListLoading ? (
           <VpwSkeletonStack rows={4} />
@@ -73,6 +67,7 @@ export function ProjectDirectory({
             }
             getRowKey={(project) => project.id}
             minWidth="860px"
+            mobileCards="paired"
           />
         )}
       </VpwTableCard>

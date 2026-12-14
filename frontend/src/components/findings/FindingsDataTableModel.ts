@@ -9,10 +9,6 @@ import {
 
 export { formatDateTime } from "../../lib/date-format.ts"
 export { findingSlaLabel } from "../../lib/finding-recorded-guidance"
-export {
-  findingWhyNow,
-  findingWhyNowCompact,
-} from "../../lib/finding-urgency-summary.ts"
 export { componentLabel, ownerLabel, serviceLabel }
 
 export function assetLabel(finding: FindingPublic) {

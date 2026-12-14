@@ -3,6 +3,7 @@ import type {
   GovernanceRollupPublic,
   ProjectDecisionSummaryPublic,
 } from "../api-client"
+import { formatDate } from "./date-format.ts"
 
 export type ChartDatum = {
   detail?: string
@@ -88,12 +89,10 @@ export function runActivityTrendData(
     .reverse()
     .map((run, index) => ({
       detail: run.status ?? "pending",
-      label: run.started_at
-        ? new Intl.DateTimeFormat(undefined, {
-            month: "short",
-            day: "numeric",
-          }).format(new Date(run.started_at))
-        : `Run ${index + 1}`,
+      label: formatDate(run.started_at, {
+        emptyFallback: `Run ${index + 1}`,
+        formatOptions: { month: "short", day: "numeric" },
+      }),
       tone: run.status ?? "pending",
       value: index + 1,
     }))

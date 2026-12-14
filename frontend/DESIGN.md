@@ -1,33 +1,49 @@
-# VPW Precision Light Analyst Designset
+# Workbench design guidelines
 
-Status: durable design direction for read/write VPW redesign slices.
+Analysts compare findings, record decisions and export the evidence behind
+them. The interface should keep that work visible when the project changes,
+a filter narrows the queue or the window shrinks.
 
-Source inspiration: `frontend-design-awesome-design-md` only, adapted from
-Linear precision, Sentry incident triage, and HashiCorp enterprise
-infrastructure discipline. This is not a brand clone. VPW keeps its existing
-tokens, component wrappers, and product vocabulary.
+Use `frontend/VPW_PAGE_PATTERNS.md` to choose a page structure and
+`frontend/src/components/vpw/README.md` to select its components.
+The Evidence Center is the reference for the summary, including the divider,
+the grouping of actions and the relative weight of labels and values.
+Check design decisions against the rendered workbench in both modes.
 
-Implementation contract: `frontend/VPW_PAGE_PATTERNS.md` defines the allowed
-route structures and component choices. Treat it as the concrete gate for UI
-edits after reading this designset.
+## Product principles
 
-## Product Posture
+- Use theme tokens in light and dark modes.
+- Make tables, evidence and decision fields easy to scan by column.
+- Show which actions edit a record, filter a list or generate evidence.
+- Pair severity colors with explicit labels.
+- Separate actions from the facts they act on.
+- Name the evidence, its age, the owner and the next step when relevant.
 
-VPW is a security operations workbench for analysts who need to read evidence,
-write decisions, and explain why a vulnerability is prioritized. The interface
-must feel calm, exact, and operational. It should support repeated scanning,
-comparison, filtering, annotation, waiver review, and evidence export without
-marketing drama.
+## Editing for analyst decisions
 
-Precision Light Analyst means:
+Write interface labels, instructions, and status messages in English. Use
+the shared date formatters for English dates in the browser's time zone.
+Preserve user input, source evidence, filenames, and machine-readable
+timestamps as supplied.
 
-- Light-first application surfaces with dark mode supplied by tokens.
-- Dense but legible tables, cards, and evidence panels.
-- Explicit read/write affordances for analyst decisions, notes, filters,
-  waivers, and report generation.
-- Severity color used for meaning, never decoration.
-- Small-radius, hairline-bordered product surfaces.
-- Copy that names evidence, freshness, owner, decision, and next action.
+The shell owns the route title. Add a section name only when it distinguishes
+a new task. Use ordinary text for service names, owners and counts. Use tags for
+meaningful states and pair color with text. Keep icon actions named and keyboard
+accessible. Use technical type for CVEs, hashes and references.
+
+| Avoid | Prefer |
+|---|---|
+| Register / Asset register / 2 assets match the current project and filters | 2 of 5 assets above a labeled table |
+| 1 project available in the local workbench | 1 project as the scope, then the directory |
+| A title, its paraphrase and an identical eyebrow | A single named region with the next action |
+| Findings returned by the existing project findings API | Findings for api-01 |
+| Operational settings expressed as rows | Omit the sentence and show the actual worker state |
+| Evidence state / Generation readiness | Ready to generate, with report scope |
+| 1 assets / 2 finding(s) | 1 asset / 2 findings, or numbers under labeled columns |
+
+Sparse projects need selection and an import path. Dense triage queues need
+scoped counts, shortcuts and evidence. Preserve qualifications about missing,
+stale or partial data in both. Show zero only when the data confirms zero.
 
 ## Visual Principles
 
@@ -53,8 +69,9 @@ Precision Light Analyst means:
 
 5. Prefer reusable VPW primitives.
    Shared structure belongs in `frontend/src/components/vpw` and shared styling
-   belongs in `frontend/src/styles/vpw-components.css`. Route-local styling is
-   allowed only when the pattern is not reusable.
+   belongs in `frontend/src/styles/vpw-components.css`. Use
+   `frontend/src/styles/vpw-summary.css` for the shell header, shared commands
+   and metrics. Keep domain styles for behavior specific to one workflow.
 
 ## Token Mapping
 
@@ -105,12 +122,14 @@ Use the existing Inter/system stack. Keep letter spacing at `0` unless the
 existing VPW class already defines uppercase labels. Use compact type inside
 work surfaces:
 
-- Route title: 24-32px, semibold, tight but not display scale.
+- `AppShell` uses a semibold route title at 1.125rem below 36rem,
+  1.25rem up to the 40rem breakpoint and 1.625rem from there.
 - Section title: 16-20px, semibold.
 - Card title: 14-16px, semibold.
 - Body: 14px for dense product copy, 16px for explanatory route copy.
-- Labels and table headers: 12px, semibold/bold, uppercase only for stable
-  metadata labels.
+- Table headers and filter labels use sentence case, the shared sans face and
+  `--vpw-label-size` (13px). Compact queue headers and mobile field labels
+  may use 12px. Keep uppercase for short stable metadata.
 - Mono: CVE IDs, checksums, manifest paths, run IDs, and provider identifiers.
 
 Avoid viewport-scaled typography. Text must wrap cleanly inside buttons, cards,
@@ -133,6 +152,42 @@ tables, sidebars, banners, and mobile panels.
 - Do not nest cards inside cards. Use panels, dividers, or key-value lists for
   secondary grouping inside a card.
 
+### Summary density
+
+Use a single `VpwCommandPanel` with `variant="summary"` for the heading, actions
+and metric strip. Full separates commands from softly tinted tiles with one
+horizontal divider. Compact preserves the divider and replaces tile fills with
+vertical rules between values. Numeric labels sit beside their values in
+Compact. Textual evidence can keep a second line. Keep the same data, links,
+warnings, hit targets and focus order in both modes. Keep explanatory copy
+only where it changes an operator decision. Do not duplicate counts under
+table headings or repeat an eyebrow as the section title.
+
+The shell owns the Full and Compact switch. Store only the preference locally.
+Use `styles/vpw-summary.css` for the frame, separators and container queries.
+Keep layout changes independent of record selection, filters and policy drafts.
+
+## Shared layout tokens
+
+| Token | Owner and use |
+| --- | --- |
+| `--vpw-container-max`, `--vpw-container-padding` | AppShell aligns the title and every work surface to the same edges. |
+| `--vpw-work-gap` | Page stack and adjacent tools, 14–20px. |
+| `--vpw-command-inset` | Shared register inset, 14–20px with a compact phone override. |
+| `--vpw-summary-gap`, `--vpw-summary-height` | Gutter and minimum tile height. Compact reduces both. |
+| `--vpw-summary-divider` | Boundary between commands and facts. |
+| `--vpw-summary-value-size` | Numeric hierarchy in Full and Compact. |
+| `--vpw-action-height` | 36px minimum for primary commands. Labels can wrap when space is limited. |
+| `--vpw-label-size` | Table headings, filters and compact commands. |
+| `--vpw-bg-card`, `--vpw-bg-panel`, `--vpw-border-default` | Panel, contextual inset and separator in either color scheme. |
+| `--vpw-bg-warning`, `--vpw-bg-critical` | Meaningful counts with a readable label and value. Zero stays neutral. |
+
+Use `styles/tokens.css` for theme values, `styles/layout-tokens.css` for
+responsive space, and `styles/vpw-components.css` for shared behavior.
+Resolve widths from the containing pane. Keep form inputs proportional to
+their data and allow only the table region to scroll horizontally.
+A pinned action column needs separation only while content can pass beneath it.
+
 ## Read/Write Analyst Patterns
 
 Read patterns:
@@ -152,8 +207,9 @@ Write patterns:
   freshness.
 - Report actions: generate, verify, download, and copy/checksum controls with
   visible busy, success, blocked, and demo states.
-- Waivers: require reason, review date, owner, evidence attachment, and clear
-  accepted-risk language.
+- Risk acceptance requires an owner, a reason and an expiry date. Keep
+  the optional review date distinct from expiry. Show missing approval or
+  ticket references as incomplete evidence.
 
 Controls should use recognizable icons where useful, especially generate,
 download, refresh, verify, search, filter, copy, and external-link actions.
@@ -201,9 +257,7 @@ production evidence.
 
 ## Do Not
 
-- Do not use `frontend-design-google-design-md` for this direction.
-- Do not add token files, route rewrites, AppShell changes, package changes, or
-  tests as part of documentation-only designset updates.
+- Keep documentation-only changes separate from changes to behavior.
 - Do not introduce decorative gradients, blobs, bokeh, photo heroes, oversized
   marketing hero sections, or one-note purple/blue palettes.
 - Do not style every surface as a card. Prefer clear information hierarchy.

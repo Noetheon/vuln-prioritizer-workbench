@@ -35,14 +35,7 @@ export function FindingLifecycleHistory({
       aria-label="Status changes"
       className="grid min-w-0 grid-cols-1 gap-4"
     >
-      <div>
-        <h3 className="font-semibold">Status changes</h3>
-        <p className="mt-1 text-sm text-[var(--vpw-text-secondary)]">
-          Who or what changed the workflow status, and why. Rescans resolve
-          findings they no longer report and reopen resolved findings they
-          report again.
-        </p>
-      </div>
+      <h3 className="font-semibold">Status changes</h3>
       {events.isPending ? <p role="status">Loading status changes…</p> : null}
       {events.isError ? (
         <div role="alert">
@@ -53,7 +46,7 @@ export function FindingLifecycleHistory({
         </div>
       ) : null}
       {!events.isPending && !events.isError && rows.length === 0 ? (
-        <p>No status changes are recorded for this finding yet.</p>
+        <p>No status changes yet.</p>
       ) : null}
       {rows.length ? (
         <ol className="grid gap-3">

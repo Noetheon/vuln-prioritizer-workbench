@@ -1,14 +1,15 @@
 import AxeBuilder from "@axe-core/playwright"
 import { expect, type Page, test } from "@playwright/test"
 import type { ProviderStatusPublic } from "../src/api-client"
-import { openWorkbench } from "./workbench-runtime-helpers"
 import {
+  holdMockResponse,
   mockAsset,
   mockFinding,
   mockProject,
   mockWaiver,
   routeWorkbenchShell,
 } from "./workbench-route-mocks"
+import { openWorkbench } from "./workbench-runtime-helpers"
 
 const accessibleProviderStatus: ProviderStatusPublic = {
   cache_age_seconds: 600,
@@ -154,9 +155,20 @@ test("local Workbench opens without credential fields", async ({ page }) => {
   await expect(page.getByLabel("Email")).toHaveCount(0)
   await expect(page.getByLabel("Password")).toHaveCount(0)
   await expect(
+    page.locator('input[type="email"], input[type="password"]'),
+  ).toHaveCount(0)
+  await expect(
     page.evaluate(() => window.localStorage.getItem("access_token")),
   ).resolves.toBeNull()
+})
 
+test("keyboard focus is visible on the Workbench entry page", async ({
+  page,
+}) => {
+  await openWorkbench(page)
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Overview" }),
+  ).toBeVisible()
   await page.keyboard.press("Tab")
   await expectFocusedElementVisible(page)
   await expectNoSeriousA11yViolations(page, "local Workbench entry")
@@ -165,7 +177,7 @@ test("local Workbench opens without credential fields", async ({ page }) => {
 test("local Workbench entry has no credential failure state", async ({
   page,
 }) => {
-  await page.goto("/")
+  await openWorkbench(page)
 
   await expect(page.getByRole("alert")).toHaveCount(0)
   await expect(page.getByRole("button", { name: "Sign in" })).toHaveCount(0)
@@ -181,7 +193,9 @@ test("local shell exposes landmarks and workspace controls", async ({
   await expect(
     page.getByRole("navigation", { name: "Workbench navigation" }),
   ).toBeVisible()
-  await expect(page.getByLabel("Local workspace status")).toBeVisible()
+  await expect(
+    page.getByRole("status", { name: "Local workspace status", exact: true }),
+  ).toBeVisible()
   await expect(
     page
       .getByRole("navigation", { name: "Workbench navigation" })
@@ -377,15 +391,24 @@ test("data source tabs have no serious accessibility violations", async ({
 test("findings busy state has no serious accessibility violations", async ({
   page,
 }) => {
+  const response = holdMockResponse()
   await routeWorkbenchShell(page, {
     findings: [mockFinding],
-    findingsDelayMs: 500,
+    findingsReady: response.ready,
     projects: [mockProject],
   })
 
-  await page.goto("/triage")
+  try {
+    await page.goto("/triage")
+    await expect(
+      page.getByRole("status", { name: "Loading findings" }),
+    ).toBeVisible()
+    await expectNoSeriousA11yViolations(page, "findings busy state")
+  } finally {
+    response.release()
+  }
   await expect(
-    page.getByRole("status", { name: "Loading findings" }),
-  ).toBeVisible()
-  await expectNoSeriousA11yViolations(page, "findings busy state")
+    page.getByRole("button", { name: "Filter by Critical 1", exact: true }),
+  ).toBeEnabled()
+  await expectNoSeriousA11yViolations(page, "loaded findings queue")
 })

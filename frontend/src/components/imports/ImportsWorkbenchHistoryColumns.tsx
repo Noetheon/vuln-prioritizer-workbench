@@ -5,20 +5,22 @@ import {
   SourceMark,
   StatusLozenge,
   type VpwDataTableColumn,
+  VpwFileLabel,
 } from "@/components/vpw"
 import { runStatusLabel } from "@/lib/risk-format"
+import { ImportRunActions } from "./ImportsWorkbenchHistoryActions"
 import {
   formatDateTime,
   formatDisplayType,
   type ImportsWorkbenchProps,
   runCount,
   runFileLabel,
+  runSourceFile,
 } from "./imports-workbench-model"
-import { ImportRunActions } from "./ImportsWorkbenchHistoryActions"
 
 type BuildImportHistoryColumnsArgs = Pick<
   ImportsWorkbenchProps,
-  "onSelectRun" | "selectedRunId" | "selectedRunSummary"
+  "onSelectRun" | "selectedRunId" | "selectedRunSummary" | "supportedFormats"
 > & {
   onOpenDiagnostics: (runId: string) => void
 }
@@ -28,6 +30,7 @@ export function buildImportHistoryColumns({
   onSelectRun,
   selectedRunId,
   selectedRunSummary,
+  supportedFormats,
 }: BuildImportHistoryColumnsArgs): VpwDataTableColumn<AnalysisRunPublic>[] {
   function findingsLabel(run: AnalysisRunPublic) {
     if (selectedRunId === run.id && selectedRunSummary) {
@@ -35,10 +38,10 @@ export function buildImportHistoryColumns({
         selectedRunSummary.finding_count ??
         (selectedRunSummary.created_findings ?? 0) +
           (selectedRunSummary.updated_findings ?? 0)
-      return `${count} finding(s)`
+      return String(count)
     }
     const count = runCount(run, "finding_count")
-    return typeof count === "number" ? `${count} finding(s)` : "Open for counts"
+    return typeof count === "number" ? String(count) : "Open for counts"
   }
 
   function runNumber(
@@ -72,7 +75,7 @@ export function buildImportHistoryColumns({
           >
             {run.id.slice(0, 8)}
           </Button>
-          <span className="vpw-table-subtext">
+          <span className="vpw-table-subtext text-balance">
             {formatDateTime(run.started_at)}
           </span>
         </div>
@@ -81,12 +84,17 @@ export function buildImportHistoryColumns({
     {
       id: "source",
       header: "Source",
+      mobileFullWidth: true,
       cell: (run) => (
         <div className="flex min-w-0 flex-col gap-1">
-          <span className="font-medium text-[var(--vpw-text-primary)]">
-            {runFileLabel(run)}
+          <span className="text-balance font-medium text-[var(--vpw-text-primary)]">
+            <VpwFileLabel text={runFileLabel(run)} />
           </span>
-          <MetaTag label={formatDisplayType(run.input_type)} />
+          {runSourceFile(run) ? (
+            <MetaTag
+              label={formatDisplayType(run.input_type, supportedFormats)}
+            />
+          ) : null}
         </div>
       ),
     },
@@ -125,7 +133,9 @@ export function buildImportHistoryColumns({
           <div className="min-w-0">
             {runNumber(run, "resolved_findings")}
             {reopened > 0 ? (
-              <span className="vpw-table-subtext">{reopened} reopened</span>
+              <span className="vpw-table-subtext text-balance">
+                {reopened} reopened
+              </span>
             ) : null}
           </div>
         )
@@ -139,6 +149,7 @@ export function buildImportHistoryColumns({
     {
       id: "provider",
       header: "Provider",
+      mobileFullWidth: true,
       cell: (run) =>
         run.provider_snapshot_id ? (
           <span data-vpw-visual-mask="true" title={run.provider_snapshot_id}>
@@ -157,10 +168,7 @@ export function buildImportHistoryColumns({
       className: "text-right",
       headerClassName: "text-right",
       cell: (run) => (
-        <ImportRunActions
-          onOpenDiagnostics={onOpenDiagnostics}
-          run={run}
-        />
+        <ImportRunActions onOpenDiagnostics={onOpenDiagnostics} run={run} />
       ),
     },
   ]

@@ -27,7 +27,7 @@ export function VpwKeyValueList({
   return (
     <dl
       className={cn(
-        "grid gap-3 text-sm",
+        "grid min-w-0 grid-cols-1 gap-3 text-sm",
         columns === 2 && "md:grid-cols-2",
         className,
       )}
@@ -35,7 +35,7 @@ export function VpwKeyValueList({
       {items.map((item) => (
         <div
           className={cn(
-            "rounded-[var(--vpw-radius-lg)] border border-[var(--vpw-border-subtle)] bg-[var(--vpw-bg-card)]",
+            "min-w-0 rounded-[var(--vpw-radius-lg)] border border-[var(--vpw-border-subtle)] bg-[var(--vpw-bg-card)]",
             density === "compact" ? "px-3 py-2.5" : "p-4",
           )}
           key={item.label}
@@ -48,13 +48,15 @@ export function VpwKeyValueList({
             )}
           >
             {item.tone ? (
-              <VpwBadge tone={item.tone}>{item.value}</VpwBadge>
+              <VpwBadge overflow="wrap" tone={item.tone}>
+                {item.value}
+              </VpwBadge>
             ) : (
               item.value
             )}
           </dd>
           {item.description ? (
-            <dd className="mt-1 text-sm leading-5 text-[var(--vpw-text-secondary)]">
+            <dd className="mt-1 text-sm leading-5 text-[var(--vpw-text-secondary)] [overflow-wrap:anywhere]">
               {item.description}
             </dd>
           ) : null}

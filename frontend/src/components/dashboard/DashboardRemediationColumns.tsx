@@ -74,10 +74,10 @@ export function buildDashboardRemediationColumns(): readonly VpwDataTableColumn<
       header: "Component / Asset",
       cell: (finding) => (
         <div className="max-w-[180px] min-w-0">
-          <p className="truncate text-sm font-medium">
+          <p className="whitespace-normal [overflow-wrap:anywhere] text-sm font-medium">
             {optionalText(finding.component_name)}
           </p>
-          <p className="truncate text-xs text-muted-foreground">
+          <p className="whitespace-normal [overflow-wrap:anywhere] text-xs text-muted-foreground">
             {findingAssetServiceLabel(finding)}
           </p>
         </div>
@@ -113,7 +113,6 @@ export function buildDashboardRemediationColumns(): readonly VpwDataTableColumn<
         <div className="vpw-table-actions">
           <DetailDrawer
             className="w-[calc(100vw-2rem)] max-w-[460px] sm:w-[460px]"
-            description="Quick view - open full detail for complete context."
             footer={
               <Button asChild className="w-full" size="sm" variant="outline">
                 <Link

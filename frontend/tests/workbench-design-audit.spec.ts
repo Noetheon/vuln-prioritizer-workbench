@@ -21,7 +21,6 @@ const screenshotDiffOptionsByFileName = {
   // and hosted runners while the layout and content remain stable.
   "imports-01.png": { maxDiffPixelRatio: 0.02 },
   "imports-02.png": { maxDiffPixelRatio: 0.02 },
-  "imports-03.png": { maxDiffPixelRatio: 0.02 },
   "imports-run-02.png": { maxDiffPixelRatio: 0.04 },
   // Version bump 1.4.0 -> 1.6.0 changes only the version digit in Settings.
   "settings-01.png": { maxDiffPixelRatio: 0.005 },
@@ -100,9 +99,9 @@ const allAuditRoutes: AuditRoute[] = [
   {
     name: "Imports",
     path: ({ project_id }) => `/imports?projectId=${project_id}`,
-    readyText: /Recent Imports|Quick start/i,
+    readyText: /Recent runs|Quick start/i,
     slug: "imports",
-    stableText: /Recent Imports|Import history/i,
+    stableText: /Recent runs/i,
   },
   {
     name: "New Import",
@@ -146,21 +145,28 @@ const allAuditRoutes: AuditRoute[] = [
     path: ({ project_id }) => `/risk-acceptance?projectId=${project_id}`,
     readyText: /Decision register|Accepted risk control center/i,
     slug: "waivers",
-    stableText: /DEMO-RISK|No accepted-risk lifecycle debt/,
+    stableText: /DEMO-RISK|No decisions require follow-up/,
+  },
+  {
+    name: "Priority Policy",
+    path: ({ project_id }) => `/policy?projectId=${project_id}`,
+    readyText: "Priority rules",
+    slug: "policy",
+    stableText: "Save and re-evaluate",
   },
   {
     name: "Evidence Center",
     path: ({ project_id }) => `/evidence?projectId=${project_id}`,
-    readyText: /Evidence summary|Generated artifacts/i,
+    readyText: "Report scope",
     slug: "reports",
-    stableText: /Generated artifacts|evidence-bundle\.zip/,
+    stableText: "Recommended artifacts",
   },
   {
     name: "Workspace Settings",
     path: ({ project_id }) => `/settings?projectId=${project_id}`,
     readyText: "Workspace state",
     slug: "settings",
-    stableText: "Credentials are never displayed",
+    stableText: "Service workflow-worker",
   },
   {
     name: "Projects",
@@ -440,11 +446,7 @@ function uniqueScrollTargets(metrics: ScrollMetrics) {
     Math.round(metrics.clientHeight * screenshotStepRatio),
   )
   const candidates = [0]
-  for (
-    let target = step;
-    target < metrics.maxScroll;
-    target += step
-  ) {
+  for (let target = step; target < metrics.maxScroll; target += step) {
     candidates.push(target)
   }
   candidates.push(metrics.maxScroll)
@@ -542,8 +544,7 @@ function expectRouteCoverage(
       expect(
         routeEntries.some(
           (entry) =>
-            Math.abs(entry.scrollTop - maxScroll) <=
-            duplicateScrollTolerancePx,
+            Math.abs(entry.scrollTop - maxScroll) <= duplicateScrollTolerancePx,
         ),
         `${route.name} should include the terminal scroll position`,
       ).toBeTruthy()
@@ -564,8 +565,7 @@ function expectNoDuplicateAuditSegments(
       expect(
         seenScrollTops.some(
           (scrollTop) =>
-            Math.abs(scrollTop - entry.scrollTop) <=
-            duplicateScrollTolerancePx,
+            Math.abs(scrollTop - entry.scrollTop) <= duplicateScrollTolerancePx,
         ),
         `${entry.route} has a duplicate scroll segment at ${entry.scrollTop}px`,
       ).toBe(false)

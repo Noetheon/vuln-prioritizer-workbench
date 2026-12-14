@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import os
+import re
 from collections.abc import MutableMapping
 from importlib import resources
 from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, Request
+from starlette.exceptions import HTTPException
 from starlette.responses import FileResponse, Response
 from starlette.staticfiles import StaticFiles
 
@@ -18,9 +21,26 @@ SPA_ROUTES_SHADOWED_BY_MOUNTS = frozenset({"/assets", "/assets/"})
 class ImmutableAssetFiles(StaticFiles):
     """StaticFiles variant with immutable caching for hashed Vite assets."""
 
+    def __init__(self, *, directory: Path) -> None:
+        super().__init__(directory=directory)
+        # Optional deployment grace period for tabs still running the preceding bundle.
+        previous = os.environ.get("VPW_PREVIOUS_ASSETS")
+        self.previous = (
+            StaticFiles(directory=previous) if previous and Path(previous).is_dir() else None
+        )
+
     async def get_response(self, path: str, scope: MutableMapping[str, Any]) -> Response:
         """Add long-lived caching to a successfully resolved hashed asset."""
-        response = await super().get_response(path, scope)
+        try:
+            response = await super().get_response(path, scope)
+        except HTTPException as error:
+            if (
+                error.status_code != 404
+                or self.previous is None
+                or not re.fullmatch(r"[a-zA-Z0-9._-]+-[a-zA-Z0-9_-]{8}\.(?:js|css|woff2)", path)
+            ):
+                raise
+            response = await self.previous.get_response(path, scope)
         if response.status_code == 200:
             response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
         return response

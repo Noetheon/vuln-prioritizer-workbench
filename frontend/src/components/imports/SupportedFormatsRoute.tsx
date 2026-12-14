@@ -1,6 +1,6 @@
 import { Link } from "@/lib/router"
 import { Upload } from "lucide-react"
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import {
   VpwDataTable,
@@ -9,6 +9,7 @@ import {
   VpwSelectionCard,
 } from "@/components/vpw"
 import {
+  contextSupportLabel,
   supportedImportCategories,
   type SupportedFormat,
 } from "@/lib/import-format-metadata"
@@ -30,6 +31,7 @@ export function SupportedFormatsRoute({
 }: ImportsWorkbenchProps) {
   const [query, setQuery] = useState("")
   const [category, setCategory] = useState<CategoryFilter>("all")
+  const detail = useRef<HTMLDivElement>(null)
   const [selectedInputType, setSelectedInputType] = useState(
     supportedFormats[0]?.inputType ?? "",
   )
@@ -55,6 +57,14 @@ export function SupportedFormatsRoute({
     setSelectedInputType(filteredFormats[0].inputType)
   }, [filteredFormats, selectedInputType])
 
+  function showFormat(inputType: SupportedFormat["inputType"]) {
+    setSelectedInputType(inputType)
+    requestAnimationFrame(() => {
+      detail.current?.focus({ preventScroll: true })
+      detail.current?.scrollIntoView({ block: "nearest" })
+    })
+  }
+
   const projectSearch = selectedProjectRouteSearch(selectedProjectId)
   const newImportSearch = selectedFormat
     ? importFormatUrlSearch(
@@ -63,7 +73,7 @@ export function SupportedFormatsRoute({
       )
     : projectSearch
   const columns = buildSupportedFormatColumns({
-    onSelectInputType: setSelectedInputType,
+    onSelectInputType: showFormat,
     selectedInputType,
   })
 
@@ -90,7 +100,7 @@ export function SupportedFormatsRoute({
         )}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid gap-4 min-[1750px]:grid-cols-[minmax(0,1fr)_380px]">
         <VpwPanel className="flex min-w-0 flex-col gap-4">
           <SupportedFormatsFilters
             categories={categories}
@@ -103,12 +113,12 @@ export function SupportedFormatsRoute({
             <>
               <SupportedFormatsMobileList
                 formats={filteredFormats}
-                onSelectInputType={setSelectedInputType}
+                onSelectInputType={showFormat}
                 selectedInputType={selectedInputType}
               />
               <VpwDataTable
                 caption="Supported import formats"
-                className="hidden md:block"
+                className="hidden min-[62.5rem]:block"
                 columns={columns}
                 data={filteredFormats}
                 density="compact"
@@ -118,7 +128,8 @@ export function SupportedFormatsRoute({
                     : undefined
                 }
                 getRowKey={(format) => format.inputType}
-                minWidth="900px"
+                minWidth="870px"
+                mobileCards={false}
               />
             </>
           ) : (
@@ -141,10 +152,12 @@ export function SupportedFormatsRoute({
           )}
         </VpwPanel>
         {selectedFormat ? (
-          <SupportedFormatDetailPanel
-            format={selectedFormat}
-            projectId={selectedProjectId}
-          />
+          <div ref={detail} tabIndex={-1} className="min-w-0 rounded-lg">
+            <SupportedFormatDetailPanel
+              format={selectedFormat}
+              projectId={selectedProjectId}
+            />
+          </div>
         ) : null}
       </div>
     </div>
@@ -163,7 +176,7 @@ function SupportedFormatsMobileList({
   return (
     <section
       aria-label="Supported import formats mobile list"
-      className="grid gap-2 md:hidden"
+      className="grid gap-2 sm:grid-cols-2 min-[62.5rem]:hidden"
     >
       {formats.map((format) => (
         <VpwSelectionCard
@@ -182,7 +195,7 @@ function SupportedFormatsMobileList({
           <span className="grid gap-1">
             <span>{format.bestFor}</span>
             <span className="text-xs text-[var(--vpw-text-muted)]">
-              {format.contextSupport.replaceAll("-", " ")}
+              {contextSupportLabel(format.contextSupport)}
             </span>
           </span>
         </VpwSelectionCard>

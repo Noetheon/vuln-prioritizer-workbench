@@ -28,6 +28,9 @@ export function ProjectSwitcher() {
       <SelectTrigger
         aria-label="Project"
         className="h-9 w-full min-w-0 bg-[var(--vpw-bg-card)] sm:w-64"
+        title={
+          projects.find((project) => project.id === selectedProjectId)?.name
+        }
       >
         <FolderKanban
           aria-hidden="true"

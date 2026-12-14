@@ -18,12 +18,9 @@ type WorkbenchShellProps = {
 
 function WorkbenchShellFrame({ children, routePath }: WorkbenchShellProps) {
   const location = useLocation()
-  const {
-    providerStatus,
-    status,
-    statusError,
-  } = useWorkbenchContext()
-  const activeRoutePath = routePath ?? workbenchPathFromPathname(location.pathname)
+  const { providerStatus, status, statusError } = useWorkbenchContext()
+  const activeRoutePath =
+    routePath ?? workbenchPathFromPathname(location.pathname)
   const routeDetail = routeDetailFromPathname(
     location.pathname,
     activeRoutePath,
@@ -39,7 +36,6 @@ function WorkbenchShellFrame({ children, routePath }: WorkbenchShellProps) {
   return (
     <ProductAppShell
       activePath={activeRoutePath}
-      description={routeDetail.description}
       eyebrow={routeDetail.eyebrow}
       headerActions={<ProjectSwitcher />}
       hideStatusStrip
@@ -53,9 +49,7 @@ function WorkbenchShellFrame({ children, routePath }: WorkbenchShellProps) {
         key={location.pathname}
         resetKey={`${location.pathname}${location.searchStr}`}
       >
-        <Suspense fallback={routeFallback}>
-          {children}
-        </Suspense>
+        <Suspense fallback={routeFallback}>{children}</Suspense>
       </RouteErrorBoundary>
     </ProductAppShell>
   )
@@ -64,7 +58,9 @@ function WorkbenchShellFrame({ children, routePath }: WorkbenchShellProps) {
 export function WorkbenchShell({ children, routePath }: WorkbenchShellProps) {
   return (
     <WorkbenchProvider>
-      <WorkbenchShellFrame routePath={routePath}>{children}</WorkbenchShellFrame>
+      <WorkbenchShellFrame routePath={routePath}>
+        {children}
+      </WorkbenchShellFrame>
     </WorkbenchProvider>
   )
 }

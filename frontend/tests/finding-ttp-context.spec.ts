@@ -76,7 +76,15 @@ test("workbench finding detail renders ATT&CK tab", async ({ page }) => {
   ).toBeVisible()
   await page.getByRole("tab", { name: "ATT&CK" }).click()
   const ttpPanel = page.getByRole("tabpanel", { name: "ATT&CK" })
-  await expect(ttpPanel).toContainText("Defensive context")
+  await expect(ttpPanel.getByRole("status")).toHaveCount(1)
+  await expect(ttpPanel.getByRole("status")).toContainText(
+    "No approved ATT&CK mapping",
+  )
+  const limits = ttpPanel.getByText("Defensive context and limitations")
+  await expect(limits).toBeVisible()
+  await expect(ttpPanel.getByText(/No exploit steps/)).toBeHidden()
+  await limits.press("Enter")
+  await expect(ttpPanel.getByText(/No exploit steps/)).toBeVisible()
   await expect(ttpPanel).toContainText(
     "No approved ATT&CK mapping is stored for this finding.",
   )
@@ -89,6 +97,7 @@ test("workbench finding detail renders ATT&CK tab", async ({ page }) => {
   await expect(ttpPanel).not.toContainText(
     /generate PoC|run PoC|autopatch|start active probing|exploit payload/i,
   )
+  await limits.press("Enter")
   await page.screenshot({
     fullPage: true,
     path: evidenceScreenshotPath("vpw-058-ttp-context-tab.png"),

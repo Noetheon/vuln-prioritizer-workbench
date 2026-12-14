@@ -325,8 +325,17 @@ export function providerDataQualityNotes(
 export function workspaceHealthLabel(
   status: WorkbenchStatus | null,
   statusError: string,
+  providerStatus: ProviderStatusPublic | null = null,
 ) {
   if (status?.status === "ready") {
+    switch (providerDataState(providerStatus)) {
+      case "stale":
+        return "Provider data stale"
+      case "degraded":
+        return "Provider data degraded"
+      case "not_loaded":
+        return "Provider data not loaded"
+    }
     return "Data services healthy"
   }
   return statusError || "Data services unavailable"

@@ -1,18 +1,27 @@
-import { Link } from "@/lib/router"
-import { FileSearch, ListChecks } from "lucide-react"
+import {
+  Activity,
+  CircleCheck,
+  FileSearch,
+  FileX2,
+  ListChecks,
+  ListPlus,
+  RefreshCw,
+} from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
-  VpwCommandPanel,
-  VpwEmptyState,
   MetricStrip,
   type MetricStripMetric,
+  VpwCommandPanel,
+  VpwEmptyState,
+  VpwFileLabel,
   VpwPanel,
   VpwSection,
   VpwSkeletonStack,
   VpwStatusBanner,
 } from "@/components/vpw"
 import { runStatusLabel } from "@/lib/risk-format"
+import { Link } from "@/lib/router"
 import { selectedProjectRouteSearch } from "@/workbench/selected-project-search"
 import {
   DiagnosticsTab,
@@ -21,14 +30,14 @@ import {
   MetadataTab,
   OverviewTab,
 } from "./ImportRunDetailTabs"
+import { ImportSbomAssessment } from "./ImportSbomAssessment"
 import {
   formatDateTime,
   formatDisplayType,
+  type ImportsWorkbenchProps,
   runFileLabel,
   runTone,
-  type ImportsWorkbenchProps,
 } from "./imports-workbench-model"
-import { ImportSbomAssessment } from "./ImportSbomAssessment"
 
 type ImportRunDetailRouteProps = ImportsWorkbenchProps & {
   onOpenDiagnostics: (runId: string) => void
@@ -41,6 +50,7 @@ export function ImportRunDetailRoute({
   selectedRun,
   selectedRunId,
   selectedRunSummary,
+  supportedFormats,
   projectRuns,
   selectedProject,
   onSbomRescan,
@@ -73,10 +83,7 @@ export function ImportRunDetailRoute({
   if (!selectedRun || !selectedRunSummary) {
     return (
       <div className="imports-page-shell w-full min-w-0">
-        <VpwEmptyState
-          description="The selected import run could not be loaded."
-          title="Import run not found"
-        />
+        <VpwEmptyState title="Import run not found" />
       </div>
     )
   }
@@ -84,26 +91,35 @@ export function ImportRunDetailRoute({
   const projectSearch = selectedProjectRouteSearch(
     selectedRunSummary.project_id,
   )
+  const sourceDetails = {
+    inputTypeLabel: formatDisplayType(
+      selectedRunSummary.input_type,
+      supportedFormats,
+    ),
+    run: selectedRun,
+    summary: selectedRunSummary,
+  }
   const reviewFindingsPrimary =
     (selectedRunSummary.finding_count ?? 0) > 0 ||
     (selectedRunSummary.created_findings ?? 0) > 0 ||
     (selectedRunSummary.updated_findings ?? 0) > 0
   const metrics: MetricStripMetric[] = [
     {
+      icon: <Activity aria-hidden="true" />,
       label: "Status",
       tone: runTone(selectedRunSummary.status),
       value: runStatusLabel(selectedRunSummary.status),
     },
     {
+      icon: <ListPlus aria-hidden="true" />,
       label: "Created findings",
-      tone:
-        (selectedRunSummary.created_findings ?? 0) > 0 ? "success" : "info",
+      tone: (selectedRunSummary.created_findings ?? 0) > 0 ? "success" : "info",
       value: selectedRunSummary.created_findings ?? 0,
     },
     {
+      icon: <RefreshCw aria-hidden="true" />,
       label: "Updated findings",
-      tone:
-        (selectedRunSummary.updated_findings ?? 0) > 0 ? "info" : "support",
+      tone: (selectedRunSummary.updated_findings ?? 0) > 0 ? "info" : "support",
       value: selectedRunSummary.updated_findings ?? 0,
     },
     {
@@ -111,15 +127,16 @@ export function ImportRunDetailRoute({
         (selectedRunSummary.reopened_findings ?? 0) > 0
           ? `${selectedRunSummary.reopened_findings} reopened`
           : undefined,
+      icon: <CircleCheck aria-hidden="true" />,
       label: "Resolved findings",
       tone:
         (selectedRunSummary.resolved_findings ?? 0) > 0 ? "success" : "support",
       value: selectedRunSummary.resolved_findings ?? 0,
     },
     {
+      icon: <FileX2 aria-hidden="true" />,
       label: "Ignored lines",
-      tone:
-        (selectedRunSummary.ignored_lines ?? 0) > 0 ? "warning" : "success",
+      tone: (selectedRunSummary.ignored_lines ?? 0) > 0 ? "warning" : "success",
       value: selectedRunSummary.ignored_lines ?? 0,
     },
   ]
@@ -128,6 +145,7 @@ export function ImportRunDetailRoute({
     <div className="imports-page-shell vpw-page-stack w-full min-w-0">
       <VpwSection>
         <VpwCommandPanel
+          variant="summary"
           actions={
             <div className="flex flex-wrap justify-end gap-2">
               <Button
@@ -144,14 +162,19 @@ export function ImportRunDetailRoute({
               >
                 <Link search={projectSearch} to="/triage">
                   <ListChecks aria-hidden="true" data-icon="inline-start" />
-                  Review findings
+                  Open Triage
                 </Link>
               </Button>
             </div>
           }
-          description={`${formatDisplayType(selectedRunSummary.input_type)} - ${runFileLabel(selectedRunSummary)} - ${formatDateTime(selectedRunSummary.started_at)}`}
-          eyebrow="Import run"
-          title="Run evidence context"
+          title={
+            <>
+              <VpwFileLabel text={runFileLabel(selectedRunSummary)} />{" "}
+              <span className="inline-block max-w-full">
+                · {formatDateTime(selectedRunSummary.started_at)}
+              </span>
+            </>
+          }
         >
           <MetricStrip metrics={metrics} minCardWidth="10rem" />
         </VpwCommandPanel>
@@ -169,10 +192,7 @@ export function ImportRunDetailRoute({
       />
 
       <Tabs defaultValue="overview">
-        <TabsList
-          aria-label="Import run detail tabs"
-          className="flex flex-wrap justify-start"
-        >
+        <TabsList aria-label="Import run detail tabs">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="findings">Review findings</TabsTrigger>
           <TabsTrigger value="diagnostics">Diagnostics</TabsTrigger>
@@ -180,20 +200,16 @@ export function ImportRunDetailRoute({
           <TabsTrigger value="metadata">Metadata</TabsTrigger>
         </TabsList>
         <TabsContent value="overview">
-          <OverviewTab
-            projectName={selectedProject?.name}
-            run={selectedRun}
-            summary={selectedRunSummary}
-          />
+          <OverviewTab {...sourceDetails} projectName={selectedProject?.name} />
         </TabsContent>
         <TabsContent value="findings">
           <FindingsTab projectRuns={projectRuns} summary={selectedRunSummary} />
         </TabsContent>
         <TabsContent value="diagnostics">
-          <DiagnosticsTab run={selectedRun} summary={selectedRunSummary} />
+          <DiagnosticsTab {...sourceDetails} />
         </TabsContent>
         <TabsContent value="evidence">
-          <EvidenceTab run={selectedRun} summary={selectedRunSummary} />
+          <EvidenceTab {...sourceDetails} />
         </TabsContent>
         <TabsContent value="metadata">
           <MetadataTab run={selectedRun} summary={selectedRunSummary} />

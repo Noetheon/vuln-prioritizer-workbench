@@ -151,7 +151,12 @@ test("builds run activity trends from the latest limited runs", () => {
       ["completed", "completed", 2],
     ],
   )
-  assert.notEqual(data[0].label, "Run 1")
+  assert.match(data[0].label, /^Jan \d+$/u)
+})
+
+test("keeps an invalid run date out of the chart label", () => {
+  const data = runActivityTrendData([runFixture({ started_at: "unknown" })])
+  assert.equal(data[0].label, "Run 1")
 })
 
 test("uses pending fallback labels for runs without start timestamps", () => {

@@ -1,7 +1,4 @@
-import {
-  VpwBadge,
-  VpwSectionHeader,
-} from "@/components/vpw"
+import { VpwBadge, VpwSectionHeader } from "@/components/vpw"
 import {
   acceptedFileInputValue,
   type ParserPreview,
@@ -45,22 +42,14 @@ export function UploadFileStep({
 
   return (
     <section className="flex flex-col gap-4">
-      <VpwSectionHeader
-        description="Attach evidence for the selected import format before continuing."
-        title="Upload file"
-      />
+      <VpwSectionHeader title="Upload file" />
       <div className="rounded-[var(--vpw-radius-lg)] border border-[var(--vpw-border-default)] bg-[var(--vpw-bg-card)] p-3">
-        <div className="mb-3">
-          <p className="text-base font-semibold text-[var(--vpw-text-primary)]">
-            A. Evidence file
-          </p>
-          <p className="mt-1 text-sm text-[var(--vpw-text-secondary)]">
-            <span className="font-medium text-[var(--vpw-text-primary)]">
+        <p className="mb-3 text-sm text-[var(--vpw-text-secondary)]">
+          <strong className="text-[var(--vpw-text-primary)]">
             {format?.label ?? "Input type not selected"}
-          </span>
-            {format ? ` - ${uploadRequirement}` : ""}
-          </p>
-        </div>
+          </strong>
+          {format ? ` · ${uploadRequirement}` : ""}
+        </p>
         <FileUploadField
           accept={acceptedFileInputValue(format)}
           description={undefined}
@@ -85,27 +74,27 @@ export function UploadFileStep({
         onSbomScannerChange={onSbomScannerChange}
         onSbomTargetRefChange={onSbomTargetRefChange}
       />
-      <div className="rounded-[var(--vpw-radius-lg)] border border-[var(--vpw-border-default)] bg-[var(--vpw-bg-card)] p-3">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="text-base font-semibold text-[var(--vpw-text-primary)]">
-              B. File check
-            </p>
-            <p className="mt-1 text-sm text-[var(--vpw-text-secondary)]">
-              Shallow validation runs locally before the import starts.
-            </p>
+      {importWizard.file ? (
+        <div className="rounded-[var(--vpw-radius-lg)] border border-[var(--vpw-border-default)] bg-[var(--vpw-bg-card)] p-3">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <h3 className="text-base font-semibold text-[var(--vpw-text-primary)]">
+              File check
+            </h3>
+            {parserPreview.state === "passed" ||
+            parserPreview.state === "warning" ? (
+              <VpwBadge
+                tone={parserPreview.state === "warning" ? "warning" : "success"}
+              >
+                {parserPreview.state === "warning" ? "Warning" : "Passed"}
+              </VpwBadge>
+            ) : null}
           </div>
-          {parserPreview.state === "passed" || parserPreview.state === "warning" ? (
-            <VpwBadge tone={parserPreview.state === "warning" ? "warning" : "success"}>
-              {parserPreview.state === "warning" ? "Warning" : "Passed"}
-            </VpwBadge>
-          ) : null}
+          <ParserPreviewPanel
+            parserPreview={parserPreview}
+            supportedFormats={supportedFormats}
+          />
         </div>
-        <ParserPreviewPanel
-          parserPreview={parserPreview}
-          supportedFormats={supportedFormats}
-        />
-      </div>
+      ) : null}
     </section>
   )
 }

@@ -20,7 +20,6 @@ export function WaiversWorkbenchCreateGuidance({
     <VpwPanel className="flex flex-col gap-5 p-5">
       <VpwSectionHeader
         description="Accepted risk remains visible in prioritization and evidence."
-        eyebrow="Safety rules"
         title="Governance guidance"
       />
       <VpwStatusBanner

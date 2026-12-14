@@ -20,6 +20,7 @@ export type VpwDataTableColumn<TData> = {
   ariaSort?: "ascending" | "descending" | "none"
   className?: string
   headerClassName?: string
+  mobileFullWidth?: boolean
   sort?: VpwDataTableSort
   width?: string
 }
@@ -45,7 +46,7 @@ export type VpwDataTableProps<TData> = {
   emptyState?: ReactNode
   getRowClassName?: (row: TData, index: number) => string | undefined
   minWidth?: string
-  mobileCards?: boolean
+  mobileCards?: boolean | "paired"
   rowClassName?: string
   tableClassName?: string
   variant?: VpwDataTableVariant
@@ -122,7 +123,10 @@ export function VpwDataTable<TData>({
               {columns.map((column) => (
                 <TableHead
                   aria-sort={column.ariaSort}
-                  className={cn("vpw-table-header-cell", column.headerClassName)}
+                  className={cn(
+                    "vpw-table-header-cell",
+                    column.headerClassName,
+                  )}
                   key={column.id}
                   scope="col"
                 >
@@ -174,6 +178,7 @@ export function VpwDataTable<TData>({
           columns={columns}
           data={data}
           getRowKey={getRowKey}
+          paired={mobileCards === "paired"}
         />
       ) : null}
     </>

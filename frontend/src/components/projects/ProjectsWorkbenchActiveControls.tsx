@@ -1,45 +1,10 @@
-import { Link } from "@/lib/router"
-import { Archive, FileCheck2, FileInput, Pencil } from "lucide-react"
+import { Trash2 } from "lucide-react"
 import type { ProjectPublic } from "@/api-client"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { VpwField, VpwToolbarGroup } from "@/components/vpw"
-import { selectedProjectRouteSearch } from "@/workbench/selected-project-search"
 import type { ProjectsWorkbenchProps } from "./projects-workbench-model"
-
-export function ActiveProjectActions({
-  onStartEditProject,
-  selectedProject,
-}: Pick<ProjectsWorkbenchProps, "onStartEditProject" | "selectedProject">) {
-  if (!selectedProject) return null
-  const projectSearch = selectedProjectRouteSearch(selectedProject.id)
-
-  return (
-    <VpwToolbarGroup>
-      <Button
-        onClick={() => onStartEditProject(selectedProject)}
-        type="button"
-        variant="outline"
-      >
-        <Pencil aria-hidden="true" />
-        Edit
-      </Button>
-      <Button asChild variant="outline">
-        <Link search={projectSearch} to="/imports">
-          <FileInput aria-hidden="true" />
-          Import findings
-        </Link>
-      </Button>
-      <Button asChild>
-        <Link search={projectSearch} to="/evidence">
-          <FileCheck2 aria-hidden="true" />
-          Generate evidence
-        </Link>
-      </Button>
-    </VpwToolbarGroup>
-  )
-}
 
 export function ActiveProjectEditForm({
   editProjectForm,
@@ -120,14 +85,11 @@ export function ActiveProjectDeletePanel({
             checked={deleteConfirmed}
             className="mt-1 size-4 min-w-4 shrink-0 p-0 accent-[var(--vpw-blue)] shadow-none"
             id="project-delete-confirmed"
-            onChange={(event) =>
-              onDeleteConfirmedChange(event.target.checked)
-            }
+            onChange={(event) => onDeleteConfirmedChange(event.target.checked)}
             type="checkbox"
           />
-          <span>
-            Confirm deletion for this project. Delete is available because the
-            existing route already supports it.
+          <span className="[overflow-wrap:anywhere]">
+            Confirm deletion for this project ({selectedProject.name}).
           </span>
         </label>
         <Button
@@ -137,7 +99,7 @@ export function ActiveProjectDeletePanel({
           type="button"
           variant="destructive"
         >
-          <Archive aria-hidden="true" />
+          <Trash2 aria-hidden="true" />
           Delete project
         </Button>
       </div>

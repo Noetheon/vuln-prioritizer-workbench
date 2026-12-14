@@ -1,7 +1,9 @@
+import type { LucideIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
 export type VpwSegmentOption = {
+  icon?: LucideIcon
   label: string
   value: string
 }
@@ -33,7 +35,7 @@ export function VpwSegmentedControl({
         <Button
           aria-pressed={option.value === value}
           className={cn(
-            "h-8 rounded-[var(--vpw-radius-sm)] px-3 text-sm font-medium text-[var(--vpw-text-secondary)] transition-colors",
+            "h-8 rounded-[var(--vpw-radius-sm)] px-3 text-sm font-medium text-[var(--vpw-text-secondary)]",
             option.value === value &&
               "bg-[var(--vpw-bg-card)] text-[var(--vpw-text-primary)]",
           )}
@@ -43,6 +45,7 @@ export function VpwSegmentedControl({
           type="button"
           variant="ghost"
         >
+          {option.icon && <option.icon aria-hidden="true" />}
           {option.label}
         </Button>
       ))}

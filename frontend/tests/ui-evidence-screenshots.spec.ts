@@ -420,9 +420,7 @@ const workbenchRoutes: readonly EvidenceRoute[] = [
   {
     assertReady: async (page) => {
       await expect(
-        page
-          .getByRole("heading", { level: 1, name: "Overview" })
-          .first(),
+        page.getByRole("heading", { level: 1, name: "Overview" }).first(),
       ).toBeVisible({ timeout: 15_000 })
       await expect(
         page.getByRole("region", { name: "Risk Operations dashboard" }),
@@ -463,7 +461,7 @@ const workbenchRoutes: readonly EvidenceRoute[] = [
       await expect(
         page.getByRole("region", { name: "Findings filters" }),
       ).toBeVisible({ timeout: 15_000 })
-      if ((page.viewportSize()?.width ?? desktopViewport.width) < 640) {
+      if ((page.viewportSize()?.width ?? desktopViewport.width) < 1000) {
         await expect(
           page.getByRole("region", { name: "Findings remediation cards" }),
         ).toContainText(mockFinding.cve_id)
@@ -483,11 +481,18 @@ const workbenchRoutes: readonly EvidenceRoute[] = [
         page.getByRole("heading", { name: new RegExp(mockFinding.cve_id) }),
       ).toBeVisible({ timeout: 15_000 })
       await expect(
-        page.getByText("Triage decision"),
+        page.locator(".vpw-summary").getByText("Risk score", { exact: true }),
       ).toBeVisible()
+      const rationale = page
+        .locator("details")
+        .filter({ hasText: "Full recorded rationale" })
+        .first()
+      const disclosure = rationale.locator("summary")
+      await disclosure.click()
       await expect(
-        page.getByText(mockFinding.rationale, { exact: true }).first(),
+        rationale.getByText(mockFinding.rationale, { exact: true }),
       ).toBeVisible()
+      await disclosure.click()
       await expect(
         page.getByRole("region", { name: "Finding priority decision" }),
       ).toBeVisible()
@@ -498,7 +503,7 @@ const workbenchRoutes: readonly EvidenceRoute[] = [
   {
     assertReady: async (page) => {
       await expect(
-        page.getByRole("heading", { level: 2, name: "Evidence run context" }),
+        page.getByRole("heading", { level: 2, name: "Report scope" }),
       ).toBeVisible({ timeout: 15_000 })
       await expect(
         page.getByRole("tab", { name: "Artifacts" }),
@@ -515,7 +520,7 @@ const workbenchRoutes: readonly EvidenceRoute[] = [
       await expect(
         page.getByRole("heading", {
           level: 2,
-          name: "Asset context",
+          name: "Asset register",
         }),
       ).toBeVisible({ timeout: 15_000 })
       const assetsInventory = page.locator(
@@ -535,7 +540,7 @@ const workbenchRoutes: readonly EvidenceRoute[] = [
         page.getByRole("heading", {
           exact: true,
           level: 2,
-          name: "Accepted risk control center",
+          name: /active decision/,
         }),
       ).toBeVisible({ timeout: 15_000 })
       const waiverRegister = page.locator(
@@ -563,7 +568,7 @@ const workbenchRoutes: readonly EvidenceRoute[] = [
       await expect(
         page.getByRole("heading", {
           level: 2,
-          name: "Workspace settings console",
+          name: "Connection status",
         }),
       ).toBeVisible({ timeout: 15_000 })
       await expect(page.getByRole("tab", { name: "Overview" })).toBeVisible()
@@ -573,7 +578,9 @@ const workbenchRoutes: readonly EvidenceRoute[] = [
       await expect(
         page.getByRole("heading", { name: "Account " + "and session" }),
       ).toHaveCount(0)
-      await expect(page.getByRole("tab", { name: "API " + "Tokens" })).toHaveCount(0)
+      await expect(
+        page.getByRole("tab", { name: "API " + "Tokens" }),
+      ).toHaveCount(0)
       await expect(
         page.getByRole("tab", { name: "Runtime & Providers" }),
       ).toBeVisible()
@@ -948,7 +955,9 @@ async function routeEvidenceScreenshotApi(page: Page) {
   )
 }
 
-test("evidence: Workbench entry light and dark screenshots", async ({ page }) => {
+test("evidence: Workbench entry light and dark screenshots", async ({
+  page,
+}) => {
   test.setTimeout(60_000)
   await routeEntryScreenshotApi(page)
 

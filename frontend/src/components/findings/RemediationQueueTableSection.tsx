@@ -163,10 +163,6 @@ export function RemediationQueueTableSection({
         }
         aria-label="Findings remediation queue"
         className="findings-queue-panel"
-        description={`${totalCount} prioritized finding${
-          totalCount === 1 ? "" : "s"
-        } for ${displayProject?.name ?? "the selected project"}.`}
-        eyebrow="Triage focus"
         title="Prioritized findings"
       >
         <FindingsDataTable

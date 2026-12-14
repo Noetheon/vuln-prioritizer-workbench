@@ -48,8 +48,14 @@ test("workflow model formats durable workflow state", () => {
     workflowProgressLabel({ status: "running", progress_total: null } as never),
     "running",
   )
-  assert.equal(workflowSummaryLabel(runningWorkflow), "running · parse upload · 2/6")
-  assert.equal(workflowSummaryLabel(null), "Workflow not recorded")
+  assert.equal(workflowSummaryLabel(runningWorkflow), "Running · parse upload · 2/6")
+  assert.equal(workflowSummaryLabel(succeededWorkflow), "Succeeded · 6/6")
+  assert.equal(workflowSummaryLabel({ status: "pending" } as never), "Pending")
+  assert.equal(
+    workflowSummaryLabel({ status: "completed_with_errors", current_stage: "completed-with-errors" } as never),
+    "Completed with errors",
+  )
+  assert.equal(workflowSummaryLabel(null), "Not recorded")
 })
 
 test("workflow stream builds websocket URLs from the configured API base", () => {

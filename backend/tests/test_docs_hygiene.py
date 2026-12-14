@@ -50,6 +50,7 @@ IMPORT_FORMAT_DOC_EXAMPLES = {
         Path("docs/trivy-json-import.md"),
         Path("docs/examples/trivy-demo.json"),
     ),
+    "osv-json": (Path("docs/osv-json-import.md"), Path("docs/examples/osv-demo.json")),
     "grype-json": (
         Path("docs/grype-json-import.md"),
         Path("docs/examples/grype-demo.json"),

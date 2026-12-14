@@ -38,16 +38,9 @@ export function SettingsWorkbench(props: SettingsWorkbenchProps) {
         value={props.activeSettingsTab}
       >
         <div className="flex min-w-0">
-          <TabsList
-            aria-label="Settings sections"
-            className="h-auto max-w-full flex-wrap justify-start gap-2 rounded-[var(--vpw-radius-lg)] border border-[var(--vpw-border-default)] bg-[var(--vpw-bg-panel)] p-1"
-          >
+          <TabsList aria-label="Settings sections">
             {settingsTabOptions.map((option) => (
-              <TabsTrigger
-                className="min-w-0 px-3 py-1.5 text-sm"
-                key={option.value}
-                value={option.value}
-              >
+              <TabsTrigger key={option.value} value={option.value}>
                 {option.label}
               </TabsTrigger>
             ))}

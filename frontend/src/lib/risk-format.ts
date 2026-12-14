@@ -18,9 +18,7 @@ export function findingPriorityLabel(
 export function findingPriorityTone(
   priority: FindingPriority | null | undefined,
 ): FindingPriorityTone {
-  return priority === "critical" || priority === "high"
-    ? priority
-    : "standard"
+  return priority === "critical" || priority === "high" ? priority : "standard"
 }
 
 export function findingStatusLabel(status: FindingStatus | null | undefined) {
@@ -44,8 +42,10 @@ export function formatKev(value: boolean | null | undefined) {
   return value ? "Yes" : "No"
 }
 
-export function runStatusLabel(status: AnalysisRunPublic["status"] | null | undefined) {
-  return status ? status.replaceAll("_", " ") : "pending"
+export function runStatusLabel(
+  status: AnalysisRunPublic["status"] | null | undefined,
+) {
+  return formatLabel(status ?? "pending")
 }
 
 export function runStatusTone(

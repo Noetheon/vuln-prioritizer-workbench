@@ -51,30 +51,46 @@ Workbench coverage.
 
 ## Workbench Pages
 
-The menu follows the work, from setup to reporting. Each page's address uses
-its menu name.
+The sidebar groups project work, governance, and system settings.
 
 | Menu | Address | What it is for |
 | --- | --- | --- |
-| Overview | `/` | Open risk, setup checklist, and the next remediation work. |
+| Overview | `/` | Review open risk and plan remediation. |
+| Triage | `/triage` | Prioritize findings and open details at `/findings/<id>`. |
+| Assets | `/assets` | Maintain owners, services, exposure, and criticality. |
+| Imports | `/imports` | Import scanner reports, SBOMs, or CVE lists and compare runs. |
 | Projects | `/projects` | Create, rename, or delete projects. |
-| Imports | `/imports` | Import scanner reports, SBOMs, and CVE lists; review each run. |
-| Assets | `/assets` | Owners, services, exposure, and criticality that shape scores. |
-| Triage | `/triage` | The queue of findings; a finding opens at `/findings/<id>`. |
 | Risk Acceptance | `/risk-acceptance` | Time-bound risk acceptances (waivers) and their reviews. |
 | Priority Policy | `/policy` | The project's priority thresholds and SLA targets. |
 | Evidence Center | `/evidence` | Reports and verifiable evidence bundles. |
 | Data Sources | `/data-sources` | Freshness of NVD, EPSS, and KEV data. |
 | Workspace Settings | `/settings` | Runtime, diagnostics, and configuration. |
 
-Choose the project in the page header; every page then shows that project.
+Choose the active project in the page header.
 Switching keeps your Triage filters but starts the list at its first page,
 and from a finding or an import run it returns to Triage or Imports.
+
+On pages with a summary, choose **Full** for metric tiles or **Compact**
+for a shorter row of the same metrics. The choice applies across projects in
+this browser. It leaves filters, selection, and project data unchanged.
+Dates in the Workbench use English month names. Times follow the browser's
+time zone.
 
 Bookmarks from earlier versions keep working: `/findings`, `/reports`,
 `/waivers`, and `/providers` redirect to the pages above. The API keeps its
 own resource names (`/api/v1/.../findings`, `/reports`, `/waivers`,
 `/providers`).
+
+## Import and compare reports
+
+1. Open **Imports** and choose **New import**. Select the format that matches
+   your file. For example, an existing [OSV-Scanner JSON report](osv-json-import.md)
+   uses `osv-json`.
+2. Open a completed run and select **Review findings**. If the project has
+   another comparable run, select it under **Baseline run**.
+3. In **Run comparison**, select **All changes** or a category such as
+   **Escalated**. When changes match, choose **CSV** or **JSON** to download
+   every matching row, including those outside the preview.
 
 ## Local Workbench Demo
 
@@ -129,7 +145,7 @@ DOCKER_DEMO_BACKEND_PORT=18081 DOCKER_DEMO_FRONTEND_PORT=15175 make docker-demo-
 | Quickstart and transition | [README](https://github.com/Noetheon/vuln-prioritizer-workbench/blob/main/README.md), [Workbench offline demo](workbench-offline-demo.md), [runtime transition](single-process-runtime-transition.md) | `vpw serve`, demo fixtures, and the deprecated Compose migration/rollback path. |
 | Architecture | [Architecture overview](architecture/index.md), [Decision Ledger](architecture/decision-ledger.md) | Workbench surface, immutable/current decision data, input normalization, provider enrichment, prioritization, reporting, cache, and contract boundaries. |
 | Data model and contracts | [Contracts](contracts.md), [Decision/Evidence Kernel](architecture/decision-evidence-kernel.md), [Decision Ledger](architecture/decision-ledger.md), [Core Workbench schema](architecture/core-workbench-schema.md), [Analysis run provider schema](architecture/analysis-run-provider-schema.md) | JSON envelopes, immutable history, current projection, schema versions, active Workbench models, analysis runs, provider evidence, kernel-first evidence production, and API rules. |
-| Import formats | [Support matrix](support_matrix.md), [CVE list](cve-list-import.md), [Generic occurrence CSV](generic-occurrence-csv-import.md), [Trivy JSON](trivy-json-import.md), [Grype JSON](grype-json-import.md), [CycloneDX JSON](cyclonedx-json-import.md), [SPDX JSON](spdx-json-import.md), [Dependency-Check JSON](dependency-check-json-import.md), [GitHub alerts JSON](github-alerts-json-import.md), [Nessus XML](nessus-xml-import.md), [OpenVAS XML](openvas-xml-import.md) | Supported file formats, preserved provenance, parser safety boundaries, and CI guidance. |
+| Import formats | [Support matrix](support_matrix.md), [CVE list](cve-list-import.md), [Generic occurrence CSV](generic-occurrence-csv-import.md), [Trivy JSON](trivy-json-import.md), [Grype JSON](grype-json-import.md), [OSV-Scanner JSON](osv-json-import.md), [CycloneDX JSON](cyclonedx-json-import.md), [SPDX JSON](spdx-json-import.md), [Dependency-Check JSON](dependency-check-json-import.md), [GitHub alerts JSON](github-alerts-json-import.md), [Nessus XML](nessus-xml-import.md), [OpenVAS XML](openvas-xml-import.md) | Supported file formats, preserved provenance, parser safety boundaries, and CI guidance. |
 | Providers and replay | [Provider cache and snapshots](architecture/vpw-022-provider-cache-status-snapshots.md), [Provider snapshot replay](architecture/vpw-026-provider-snapshot-replay.md), [Provider data quality flags](architecture/vpw-027-provider-data-quality-flags.md) | NVD, EPSS, KEV, cache state, locked snapshots, confidence/freshness flags, and replay behavior. |
 | Scoring and explanation | [Methodology](methodology.md), [Contracts](contracts.md) | Base priority from CVSS, EPSS, and KEV; operational score; decision guidance; comparison and explain semantics. |
 | Re-evaluation and decision history | [Evaluation revisions](architecture/evaluation-revisions.md) | Re-evaluate stored observations, explicitly adopt a provider snapshot, and compare immutable decisions without changing the original observation time. |
@@ -227,23 +243,22 @@ tab under **Status changes** with who or what changed the status and why.
   project's findings and assets, and the CVE, asset key, and service fields
   suggest the values the project already has.
 
-The Triage queue lists open work (open, in review, remediating) by default;
-the findings API does the same with `open_work=true`. Choose **All statuses**
-in the Status filter, or one status, to see closed, accepted, or suppressed
-findings; they keep their recorded decision evidence unchanged. The tiles
-above the queue (Critical, High, KEV, Overdue) count every page of the list
-the filters select, not only the rows on screen. Import history and run
-detail show how many findings each import resolved and reopened.
+**Triage** opens with **Open work**, which includes open findings and those
+in review or remediation. The API uses `open_work=true` for the same scope.
+Choose **All statuses** to include closed, accepted, and suppressed findings.
+The summary counts matching findings across all pages. Select a nonzero
+**Critical**, **High**, **KEV**, or **Overdue** count to narrow the queue.
+Select the same shortcut again to remove it.
 
-Each Triage row shows priority and score together, the finding with why it
-matters now, the asset with its service and owner, the signals, and the
-status with its SLA and the date the finding was last seen. On screens
-narrower than a 1,280 px laptop the queue scrolls sideways and the row
-actions stay in view. Closed findings show their priority muted, without a
-score or SLA. A view (Immediate, Overdue, KEV, Internet-facing, Accepted,
-Fixed) adds its condition to the filters already set and replaces only
-another view's condition; **Reset** clears everything. While rows are
-selected, the **Set status…** bar stays at the bottom of the screen.
+On wide screens, **Priority**, **Score**, **Finding**, and **Component** have
+separate sortable columns. Narrow layouts use cards with the same selection
+and sorting controls. Switching layouts preserves the selected rows and sort
+order. Closed findings retain their recorded decisions and appear with a muted
+priority, without an active score or SLA.
+
+A quick view such as **Overdue** adds its condition to your existing filters.
+Changing the quick view replaces that condition. **Reset** clears all filters.
+While rows are selected, the bulk action bar stays in view.
 
 SLA labels in the finding views come from recorded decision guidance, with the
 target in days ("Emergency · 1 day"; a target that is not whole days stays in
@@ -274,9 +289,8 @@ for replay, provenance, and compatibility details.
 
 ## Reports And Evidence Path
 
-For a reviewable local evidence flow, import existing CVE evidence through the
-Workbench, review Findings and Finding Detail, then generate reports in the
-Evidence Center. The Reports API supports Markdown, HTML, JSON, CSV, SARIF,
+Import existing CVE evidence, review individual findings in **Triage**, then
+generate reports in **Evidence Center**. The Reports API supports Markdown, HTML, JSON, CSV, SARIF,
 ATT&CK Navigator, and Evidence ZIP artifacts, and the Evidence ZIP can be
 verified from the same Workbench screen.
 

@@ -22,7 +22,9 @@ test("settings provider link preserves selected project context", async ({
   )
 })
 
-test("settings links API Explorer to runtime backend docs", async ({ page }) => {
+test("settings links API Explorer to runtime backend docs", async ({
+  page,
+}) => {
   await routeWorkbenchShell(page, {
     apiDocsPath: "/internal/docs",
     projects: [mockProject],
@@ -30,10 +32,9 @@ test("settings links API Explorer to runtime backend docs", async ({ page }) => 
 
   await page.goto("/settings")
 
-  await expect(page.getByRole("link", { name: "API Explorer" })).toHaveAttribute(
-    "href",
-    "/internal/docs",
-  )
+  await expect(
+    page.getByRole("link", { name: "API Explorer" }),
+  ).toHaveAttribute("href", "/internal/docs")
 })
 
 test("settings hides API Explorer when backend docs are disabled", async ({
@@ -60,13 +61,16 @@ test("settings overview exposes about and worker health facts", async ({
 
   await page.goto("/settings")
 
-  await expect(page.getByText("Frontend 1.6.0; backend demo.").first()).toBeVisible()
+  await expect(
+    page.getByText("Frontend 1.6.0; backend demo.").first(),
+  ).toBeVisible()
   await expect(page.getByText("workbench-status.v1").first()).toBeVisible()
   await expect(
     page.getByText("Environment local; demo workspace enabled.").first(),
   ).toBeVisible()
   await expect(page.getByText("Workflow worker").first()).toBeVisible()
   await expect(page.getByText("Service workflow-worker").first()).toBeVisible()
+  await expect(page.getByText("Latest API error")).toHaveCount(0)
 })
 
 test("settings diagnostics exposes launcher diagnostics command", async ({
@@ -82,7 +86,5 @@ test("settings diagnostics exposes launcher diagnostics command", async ({
   await expect(
     page.getByText("scripts/launch-workbench.sh diagnostics").first(),
   ).toBeVisible()
-  await expect(
-    page.getByText("launch-workbench.ps1 diagnostics"),
-  ).toBeVisible()
+  await expect(page.getByText("launch-workbench.ps1 diagnostics")).toBeVisible()
 })

@@ -37,7 +37,15 @@ What each step means:
 | Remediation/acceptance | User tracks remediation state or risk acceptance decisions. | `/findings/:findingId`, `/risk-acceptance`, `/projects` |
 | Report/evidence export | User generates or inspects evidence-backed reports, manifests, history, and artifacts. | `/evidence`, `/imports/runs/:runId`, `/findings/:findingId` |
 
-IA rule: every route should make its position in this workflow clear through page metadata, context bar facts, primary content, and evidence/provenance rows.
+The shell names the page. A summary names the current scope and pairs the
+available actions with the facts needed for the next step. Filters narrow that
+scope and details carry the recorded reasons and evidence. Keep each fact at
+the level where it informs the decision. A list of projects needs its total
+once. A filtered asset register can show both matches and the inventory total.
+
+Full and Compact share the same actions, data and reading order. An import run
+can represent a re-evaluation without an uploaded file. Only display original
+filenames that the run actually records.
 
 ## 2. Page Archetypes
 

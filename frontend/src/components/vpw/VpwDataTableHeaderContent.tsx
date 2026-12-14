@@ -9,10 +9,11 @@ export function VpwDataTableHeaderContent<TData>({
   column: VpwDataTableColumn<TData>
 }) {
   if (!column.sort) return <>{column.header}</>
-  return <VpwTableSortButton sort={column.sort}>{column.header}</VpwTableSortButton>
+  return (
+    <VpwTableSortButton sort={column.sort}>{column.header}</VpwTableSortButton>
+  )
 }
 
-/** One sort control; a header that combines two columns shows two. */
 export function VpwTableSortButton({
   children,
   sort,
@@ -36,8 +37,8 @@ export function VpwTableSortButton({
       type="button"
       variant="ghost"
     >
-      <Icon aria-hidden="true" className="vpw-table-sort-button__icon" />
       <span>{children}</span>
+      <Icon aria-hidden="true" className="vpw-table-sort-button__icon" />
     </Button>
   )
 }

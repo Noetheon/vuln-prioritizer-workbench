@@ -3,7 +3,6 @@ import { runStatusLabel } from "@/lib/risk-format"
 import { cn } from "@/lib/utils"
 import {
   formatDateTime,
-  formatDisplayType,
   objectRecord,
   runCount,
   runFileLabel,
@@ -14,6 +13,12 @@ export type ImportRun = NonNullable<ImportsWorkbenchProps["selectedRun"]>
 export type ImportRunSummary = NonNullable<
   ImportsWorkbenchProps["selectedRunSummary"]
 >
+
+export type RunSourceDetails = {
+  inputTypeLabel: string
+  run: ImportRun
+  summary: ImportRunSummary
+}
 
 export function RunDetailRows({
   className,
@@ -67,21 +72,30 @@ export function timelineDetail(item: string, summary: ImportRunSummary) {
   const created = runCount(summary, "created_findings")
   const updated = runCount(summary, "updated_findings")
   if (item === "File uploaded") return runFileLabel(summary)
-  if (item === "Data parsed") return `${candidateFindings(summary)} candidate findings`
+  if (item === "Data parsed") {
+    const count = candidateFindings(summary)
+    return `${count} candidate ${count === 1 ? "finding" : "findings"}`
+  }
   if (item === "Provider data applied") {
     return summary.provider_snapshot_id
       ? `${summary.provider_snapshot_id} snapshot`
       : "Live provider data"
   }
-  if (item === "Optional context applied") return "Reviewed supplemental context"
+  if (item === "Optional context applied")
+    return "Reviewed supplemental context"
   if (item === "Findings created or updated") {
     return findingChangeSummary(summary, created, updated)
   }
-  if (item === "Import completed") return runStatusLabel(summary.status)
-  if (item === "Parser diagnostics recorded") {
-    return `${summary.parse_errors?.length ?? 0} parser error(s)`
+  if (item === "Import completed") {
+    return summary.status === "completed" || summary.status === "succeeded"
+      ? null
+      : runStatusLabel(summary.status)
   }
-  return formatDisplayType(summary.input_type)
+  if (item === "Parser diagnostics recorded") {
+    const count = summary.parse_errors?.length ?? 0
+    return `${count} parser ${count === 1 ? "error" : "errors"}`
+  }
+  return null
 }
 
 function findingChangeSummary(
@@ -101,9 +115,8 @@ function findingChangeSummary(
 
 export function timelineTime(item: string, summary: ImportRunSummary) {
   if (item === "Import completed") return formatDateTime(summary.finished_at)
-  return item === "Findings created or updated"
-    ? `${runCount(summary, "created_findings")} created`
-    : formatDateTime(summary.started_at)
+  if (item === "Import started") return formatDateTime(summary.started_at)
+  return null
 }
 
 export function numberFromSummary(
@@ -124,7 +137,10 @@ export function numberFromSummary(
 
 export function candidateFindings(summary: ImportRunSummary) {
   if (typeof summary.finding_count === "number") return summary.finding_count
-  return runCount(summary, "created_findings") + runCount(summary, "updated_findings")
+  return (
+    runCount(summary, "created_findings") +
+    runCount(summary, "updated_findings")
+  )
 }
 
 export function arrayFromRecord(source: Record<string, unknown>, key: string) {

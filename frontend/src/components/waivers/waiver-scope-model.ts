@@ -6,7 +6,10 @@ import type {
 } from "@/api-client"
 import { shortId } from "@/lib/ui-copy"
 import { formatDate as formatWorkbenchDate } from "../../lib/date-format.ts"
-import type { WaiverFormStateLike, WaiverMatchPreview } from "./waivers-workbench-model"
+import type {
+  WaiverFormStateLike,
+  WaiverMatchPreview,
+} from "./waivers-workbench-model"
 
 export function joinedValues(values: Array<string | null | undefined>) {
   const visible = values.filter(Boolean)
@@ -117,7 +120,8 @@ export function matchPreview(
   ].some((value) => value.trim())
   if (!hasScope) {
     return {
-      description: "Add at least one scope anchor to estimate affected findings.",
+      description:
+        "Choose a finding, CVE, asset or service to preview matches.",
       findings: [],
       severity: "neutral",
       title: "Scope preview",
@@ -134,9 +138,9 @@ export function matchPreview(
   }
   return {
     description:
-      matches.length === 1
-        ? "1 finding will be affected."
-        : `${matches.length} findings will be affected. Review the affected assets before creating this acceptance.`,
+      matches.length > 1
+        ? "Review the affected assets before accepting this risk."
+        : "",
     findings: matches,
     severity: "success",
     title:
@@ -181,9 +185,9 @@ export function scopeSuggestions(
   assets: readonly AssetPublic[],
 ) {
   const distinct = (values: Array<string | null | undefined>) =>
-    [...new Set(values.filter((value): value is string => Boolean(value)))].sort(
-      (left, right) => left.localeCompare(right),
-    )
+    [
+      ...new Set(values.filter((value): value is string => Boolean(value))),
+    ].sort((left, right) => left.localeCompare(right))
   return {
     assetKeys: distinct([
       ...assets.map((asset) => asset.asset_key),

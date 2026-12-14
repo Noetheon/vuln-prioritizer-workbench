@@ -6,7 +6,9 @@ this sequence:
 1. Tailwind and animation runtime imports.
 2. `tokens.css` for VPW design tokens.
 3. `layout-tokens.css` for shared layout sizing variables.
-4. `vpw-components.css` for reusable VPW component classes.
+4. `vpw-components.css` for reusable VPW components and tabs, followed by
+   `vpw-summary.css` for the shell header, Full and Compact layouts, dividers,
+   metric states and responsive command groups.
 5. `base.css` for element-level application defaults.
 6. Domain styles such as `dashboard.css`, `findings.css`, and focused
    finding-detail slices.
@@ -32,20 +34,16 @@ Ownership rules:
   for their named global concern. Dark mode must be token-driven from
   `tokens.css`, not global element selectors.
 
-Design direction:
+## Applying the design guidelines
 
-- `frontend/DESIGN.md` is the durable VPW Precision Light Analyst designset for
-  read/write redesign slices. Treat it as guidance for density, tone, component
-  choice, and state language.
-- `frontend/VPW_PAGE_PATTERNS.md` is the implementation contract for route
-  structure. Use it to decide whether a route is a list/register, detail,
-  wizard, evidence, or settings surface before adding new page-local patterns.
-- The designset adapts only the `frontend-design-awesome-design-md` references
-  selected for VPW: Linear precision, Sentry triage, and HashiCorp enterprise
-  infrastructure discipline.
+- `frontend/DESIGN.md` describes density, tone, controls and state labels.
+- `frontend/VPW_PAGE_PATTERNS.md` covers the shared structure for registers,
+  details, wizards, evidence views and settings.
+- Verify that Full and Compact use the same facts, order and commands.
+  Compare the divider and metric alignment with the Evidence Center.
 - Keep implementation color, radius, elevation, and dark-mode behavior mapped
   to `tokens.css`. Do not create route-local color constants or parallel token
-  ladders while applying the designset.
+  ladders.
 - Read/write analyst states such as demo, stale provider, waiver review,
   generated, verified, blocked, and failed verification should use existing VPW
   tone classes or component props before adding any new CSS.

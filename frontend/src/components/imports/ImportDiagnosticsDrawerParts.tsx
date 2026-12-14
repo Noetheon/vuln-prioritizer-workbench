@@ -54,10 +54,10 @@ export function CompactRows({
     <dl className="divide-y divide-[var(--vpw-border-subtle)] rounded-[var(--vpw-radius-md)] border border-[var(--vpw-border-subtle)] bg-[var(--vpw-bg-card)] text-sm">
       {items.map((item) => (
         <div
-          className="grid grid-cols-[9rem_minmax(0,1fr)] gap-3 px-3 py-2"
+          className="grid grid-cols-[minmax(0,42%)_minmax(0,1fr)] gap-2 px-3 py-2 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-3"
           key={item.label}
         >
-          <dt className="vpw-label">{item.label}</dt>
+          <dt className="vpw-label [overflow-wrap:anywhere]">{item.label}</dt>
           <dd className="min-w-0 font-medium text-[var(--vpw-text-primary)] [overflow-wrap:anywhere]">
             {item.value}
           </dd>

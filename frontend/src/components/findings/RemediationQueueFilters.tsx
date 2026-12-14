@@ -1,5 +1,5 @@
 import { ListFilter, RotateCcw, X } from "lucide-react"
-import type { Dispatch, SetStateAction } from "react"
+import { useState, type Dispatch, type SetStateAction } from "react"
 import { Button } from "@/components/ui/button"
 import { VpwBadge, VpwSearchInput } from "@/components/vpw"
 import { slaStateLabel } from "@/lib/finding-sla-due"
@@ -57,6 +57,7 @@ export function RemediationQueueFilters({
   showAdvancedFilters,
   signalFilterCount,
 }: RemediationQueueFiltersProps) {
+  const [expanded, setExpanded] = useState(false)
   const queueSearchId = `${controlIdPrefix}-search`
   const ownerServiceSearchId = `${controlIdPrefix}-owner-service`
   const activeSavedView = savedViewFromFilters(findingFilters)
@@ -150,7 +151,11 @@ export function RemediationQueueFilters({
   )
 
   return (
-    <section aria-label="Findings filters" className="findings-filter-card">
+    <section
+      aria-label="Findings filters"
+      className="findings-filter-card"
+      data-expanded={expanded}
+    >
       <div className="findings-filter-card__inner">
         <div className="findings-filter-grid">
           {findingAssetId ? (
@@ -183,6 +188,17 @@ export function RemediationQueueFilters({
             />
           </label>
 
+          <Button
+            type="button"
+            variant="outline"
+            className="mobile-filter-toggle"
+            aria-expanded={expanded}
+            onClick={() => setExpanded(!expanded)}
+          >
+            <ListFilter aria-hidden="true" size={14} />
+            {expanded ? "Close" : "Filters"}
+            {filterCount > 0 ? ` (${filterCount})` : ""}
+          </Button>
           <label
             className="findings-filter-field findings-filter-field--owner"
             htmlFor={ownerServiceSearchId}
@@ -193,7 +209,7 @@ export function RemediationQueueFilters({
             <VpwSearchInput
               id={ownerServiceSearchId}
               onChange={(e) => setOwnerServiceDraft(e.target.value)}
-              placeholder="Owner or service"
+              placeholder="Name, team"
               value={ownerServiceDraft}
             />
           </label>
@@ -253,6 +269,7 @@ export function RemediationQueueFilters({
             {activeFilterChips.map((chip, index) => (
               <Button
                 aria-label={`Remove active filter ${index + 1}`}
+                aria-description={chip.label}
                 className="findings-active-filter-chip"
                 key={chip.label}
                 onClick={chip.onRemove}

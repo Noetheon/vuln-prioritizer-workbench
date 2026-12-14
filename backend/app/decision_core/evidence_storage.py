@@ -36,18 +36,28 @@ def _canonical_bytes(value: Any) -> bytes:
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
 
 
+def _copy_parent(document: dict[str, Any], path: tuple[str, ...]) -> dict[str, Any] | None:
+    """Copy the dictionaries along a path before removing a section from the document."""
+    parent = document
+    for name in path[:-1]:
+        child = parent.get(name)
+        if not isinstance(child, dict):
+            return None
+        parent[name] = child.copy()
+        parent = parent[name]
+    return parent
+
+
 def split_payload(payload: dict[str, Any]) -> tuple[dict[str, Any], dict[str, bytes]]:
     """Return a compact document and immutable, content-addressed JSON sections."""
     if STORAGE_KEY in payload:
         raise DecisionLedgerInvariantError("Cannot encode an already encoded evidence payload.")
-    document = deepcopy(payload)
+    document = payload.copy()
     sections: dict[str, bytes] = {}
     refs: list[dict[str, Any]] = []
     for path in (*FACT_PATHS, *SECTION_PATHS):
-        parent: Any = document
-        for name in path[:-1]:
-            parent = parent.get(name) if isinstance(parent, dict) else None
-        if not isinstance(parent, dict) or path[-1] not in parent:
+        parent = _copy_parent(document, path)
+        if parent is None or path[-1] not in parent:
             continue
         encoded = _canonical_bytes(parent[path[-1]])
         if len(encoded) < MIN_SECTION_BYTES:
@@ -56,6 +66,9 @@ def split_payload(payload: dict[str, Any]) -> tuple[dict[str, Any], dict[str, by
         sections[digest] = encoded
         refs.append({"path": list(path), "sha256": digest})
         del parent[path[-1]]
+    # Once the large sections are immutable bytes, only the retained fields need
+    # a deep copy to keep the returned document independent of the caller.
+    document = deepcopy(document)
     document[STORAGE_KEY] = {
         "version": STORAGE_VERSION,
         "sha256": canonical_payload_sha256(payload),

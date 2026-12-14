@@ -70,10 +70,7 @@ export function SettingsRuntimeProviderPanel({
   ).map(toRuntimeProviderRow)
 
   return (
-    <VpwTableCard
-      description="Safe provider configuration values and local execution parameters reported by existing APIs."
-      title="Runtime & providers"
-    >
+    <VpwTableCard title="Runtime & providers">
       <VpwDataTable
         caption="Runtime and provider settings"
         columns={runtimeProviderColumns}

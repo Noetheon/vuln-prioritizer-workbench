@@ -41,22 +41,13 @@ export function FileUploadField({
   showAcceptedText = true,
   showSelectedFileDescription = true,
 }: FileUploadFieldProps) {
-  const fieldDescription =
-    description || showSelectedFileDescription ? (
-      <span className="grid gap-1">
-        {description ? <span>{description}</span> : null}
-        {showSelectedFileDescription ? (
-          <span className="font-medium text-[var(--vpw-text-secondary)]">
-            {file ? `${file.name} · ${fileSizeLabel(file)}` : "No file selected"}
-          </span>
-        ) : null}
-      </span>
-    ) : undefined
+  const fileDetail =
+    file && showSelectedFileDescription ? fileSizeLabel(file) : undefined
 
   return (
     <VpwField
       className={fieldClassName}
-      description={fieldDescription}
+      description={description}
       htmlFor={id}
       label={label}
       required={required}
@@ -72,7 +63,7 @@ export function FileUploadField({
         layout={layout}
         name={name}
         onFileChange={onFileChange}
-        selectedDescription={selectedDescription}
+        selectedDescription={selectedDescription ?? fileDetail}
         selectedTone={selectedTone}
         showAcceptedText={showAcceptedText}
         showSelectedFileActions

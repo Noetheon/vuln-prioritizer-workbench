@@ -1,5 +1,6 @@
 export {
   acceptedFileInputValue,
+  contextSupportLabel,
   fileMatchesAcceptedExtension,
   fileSizeLabel,
   getAcceptedExtensions,

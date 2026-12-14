@@ -1,4 +1,6 @@
-import { useId, type ReactNode } from "react"
+import { ListFilter } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { useId, useState, type ReactNode } from "react"
 
 import { cn } from "@/lib/utils"
 
@@ -6,6 +8,7 @@ import { VpwSearchControl } from "./VpwSearchControl"
 
 export type VpwFilterBarProps = {
   actions?: ReactNode
+  compactFilterCount?: number
   children?: ReactNode
   className?: string
   leading?: ReactNode
@@ -19,6 +22,7 @@ export type VpwFilterBarProps = {
 
 export function VpwFilterBar({
   actions,
+  compactFilterCount,
   children,
   className,
   leading,
@@ -30,10 +34,14 @@ export function VpwFilterBar({
   searchValue,
 }: VpwFilterBarProps) {
   const searchId = useId()
+  const controlsId = useId()
+  const [expanded, setExpanded] = useState(false)
+  const collapsible = compactFilterCount !== undefined && Boolean(children)
 
   return (
     <section
       aria-label="Filters"
+      data-expanded={collapsible ? expanded : undefined}
       className={cn("vpw-filter-bar", className)}
     >
       {leading ? (
@@ -56,8 +64,23 @@ export function VpwFilterBar({
           value={searchValue}
         />
       </div>
+      {collapsible && (
+        <Button
+          className="vpw-filter-toggle"
+          type="button"
+          variant="outline"
+          aria-expanded={expanded}
+          aria-controls={controlsId}
+          onClick={() => setExpanded(!expanded)}
+        >
+          <ListFilter aria-hidden="true" />
+          Filters{compactFilterCount ? ` (${compactFilterCount})` : ""}
+        </Button>
+      )}
       {children ? (
-        <div className="vpw-filter-bar__controls">{children}</div>
+        <div id={controlsId} className="vpw-filter-bar__controls">
+          {children}
+        </div>
       ) : null}
       {actions ? (
         <div className="vpw-filter-bar__actions">{actions}</div>

@@ -21,6 +21,7 @@ export function RecentImports({
   selectedProject,
   selectedRunId,
   selectedRunSummary,
+  supportedFormats,
 }: Pick<
   ImportsWorkbenchProps,
   | "onRefreshRuns"
@@ -31,6 +32,7 @@ export function RecentImports({
   | "selectedProject"
   | "selectedRunId"
   | "selectedRunSummary"
+  | "supportedFormats"
 > & {
   onOpenDiagnostics: (runId: string) => void
 }) {
@@ -39,11 +41,12 @@ export function RecentImports({
     onSelectRun,
     selectedRunId,
     selectedRunSummary,
+    supportedFormats,
   })
   const refreshDescription = runsLoading
     ? "Import runs are refreshing."
     : selectedProject
-      ? selectedProject.name
+      ? undefined
       : "Select a project before refreshing imports."
 
   return (
@@ -60,8 +63,9 @@ export function RecentImports({
             Refresh
           </Button>
         }
+        className="vpw-table-card--inline-actions"
         description={refreshDescription}
-        title="Recent Imports"
+        title="Recent runs"
       >
         {runsError ? (
           <VpwStatusBanner title="Import runs unavailable" tone="critical">
@@ -84,7 +88,8 @@ export function RecentImports({
               />
             }
             getRowKey={(run) => run.id}
-            minWidth="980px"
+            minWidth="896px"
+            mobileCards="paired"
           />
         )}
       </VpwTableCard>

@@ -44,7 +44,6 @@ export function ChooseSourceStep({
             </Link>
           </Button>
         }
-        description="Select the project and evidence format you want to import."
         title="Choose source"
       />
       <div className="grid gap-3">
@@ -86,7 +85,10 @@ export function ChooseSourceStep({
         ) : null}
       </div>
       {capabilitiesError ? (
-        <VpwStatusBanner title="Runtime capabilities unavailable" tone="critical">
+        <VpwStatusBanner
+          title="Runtime capabilities unavailable"
+          tone="critical"
+        >
           Import formats could not be loaded. Import actions are disabled.
         </VpwStatusBanner>
       ) : null}
@@ -102,16 +104,16 @@ export function ChooseSourceStep({
               {label}
             </h3>
             <div className="grid gap-3 md:grid-cols-2">
-              {supportedFormats.filter(
-                (format) => format.category === category,
-              ).map((format) => (
-                <FormatOptionCard
-                  checked={importWizard.inputType === format.inputType}
-                  format={format}
-                  key={format.inputType}
-                  onClick={() => onInputTypeChange(format.inputType)}
-                />
-              ))}
+              {supportedFormats
+                .filter((format) => format.category === category)
+                .map((format) => (
+                  <FormatOptionCard
+                    checked={importWizard.inputType === format.inputType}
+                    format={format}
+                    key={format.inputType}
+                    onClick={() => onInputTypeChange(format.inputType)}
+                  />
+                ))}
             </div>
           </div>
         ))}

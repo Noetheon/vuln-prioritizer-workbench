@@ -279,3 +279,37 @@ def _wait_for_terminal_run(client: TestClient, run_id: str) -> dict[str, object]
             return payload
         time.sleep(0.05)
     raise AssertionError(f"Run {run_id} did not become terminal.")
+
+
+def test_previous_bundle_keeps_open_tabs_working(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    frontend = tmp_path / "frontend"
+    assets = frontend / "assets"
+    assets.mkdir(parents=True)
+    (frontend / "index.html").write_text("new index", encoding="utf-8")
+    previous = tmp_path / "previous"
+    previous.mkdir()
+    chunk = "Triage-abc_1234.js"
+    (previous / chunk).write_text("old route", encoding="utf-8")
+    (previous / "index.js").write_text("unversioned", encoding="utf-8")
+    monkeypatch.setenv("VPW_PREVIOUS_ASSETS", str(previous))
+    app = FastAPI()
+    app.state.workbench_settings = Settings(FRONTEND_HOST="")
+    mount_packaged_frontend(app, frontend_root=frontend)
+    with TestClient(app) as client:
+        assert client.get("/assets").text == "new index"
+        response = client.get(f"/assets/{chunk}")
+        assert response.text == "old route"
+        assert "immutable" in response.headers["cache-control"]
+        assert client.get("/assets/index.js").status_code == 404
+        assert client.get("/assets/Other-abcdefgh.js").status_code == 404
+        (assets / chunk).write_text("current route", encoding="utf-8")
+        assert client.get(f"/assets/{chunk}").text == "current route"
+    monkeypatch.delenv("VPW_PREVIOUS_ASSETS")
+    (assets / chunk).unlink()
+    app = FastAPI()
+    app.state.workbench_settings = Settings(FRONTEND_HOST="")
+    mount_packaged_frontend(app, frontend_root=frontend)
+    with TestClient(app) as client:
+        assert client.get(f"/assets/{chunk}").status_code == 404

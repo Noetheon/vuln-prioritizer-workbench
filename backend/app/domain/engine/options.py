@@ -50,6 +50,7 @@ class InputFormat(StrEnum):
     generic_occurrence_csv = "generic-occurrence-csv"
     trivy_json = "trivy-json"
     grype_json = "grype-json"
+    osv_json = "osv-json"
     cyclonedx_json = "cyclonedx-json"
     spdx_json = "spdx-json"
     dependency_check_json = "dependency-check-json"

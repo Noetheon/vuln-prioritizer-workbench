@@ -12,15 +12,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
   DefinitionList,
   DetailRail,
-  RiskBadge,
-  SignalChip,
-  StatusLozenge,
   VpwSkeletonStack,
   VpwStatusBanner,
 } from "@/components/vpw"
 import type { FindingDetailTab } from "@/lib/app-defaults"
 import { isActionableFinding } from "@/lib/finding-queue-labels"
 import { slaDueDetail } from "@/lib/finding-sla-due"
+import { isManualStatus } from "@/lib/finding-status-transitions"
 import { Link } from "@/lib/router"
 import { formatLabel as labelize, optionalText } from "@/lib/ui-copy"
 import { findingWaiverEvidence } from "@/lib/waiver-view"
@@ -35,7 +33,6 @@ import { FindingOccurrencesTab } from "./FindingOccurrencesTab"
 import { FindingTtpContextTab } from "./FindingTtpContextTab"
 import { FindingWorkflowStatusControl } from "./FindingWorkflowStatusControl"
 import {
-  findingComponentDetailLabel,
   findingDataQualityRows,
   findingDecisionReasonRows,
   findingEvidenceRows,
@@ -88,7 +85,6 @@ export function FindingDetailRoute({
     finding,
     explanation,
     occurrences,
-    dataQualityRows,
     providerGaps,
   )
   const historyRows = findingHistoryRows(finding, occurrences, waiverEvidence)
@@ -159,7 +155,7 @@ export function FindingDetailRoute({
           <FindingDetailContext explanation={explanation} finding={finding} />
 
           <div className="finding-detail-workspace-grid">
-            <main className="finding-detail-workspace-main">
+            <div className="finding-detail-workspace-main">
               <Tabs
                 className="finding-detail-tabs-shell"
                 value={tab}
@@ -168,53 +164,13 @@ export function FindingDetailRoute({
                 }
               >
                 <div className="finding-tabs-toolbar">
-                  <div className="finding-tabs-heading">
-                    <span>Finding workspace</span>
-                    <strong>
-                      Decision, evidence, ATT&amp;CK / TTP, and governance
-                    </strong>
-                    <p>
-                      Use these top-level sections to explain, validate, and
-                      defend the recorded remediation decision.
-                    </p>
-                  </div>
-                  <TabsList className="finding-detail-tabs-list">
-                    <TabsTrigger
-                      className="finding-detail-tab-trigger"
-                      value="decision"
-                    >
-                      Decision
-                    </TabsTrigger>
-                    <TabsTrigger
-                      className="finding-detail-tab-trigger"
-                      value="evidence"
-                    >
-                      Evidence
-                    </TabsTrigger>
-                    <TabsTrigger
-                      className="finding-detail-tab-trigger"
-                      value="occurrences"
-                    >
-                      Occurrences
-                    </TabsTrigger>
-                    <TabsTrigger
-                      className="finding-detail-tab-trigger"
-                      value="ttp"
-                    >
-                      ATT&amp;CK / TTP
-                    </TabsTrigger>
-                    <TabsTrigger
-                      className="finding-detail-tab-trigger"
-                      value="history"
-                    >
-                      History
-                    </TabsTrigger>
-                    <TabsTrigger
-                      className="finding-detail-tab-trigger"
-                      value="governance"
-                    >
-                      Governance
-                    </TabsTrigger>
+                  <TabsList aria-label="Finding details">
+                    <TabsTrigger value="decision">Decision</TabsTrigger>
+                    <TabsTrigger value="evidence">Evidence</TabsTrigger>
+                    <TabsTrigger value="occurrences">Occurrences</TabsTrigger>
+                    <TabsTrigger value="ttp">ATT&amp;CK / TTP</TabsTrigger>
+                    <TabsTrigger value="history">History</TabsTrigger>
+                    <TabsTrigger value="governance">Governance</TabsTrigger>
                   </TabsList>
                 </div>
 
@@ -237,7 +193,6 @@ export function FindingDetailRoute({
                   <FindingEvidenceTab
                     dataQualityRows={dataQualityRows}
                     evidenceRows={evidenceRows}
-                    occurrences={occurrences}
                   />
                 </TabsContent>
 
@@ -274,7 +229,7 @@ export function FindingDetailRoute({
                   />
                 </TabsContent>
               </Tabs>
-            </main>
+            </div>
 
             <FindingDetailActionRail
               finding={finding}
@@ -336,10 +291,15 @@ function FindingDetailActionRail({
       label: "SLA due",
       value: slaDueDetail(finding),
     },
-    {
-      label: "Status",
-      value: labelize(finding.status),
-    },
+    // Manual states already appear in the workflow selector above.
+    ...(isManualStatus(finding.status)
+      ? []
+      : [
+          {
+            label: "Status",
+            value: labelize(finding.status),
+          },
+        ]),
     {
       label: "Acceptance",
       value: waiverEvidence
@@ -354,7 +314,6 @@ function FindingDetailActionRail({
     <DetailRail
       aria-label="Triage summary"
       className="finding-detail-action-rail"
-      description={findingComponentDetailLabel(finding)}
       footer={
         <div className="finding-detail-action-buttons">
           <Button asChild size="sm">
@@ -382,13 +341,6 @@ function FindingDetailActionRail({
             Refresh evidence
           </Button>
         </div>
-      }
-      status={
-        <>
-          <RiskBadge level={finding.priority} />
-          <StatusLozenge status={finding.status} />
-          {finding.in_kev ? <SignalChip kind="kev" /> : null}
-        </>
       }
       title="Triage state"
     >

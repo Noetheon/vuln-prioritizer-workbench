@@ -4,15 +4,93 @@ import type {
   AnalysisRunSummaryPublic,
   ReportPublic,
 } from "../src/api-client"
-import { mockProject, routeWorkbenchShell } from "./workbench-route-mocks"
+import {
+  mockProject,
+  mockWorkbenchCapabilities,
+  osvFormatLabel,
+  routeWorkbenchShell,
+} from "./workbench-route-mocks"
 
 const runOne = importRun("run-1", "historical-import-one.txt", 2)
 const runTwo = importRun("run-2", "historical-import-two.txt", 4)
 
+test("narrow history pairs short fields and keeps row actions together", async ({
+  page,
+}) => {
+  const filename = "demo_workspace__occurrences.csv"
+  await routeWorkbenchShell(page, {
+    projects: [mockProject],
+    runs: [
+      {
+        ...importRun("run-1", filename, 2),
+        input_type: "generic-occurrence-csv",
+      },
+      runTwo,
+    ],
+  })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(`/imports?projectId=${mockProject.id}`)
+  const cards = page
+    .getByRole("region", { name: "Recent import runs cards" })
+    .getByRole("article")
+  await expect(cards).toHaveCount(2)
+  const source = cards.getByText(filename, { exact: true })
+  await expect(source).toBeVisible()
+  expect(
+    await source.evaluate((element) => {
+      const range = document.createRange()
+      range.selectNodeContents(element)
+      return range.toString()
+    }),
+  ).toBe(filename)
+  for (const width of [320, 390, 714, 999]) {
+    await page.setViewportSize({ width, height: 844 })
+    const first = cards.first()
+    const format = first.getByText("Generic occurrence CSV", { exact: true })
+    await expect(format).toBeVisible()
+    const truncated = await format.evaluate(
+      (element) => element.scrollWidth > element.clientWidth,
+    )
+    expect(truncated, `Source format at ${width}px`).toBe(false)
+    const sourceLines = await source.evaluate((element) =>
+      Math.round(
+        element.clientHeight / parseFloat(getComputedStyle(element).lineHeight),
+      ),
+    )
+    expect(sourceLines, `Filename at ${width}px`).toBeLessThanOrEqual(2)
+    const positions = await first.evaluate((card) => {
+      const fields = Array.from(
+        card.querySelectorAll<HTMLElement>("[data-column]"),
+      )
+      return fields.map((field) => {
+        const { top, width } = field.getBoundingClientRect()
+        return { top, width, overflow: field.scrollWidth - field.clientWidth }
+      })
+    })
+    expect(positions).toHaveLength(9)
+    for (const index of [1, 3, 5]) {
+      expect(positions[index].top).toBe(positions[index + 1].top)
+    }
+    for (const index of [0, 7, 8]) {
+      expect(positions[index].width).toBeGreaterThan(positions[1].width * 2)
+    }
+    expect(positions.every((field) => field.overflow <= 2)).toBe(true)
+  }
+  await page.setViewportSize({ width: 1000, height: 844 })
+  await expect(
+    page.getByRole("table", { name: "Recent import runs" }),
+  ).toBeVisible()
+  await expect(cards).toHaveCount(0)
+})
+
 test("new import retains its explicit project through an empty native select event", async ({
   page,
 }) => {
-  const otherProject = { ...mockProject, id: "project-other", name: "Other project" }
+  const otherProject = {
+    ...mockProject,
+    id: "project-other",
+    name: "Other project",
+  }
   await routeWorkbenchShell(page, { projects: [otherProject, mockProject] })
   await page.addInitScript((id) => {
     localStorage.setItem("vpw.selectedProjectId", id)
@@ -31,9 +109,23 @@ test("new import retains its explicit project through an empty native select eve
   await expect(page).toHaveURL(`/imports/new?projectId=${mockProject.id}`)
 
   await projectSelect.click()
-  await page.getByRole("option", { name: otherProject.name, exact: true }).click()
+  await page
+    .getByRole("option", { name: otherProject.name, exact: true })
+    .click()
   await expect(projectSelect).toHaveText(otherProject.name)
   await expect(page).toHaveURL(`/imports/new?projectId=${otherProject.id}`)
+})
+
+test("only the first import offers a brief guide without fake step links", async ({
+  page,
+}) => {
+  await routeWorkbenchShell(page, { projects: [mockProject], runs: [] })
+  await page.goto(`/imports?projectId=${mockProject.id}`)
+  await expect(page.getByRole("heading", { name: "Quick start" })).toBeVisible()
+  await expect(page.getByLabel("Supported formats by category")).toContainText(
+    "Simple inputs",
+  )
+  await expect(page.locator('a[href^="/imports/new"]')).toHaveCount(1)
 })
 
 test("imports center opens run detail and diagnostics drawer", async ({
@@ -70,7 +162,11 @@ test("imports center opens run detail and diagnostics drawer", async ({
   await expect(
     page.getByRole("cell", { name: "historical-import-two.txt" }),
   ).toBeVisible()
-  await expect(runTwoRow).toContainText("4 finding(s)")
+  await expect(runTwoRow.getByRole("cell").nth(3)).toHaveText("4")
+  await expect(page.getByRole("heading", { name: "Quick start" })).toHaveCount(
+    0,
+  )
+  await expect(page.locator('a[href^="/imports/new"]')).toHaveCount(1)
 
   await runTwoRow
     .getByRole("button", { name: "View diagnostics for run run-2" })
@@ -114,11 +210,83 @@ test("imports center opens run detail and diagnostics drawer", async ({
   )
 })
 
+test("all run tabs stay clickable when the list wraps and generated runs have no fictitious file", async ({
+  page,
+}) => {
+  const run = {
+    ...runOne,
+    filename: null,
+    input_type: "reevaluation",
+  } as AnalysisRunPublic
+  const summary = {
+    ...importRunSummary(run, 2),
+    filename: null,
+    uploads: {},
+    input_type: "reevaluation",
+  } as AnalysisRunSummaryPublic
+  await routeWorkbenchShell(page, {
+    projects: [mockProject],
+    runs: [run],
+    runSummaries: { [run.id]: summary },
+  })
+  await page.setViewportSize({ width: 320, height: 844 })
+  await page.goto(`/imports/runs/${run.id}?projectId=${mockProject.id}`)
+  await expect(
+    page.getByRole("heading", { name: "Source details" }),
+  ).toBeVisible()
+  await expect(page.getByText("Original file", { exact: true })).toHaveCount(0)
+  await expect(page.getByText(/reevaluation upload/i)).toHaveCount(0)
+  const list = page.getByRole("tablist", { name: "Import run detail tabs" })
+  const tabs = list.getByRole("tab")
+  await expect(tabs).toHaveCount(5)
+  for (const width of [320, 390, 714, 1440]) {
+    await page.setViewportSize({ width, height: 844 })
+    await list.scrollIntoViewIfNeeded()
+    const missed = await list.evaluate((node) => {
+      const bounds = node.getBoundingClientRect()
+      return Array.from(node.querySelectorAll('[role="tab"]'))
+        .filter((tab) => {
+          const r = tab.getBoundingClientRect()
+          const point = document.elementFromPoint(
+            r.left + r.width / 2,
+            r.top + r.height / 2,
+          )
+          return (
+            r.bottom > bounds.bottom + 1 ||
+            r.right > bounds.right + 1 ||
+            !tab.contains(point)
+          )
+        })
+        .map((tab) => tab.textContent)
+    })
+    expect(missed, `hidden tab at ${width}px`).toEqual([])
+  }
+  await page.setViewportSize({ width: 390, height: 844 })
+  await list.getByRole("tab", { name: "Metadata" }).click()
+  await expect(list.getByRole("tab", { name: "Metadata" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  )
+})
+
 test("run detail tabs show triage CTA, imported evidence, and compact diagnostics metadata", async ({
   page,
 }) => {
   const runWithMetadata = importRun("run-detail-rich", "rich-import.txt", 4)
   const summaryWithMetadata = importRunSummary(runWithMetadata, 4)
+  summaryWithMetadata.workflow = {
+    created_at: summaryWithMetadata.started_at,
+    current_stage: "succeeded",
+    handler: "import",
+    id: "workflow-rich",
+    kind: "import",
+    progress_current: 6,
+    progress_total: 6,
+    status: "succeeded",
+    title: "Import",
+    updated_at:
+      summaryWithMetadata.finished_at ?? summaryWithMetadata.started_at,
+  }
   await routeWorkbenchShell(page, {
     projects: [mockProject],
     runSummaries: {
@@ -136,8 +304,32 @@ test("run detail tabs show triage CTA, imported evidence, and compact diagnostic
   await page.goto(
     `/imports/runs/${runWithMetadata.id}?projectId=${mockProject.id}`,
   )
+  await expect(page.getByText("CVE list", { exact: true })).toBeVisible()
+  await expect(page.getByText("Succeeded · 6/6", { exact: true })).toBeVisible()
+  const started = page.getByRole("listitem").filter({
+    has: page.getByText("Import started", { exact: true }),
+  })
+  const timestamp = started.getByText("May 10, 2026, 10:00 AM", { exact: true })
+  await expect(timestamp).toBeVisible()
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 })
+    await expect
+      .poll(() =>
+        timestamp.evaluate((element) => {
+          const range = document.createRange()
+          range.selectNodeContents(element)
+          return new Set(Array.from(range.getClientRects(), (rect) => rect.top))
+            .size
+        }),
+      )
+      .toBe(1)
+  }
+  await page.setViewportSize({ width: 1440, height: 900 })
   await page.getByRole("tab", { name: "Review findings" }).click()
-  await expect(page.getByText("Findings are ready for triage")).toBeVisible()
+  await expect(
+    page.getByRole("heading", { name: "4 findings in this run" }),
+  ).toBeVisible()
+  await expect(page.getByText(/counts below refer to this run/)).toHaveCount(0)
   await expect(page.getByRole("link", { name: "Open Triage" })).toHaveAttribute(
     "href",
     `/triage?projectId=${mockProject.id}`,
@@ -317,17 +509,20 @@ test("new import wizard gates the four-step flow", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: "Choose source" }),
   ).toBeVisible()
-  await expect(page.getByTestId("import-summary-rail")).toContainText(
-    "Needs input type",
+  await expect(page.getByTestId("import-wizard-command-bar")).toContainText(
+    "Select an input type to continue.",
   )
+  await expect(
+    page.getByText("Select an input type to continue.", { exact: true }),
+  ).toHaveCount(1)
   await expect(page.getByRole("button", { name: "Start import" })).toHaveCount(
     0,
   )
 
   await page.getByRole("button", { name: /Generic occurrence CSV/ }).click()
-  await expect(page.getByTestId("import-summary-rail")).toContainText(
-    "Can continue",
-  )
+  await expect(
+    page.getByRole("button", { name: "Continue", exact: true }),
+  ).toBeEnabled()
   await expect(page.getByTestId("import-wizard-command-bar")).not.toContainText(
     "Selected",
   )
@@ -339,30 +534,33 @@ test("new import wizard gates the four-step flow", async ({ page }) => {
   ).toHaveText([
     "Project",
     "Input type",
-    "Evidence file",
-    "Asset context",
-    "VEX",
-    "ATT&CK context",
     "Provider data",
     "Deterministic replay",
-    "Readiness",
   ])
   await page.getByRole("button", { name: "Continue" }).click()
   await expect(page.getByRole("heading", { name: "Upload file" })).toBeVisible()
-  await expect(page.getByText("Evidence file is required")).toBeVisible()
+  await expect(page.getByText("File check", { exact: true })).toHaveCount(0)
   await expect(
-    page.getByText(
-      "Continue is unavailable until an evidence file is selected.",
-    ),
+    page.getByText("Choose an evidence file to continue."),
   ).toBeVisible()
-  await expect(
-    page.getByRole("button", {
-      name: /Add context Upload evidence first\./,
-    }),
-  ).toBeDisabled()
-  await expect(page.getByTestId("import-summary-rail")).toContainText(
-    "Needs evidence file",
+  await expect(page.getByRole("button", { name: "Continue" })).toBeDisabled()
+  const addContextStep = page.getByRole("button", {
+    name: "Add context",
+    exact: true,
+  })
+  await expect(addContextStep).toBeDisabled()
+  await expect(addContextStep).toHaveAccessibleDescription(
+    "Upload a valid evidence file first.",
   )
+  await expect(
+    page.getByRole("list", { name: "Import steps" }),
+  ).not.toContainText("Upload evidence first.")
+  await expect(page.getByTestId("import-wizard-command-bar")).toContainText(
+    "Choose an evidence file to continue.",
+  )
+  await expect(
+    page.getByText("Choose an evidence file to continue.", { exact: true }),
+  ).toHaveCount(1)
   await expect(page.getByRole("button", { name: "Start import" })).toHaveCount(
     0,
   )
@@ -372,8 +570,11 @@ test("new import wizard gates the four-step flow", async ({ page }) => {
     mimeType: "text/csv",
     name: "wizard-occurrences.csv",
   })
-  await expect(page.getByText("B. File check")).toBeVisible()
-  await expect(page.getByText("Parser preview")).toBeVisible()
+  await expect(page.getByText("File check", { exact: true })).toBeVisible()
+  await expect(page.getByTestId("import-summary-rail")).toContainText(
+    "wizard-occurrences.csv",
+  )
+  await expect(page.getByText("Parser preview", { exact: true })).toHaveCount(0)
   await expect(page.getByText("Accepted file types:")).toHaveCount(0)
   await expect(page.getByText("Accepted: .csv, text/csv")).toHaveCount(0)
   await expect(page.getByText("File type match")).toBeVisible()
@@ -383,14 +584,14 @@ test("new import wizard gates the four-step flow", async ({ page }) => {
     ),
   ).toBeVisible()
   await expect(page.getByRole("button", { name: "Remove" })).toBeVisible()
-  await expect(page.getByTestId("import-summary-rail")).toContainText(
-    "Can continue",
-  )
+  await expect(
+    page.getByRole("button", { name: "Continue", exact: true }),
+  ).toBeEnabled()
   await page.getByRole("button", { name: "Continue" }).click()
   await expect(page.getByRole("heading", { name: "Add context" })).toBeVisible()
-  await expect(page.getByTestId("import-summary-rail")).toContainText(
-    "Can continue",
-  )
+  await expect(
+    page.getByRole("button", { name: "Continue", exact: true }),
+  ).toBeEnabled()
   await expect(page.getByLabel("ATT&CK source")).toBeHidden()
   await page
     .getByText("Advanced provider data and reviewed ATT&CK context")
@@ -416,19 +617,29 @@ test("new import wizard gates the four-step flow", async ({ page }) => {
   ).toBeVisible()
   await expect(page.getByRole("button", { name: "Continue" })).toBeDisabled()
   await page.getByRole("button", { name: "Remove" }).click()
+  await expect(page.getByTestId("import-summary-rail")).not.toContainText(
+    "asset-context.txt",
+  )
   await page.getByLabel("VEX overlay").setInputFiles({
     buffer: Buffer.from("{"),
     mimeType: "application/json",
     name: "bad-vex.json",
   })
   await expect(page.getByText("Invalid VEX overlay JSON.")).toBeVisible()
+  await expect(page.getByTestId("import-summary-rail")).toContainText(
+    "bad-vex.json",
+  )
   await expect(page.getByRole("button", { name: "Continue" })).toBeDisabled()
   await page.getByRole("button", { name: "Remove" }).click()
   await page.getByRole("button", { name: "Continue" }).click()
   await expect(
     page.getByRole("heading", { name: "Review import" }),
   ).toBeVisible()
-  await expect(page.getByTestId("import-summary-rail")).toContainText(
+  await expect(page.getByText("Ready to import", { exact: true })).toBeVisible()
+  await expect(page.getByText("Ready to import", { exact: true })).toHaveCount(
+    1,
+  )
+  await expect(page.getByTestId("import-summary-rail")).not.toContainText(
     "Ready to import",
   )
   await expect(
@@ -440,6 +651,48 @@ test("new import wizard gates the four-step flow", async ({ page }) => {
     page.getByText("Available after import", { exact: true }).first(),
   ).toBeVisible()
   await expect(page.getByRole("button", { name: "Start import" })).toBeVisible()
+})
+
+test("new import distinguishes nonblocking provider warnings from passed checks", async ({
+  page,
+}) => {
+  await routeWorkbenchShell(page, { projects: [mockProject] })
+  await page.route("**/api/v1/providers/status", (route) =>
+    route.fulfill({
+      json: {
+        status: "degraded",
+        snapshot_mode: "demo",
+        stale_after_hours: 72,
+        import_provider_mode: "live",
+        cache_age_seconds: 0,
+        last_error: "Update timed out",
+        warnings: [],
+        snapshot: {
+          id: "demo",
+          mode: "demo",
+          missing: false,
+          selected_sources: ["epss", "kev"],
+        },
+        sources: [],
+      },
+    }),
+  )
+  await completeWizardToReview(page)
+  const verdict = page
+    .getByRole("status")
+    .filter({ hasText: "Ready to import" })
+  await expect(verdict).toHaveCount(1)
+  await expect(verdict).toContainText(
+    "5 of 6 required checks passed · 1 warning",
+  )
+  await expect(verdict).toContainText("Update timed out")
+  await expect(
+    page
+      .getByText("Provider data · warning", { exact: true })
+      .filter({ visible: true }),
+  ).toBeVisible()
+  await expect(page.getByRole("button", { name: "Start import" })).toBeEnabled()
+  await expectNoHorizontalOverflow(page)
 })
 
 test("new import failure without run id stays on review with retry and back actions", async ({
@@ -463,10 +716,13 @@ test("new import failure without run id stays on review with retry and back acti
 
   await expect(page).toHaveURL(`/imports/new?projectId=${mockProject.id}`)
   await expect(page.getByRole("alert").getByText("Import failed")).toBeVisible()
-  await expect(page.getByTestId("import-summary-rail")).toContainText("Failed")
-  await expect(page.getByTestId("import-summary-rail")).not.toContainText(
-    "Ready to import",
+  await expect(page.getByText("Ready to import", { exact: true })).toHaveCount(
+    0,
   )
+  await expect(
+    page.getByText(/Parser rejected the supplied evidence/),
+  ).toHaveCount(1)
+  await expect(page.getByText("Import failed", { exact: true })).toHaveCount(1)
   await expect(page.getByRole("button", { name: "Retry import" })).toBeVisible()
   await expect(page.getByRole("button", { name: "Back to file" })).toBeVisible()
   await expect(page.getByRole("button", { name: "Start import" })).toHaveCount(
@@ -534,10 +790,13 @@ test("new import failure with run id stays on review and exposes diagnostics", a
 
   await expect(page).toHaveURL(`/imports/new?projectId=${mockProject.id}`)
   await expect(page.getByRole("alert").getByText("Import failed")).toBeVisible()
-  await expect(page.getByTestId("import-summary-rail")).toContainText("Failed")
-  await expect(page.getByTestId("import-summary-rail")).not.toContainText(
-    "Ready to import",
+  await expect(page.getByText("Ready to import", { exact: true })).toHaveCount(
+    0,
   )
+  await expect(
+    page.getByText(/Parser rejected the supplied evidence/),
+  ).toHaveCount(1)
+  await expect(page.getByText("Import failed", { exact: true })).toHaveCount(1)
   await expect(page.getByRole("button", { name: "Retry import" })).toHaveCount(
     0,
   )
@@ -615,6 +874,11 @@ test("new import wizard keeps desktop and mobile layouts within the viewport", a
       buttons.map((button) => button.getBoundingClientRect().height),
     )
   expect(Math.max(...mobileStepMetrics)).toBeLessThanOrEqual(72)
+  const next = page.getByRole("button", { name: "Continue", exact: true })
+  await expect(next).toBeInViewport({ ratio: 1 })
+  await page.getByRole("button", { name: /Generic occurrence CSV/ }).click()
+  await expect(next).toBeEnabled()
+  await expect(next).toBeInViewport({ ratio: 1 })
   await page.getByTestId("import-summary-rail").scrollIntoViewIfNeeded()
   await expect(page.getByTestId("import-summary-rail")).toContainText(
     "Import summary",
@@ -644,6 +908,12 @@ test("run detail diagnostics drawer fills the mobile viewport without clipping",
   await page.getByRole("button", { name: "Diagnostics" }).click()
   const dialog = page.getByRole("dialog", { name: "Run diagnostics" })
   await expect(dialog).toBeVisible()
+  // The drawer can cross the pixel tolerance while its slide-in is still running.
+  await dialog.evaluate(async (panel) => {
+    await Promise.all(
+      panel.getAnimations().map((animation) => animation.finished),
+    )
+  })
   await expect
     .poll(() => drawerFitsMobileViewport(dialog), {
       message: "diagnostics drawer should settle inside the mobile viewport",
@@ -653,18 +923,47 @@ test("run detail diagnostics drawer fills the mobile viewport without clipping",
   expect(metrics.left).toBeGreaterThanOrEqual(0)
   expect(metrics.right).toBeLessThanOrEqual(metrics.viewportWidth + 1)
   expect(Math.abs(metrics.width - metrics.viewportWidth)).toBeLessThanOrEqual(2)
-  const tabMetrics = await dialog
-    .getByRole("tablist", { name: "Run diagnostics tabs" })
-    .evaluate((element) => {
-      const rect = element.getBoundingClientRect()
-      return {
-        height: rect.height,
-        scrollWidth: element.scrollWidth,
-        width: rect.width,
-      }
-    })
+  const tabs = dialog.getByRole("tablist", { name: "Run diagnostics tabs" })
+  const tabMetrics = await tabs.evaluate((element) => {
+    const rect = element.getBoundingClientRect()
+    return {
+      height: rect.height,
+      scrollWidth: element.scrollWidth,
+      width: element.clientWidth,
+    }
+  })
   expect(tabMetrics.height).toBeLessThanOrEqual(48)
-  expect(tabMetrics.scrollWidth).toBeGreaterThanOrEqual(tabMetrics.width)
+  expect(tabMetrics.scrollWidth).toBeLessThanOrEqual(tabMetrics.width + 1)
+  await expect(dialog.getByRole("button", { name: "Copy run ID" })).toHaveCount(
+    1,
+  )
+  await expect(dialog.getByText(runTwo.id, { exact: true })).toHaveCount(1)
+  await page.setViewportSize({ width: 320, height: 844 })
+  await expect
+    .poll(() =>
+      tabs.evaluate((list) => {
+        const rows = new Map<number, number>()
+        for (const tab of list.querySelectorAll<HTMLElement>('[role="tab"]')) {
+          const row = tab.offsetTop
+          rows.set(row, (rows.get(row) ?? 0) + 1)
+        }
+        return {
+          layout: Array.from(rows.values()),
+          fits: list.scrollWidth <= list.clientWidth + 1,
+        }
+      }),
+    )
+    .toEqual({ layout: [3, 2], fits: true })
+  await expect(dialog.getByRole("tabpanel").locator("dd").first()).toHaveText(
+    "Succeeded",
+  )
+  expect(
+    await dialog
+      .getByRole("tabpanel")
+      .locator("dd")
+      .first()
+      .evaluate((status) => status.getBoundingClientRect().height),
+  ).toBeLessThanOrEqual(24)
   await expect(
     dialog.getByRole("link", { name: "Review findings" }),
   ).toBeVisible()
@@ -672,6 +971,44 @@ test("run detail diagnostics drawer fills the mobile viewport without clipping",
     dialog.getByRole("link", { name: "Open run detail" }),
   ).toBeVisible()
   await expectNoHorizontalOverflow(page)
+})
+
+test("selected formats stay highlighted on striped rows and on hover", async ({
+  page,
+}) => {
+  await routeWorkbenchShell(page, { projects: [mockProject] })
+  await page.goto(`/imports/formats?projectId=${mockProject.id}`)
+  const table = page.getByRole("table", { name: "Supported import formats" })
+  const rows = table.locator("tbody tr")
+  await expect(rows.first()).toBeVisible()
+
+  for (const scheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme: scheme })
+    const selectionColor = await table.evaluate((element) => {
+      const probe = document.createElement("span")
+      probe.style.backgroundColor = getComputedStyle(element)
+        .getPropertyValue("--vpw-bg-info")
+        .trim()
+      return probe.style.backgroundColor
+    })
+    expect(selectionColor).not.toBe("")
+    for (const index of [1, 0]) {
+      const row = rows.nth(index)
+      const cell = row.getByRole("cell").first()
+      await cell.getByRole("button").click()
+      await expect(row).toHaveClass(/vpw-table-row--selected/)
+      await page.mouse.move(1, 1)
+      await expect(cell).toHaveCSS("background-color", selectionColor)
+      await cell.hover()
+      await expect(cell).toHaveCSS("background-color", selectionColor)
+      await expect(
+        rows
+          .nth(1 - index)
+          .getByRole("cell")
+          .first(),
+      ).not.toHaveCSS("background-color", selectionColor)
+    }
+  }
 })
 
 test("supported formats search and category filters stay constrained", async ({
@@ -685,18 +1022,25 @@ test("supported formats search and category filters stay constrained", async ({
   await expect(
     page.getByRole("heading", { name: "Supported formats" }),
   ).toBeVisible()
-  await expect(page.getByText("OSV JSON")).toHaveCount(0)
+  await expect(page.getByRole("button", { name: osvFormatLabel })).toBeVisible()
   await expect(page.getByText("GHSA")).toHaveCount(0)
   await expect(page.getByText("Snyk")).toHaveCount(0)
 
   const formatsTable = page.getByRole("table", {
     name: "Supported import formats",
   })
-  await expect(formatsTable.getByRole("row")).toHaveCount(11)
+  await expect(formatsTable.getByRole("row")).toHaveCount(12)
   await expect(formatsTable).toContainText("CycloneDX SBOM JSON")
+  await page.getByRole("button", { name: osvFormatLabel }).click()
+  await expect(
+    page.getByRole("heading", { name: osvFormatLabel }),
+  ).toBeVisible()
   await page.getByRole("button", { name: "Nessus XML" }).click()
   await expect(page.getByText(/Workbench does not scan networks/)).toBeVisible()
   await page.getByRole("button", { name: "OpenVAS XML" }).click()
+  await expect(
+    page.getByRole("heading", { name: "OpenVAS XML" }),
+  ).toBeInViewport()
   await expect(
     page.getByText(/Parsed locally from supplied exports/),
   ).toBeVisible()
@@ -712,12 +1056,13 @@ test("supported formats search and category filters stay constrained", async ({
   ).toBeVisible()
   await expect(page.getByRole("heading", { name: "Nessus XML" })).toHaveCount(0)
   await page.getByRole("button", { name: "Clear search" }).click()
-  await expect(formatsTable.getByRole("row")).toHaveCount(11)
+  await expect(formatsTable.getByRole("row")).toHaveCount(12)
 
   await page.getByLabel("Search formats").fill("")
   await page.getByRole("combobox", { name: "Category" }).click()
   await page.getByRole("option", { name: "SBOM / dependency data" }).click()
   await expect(formatsTable).toContainText("CycloneDX SBOM JSON")
+  await expect(formatsTable).not.toContainText(osvFormatLabel)
   await expect(formatsTable).toContainText("SPDX SBOM JSON")
   await expect(formatsTable).not.toContainText("Nessus XML")
   await expect(
@@ -729,7 +1074,12 @@ test("supported formats search and category filters stay constrained", async ({
     page.getByRole("button", { name: "View details" }).first(),
   ).toBeVisible()
   await expect(
-    page.getByRole("cell", { name: "component vulnerability context" }),
+    formatsTable
+      .getByRole("row", { name: /CycloneDX SBOM JSON/ })
+      .getByRole("cell", {
+        name: "Components and vulnerabilities",
+        exact: true,
+      }),
   ).toBeVisible()
   await expect(page.getByText("vex capable")).toHaveCount(0)
   await expect(
@@ -751,16 +1101,26 @@ test("supported formats use mobile selection cards instead of a wide table", asy
   page,
 }) => {
   await page.setViewportSize({ height: 844, width: 390 })
+  const capabilities = structuredClone(mockWorkbenchCapabilities)
+  const first = capabilities.import_formats?.[0]
+  if (!first) throw new Error("Missing test format")
+  first.short_description = first.expected_shape
   await routeWorkbenchShell(page, {
     projects: [mockProject],
+    capabilities,
   })
 
   await page.goto(`/imports/formats?projectId=${mockProject.id}`)
+  await expect(
+    page.getByText("Expected shape", { exact: true }).filter({ visible: true }),
+  ).toBeVisible()
+  await expect(page.getByText("About this format")).toHaveCount(0)
   await expect(
     page.getByRole("heading", { name: "Supported formats" }),
   ).toBeVisible()
 
   const mobileList = page.getByLabel("Supported import formats mobile list")
+  await expect(page.getByLabel("Supported import formats cards")).toHaveCount(0)
   await expect(mobileList).toBeVisible()
   await expect(
     mobileList.getByRole("button", { name: /CVE list/ }),
@@ -769,6 +1129,22 @@ test("supported formats use mobile selection cards instead of a wide table", asy
     page.getByRole("table", { name: "Supported import formats" }),
   ).toHaveCount(0)
 
+  for (const width of [768, 960, 999]) {
+    await page.setViewportSize({ width, height: 900 })
+    await expect(mobileList).toBeVisible()
+    await expectNoHorizontalOverflow(page)
+  }
+  await page.setViewportSize({ width: 1000, height: 900 })
+  const table = page.getByRole("table", { name: "Supported import formats" })
+  await expect(table).toBeVisible()
+  await expect(mobileList).toBeHidden()
+  expect(
+    await table.evaluate(
+      (el) =>
+        el.getBoundingClientRect().width - (el.parentElement?.clientWidth ?? 0),
+    ),
+  ).toBeLessThanOrEqual(1)
+  await page.setViewportSize({ width: 390, height: 844 })
   await page.getByLabel("Search formats").fill("nessus")
   await expect(
     mobileList.getByRole("button", { name: /Nessus XML/ }),
@@ -788,7 +1164,7 @@ async function completeWizardToReview(page: Page) {
     mimeType: "text/csv",
     name: "wizard-occurrences.csv",
   })
-  await expect(page.getByText("Parser preview")).toBeVisible()
+  await expect(page.getByRole("heading", { name: "File check" })).toBeVisible()
   await page.getByRole("button", { name: "Continue" }).click()
   await page.getByRole("button", { name: "Continue" }).click()
   await expect(
@@ -920,3 +1296,105 @@ function reportArtifact(
     size_bytes: 1234,
   }
 }
+
+test("download full run diff beyond preview and export only filtered changes", async ({
+  page,
+}) => {
+  await routeWorkbenchShell(page, {
+    projects: [mockProject],
+    runs: [runOne, runTwo],
+    runSummaries: { [runTwo.id]: importRunSummary(runTwo, 4) },
+  })
+  await page.route("**/runs/diff?*", (route) =>
+    route.fulfill({
+      json: {
+        project_id: mockProject.id,
+        base_run: runOne,
+        target_run: runTwo,
+        summary: { added_count: 51, resolved_count: 1, risk_index_delta: -1.5 },
+        added: Array.from({ length: 51 }, (_, i) => ({
+          change: "added",
+          finding_id: `f${i}`,
+          cve_id: `CVE-2024-${1000 + i}`,
+          dedup_key: `key${i}`,
+        })),
+        resolved: [
+          {
+            change: "resolved",
+            finding_id: "gone",
+            cve_id: "CVE-2024-9900",
+            dedup_key: "=note",
+          },
+        ],
+      },
+    }),
+  )
+  await page.goto(`/imports/runs/${runTwo.id}?projectId=${mockProject.id}`)
+  await page.getByRole("tab", { name: "Review findings" }).click()
+  await expect(page.getByText(/Showing first 50 of 52/)).toBeVisible()
+  const changes = page.getByRole("table", { name: "Changes from baseline" })
+  await expect(changes).toBeVisible()
+  await page.setViewportSize({ width: 320, height: 820 })
+  await expect(page.getByText("Risk index change -1.5")).toBeVisible()
+  await expect(
+    page
+      .getByRole("group", { name: "Filter diff changes" })
+      .getByRole("button"),
+  ).toHaveCount(5)
+  await expect(page.getByText("Added CVEs")).toHaveCount(0)
+  const cards = page.getByRole("region", {
+    name: "Changes from baseline cards",
+  })
+  await expect(changes).toBeHidden()
+  await expect(cards.getByRole("article")).toHaveCount(50)
+  await expect(
+    cards.getByRole("link", { name: "CVE-2024-1000" }),
+  ).toHaveAttribute("href", /\/findings\/f0/)
+  await expectNoHorizontalOverflow(page)
+  async function download(format: string) {
+    const waiting = page.waitForEvent("download")
+    await page.getByRole("button", { name: `Export diff as ${format}` }).click()
+    const file = await waiting
+    const stream = await file.createReadStream()
+    return (await import("node:stream/consumers")).text(stream)
+  }
+  expect(JSON.parse(await download("JSON")).changes).toHaveLength(52)
+  await page.getByRole("button", { name: "Resolved (1)" }).click()
+  const csv = await download("CSV")
+  expect(csv).toContain('"\'=note"')
+  expect(csv).not.toContain("CVE-2024-1000")
+  expect(csv.split("\r\n")).toHaveLength(3)
+})
+
+test("dropping a file uses the same validation as the file chooser", async ({
+  page,
+}) => {
+  await routeWorkbenchShell(page, { projects: [mockProject] })
+  await page.goto(`/imports/new?projectId=${mockProject.id}`)
+  await page.getByRole("button", { name: /Generic occurrence CSV/ }).click()
+  const next = page.getByRole("button", { name: "Continue" })
+  await next.click()
+  const zone = page
+    .locator('label[for="import-file"]')
+    .filter({ hasText: "Choose or drop a file" })
+  const csv = {
+    name: "sample.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from("cve_id\nCVE-2024-3094\n"),
+  }
+  await zone.drop({ files: [csv, csv] })
+  await expect(
+    page.getByRole("alert").filter({ hasText: "Drop one file at a time." }),
+  ).toBeVisible()
+  await expect(next).toBeDisabled()
+  await zone.drop({ files: csv })
+  await expect(page.getByText("Drop one file at a time.")).toHaveCount(0)
+  await expect(page.getByTestId("import-summary-rail")).toContainText(
+    "sample.csv",
+  )
+  await expect(page.getByText("File check", { exact: true })).toBeVisible()
+  await expect(next).toBeEnabled()
+  await page.getByRole("button", { name: "Remove" }).click()
+  await expect(next).toBeDisabled()
+  await expect(page.getByText("File check", { exact: true })).toHaveCount(0)
+})

@@ -1,7 +1,6 @@
 import {
   VpwSurface,
   VpwSurfaceBody,
-  VpwSurfaceDescription,
   VpwSurfaceHeader,
   VpwSurfaceTitle,
 } from "@/components/vpw"
@@ -27,11 +26,11 @@ export function FindingDataQualityPanel({
 
   return (
     <VpwSurface
+      role="region"
       aria-label="Data quality notes"
       className="finding-tab-card finding-data-quality-card"
     >
       <VpwSurfaceHeader>
-        <VpwSurfaceDescription>Provider data</VpwSurfaceDescription>
         <VpwSurfaceTitle>Data quality notes</VpwSurfaceTitle>
       </VpwSurfaceHeader>
       <VpwSurfaceBody>

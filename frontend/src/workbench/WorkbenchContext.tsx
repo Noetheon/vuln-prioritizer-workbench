@@ -25,7 +25,8 @@ import {
   useWorkbenchStatusQuery,
   workbenchProviderStatusQueryKey,
 } from "./useWorkbenchRuntimeQueries"
-import { useProjectsQuery } from "./useWorkbenchQueries"
+import { runDetailNeedsPolling } from "./workbench-query-model"
+import { useProjectsQuery, useRunDetailQuery } from "./useWorkbenchQueries"
 import {
   normalizeSelectedProjectId,
   projectSwitchLocation,
@@ -33,7 +34,11 @@ import {
   selectedProjectIdFromSearch,
   selectedProjectUrlSearch,
 } from "./selected-project-search"
-import { invalidateWorkbenchProjectQueries, workbenchQueryKeys } from "./workbench-query-keys"
+import {
+  invalidateProjectScopedWorkbenchQueries,
+  invalidateWorkbenchProjectQueries,
+  workbenchQueryKeys,
+} from "./workbench-query-keys"
 
 const SELECTED_PROJECT_STORAGE_KEY = "vpw.selectedProjectId"
 
@@ -75,6 +80,8 @@ export type WorkbenchContextValue = {
   providerStatus: ProviderStatusPublic | null
   providerStatusError: string
   providerStatusLoading: boolean
+  trackImport: (runId: string, projectId: string) => void
+  importInProgress: boolean
   refreshProjects: (preferredProjectId?: string) => Promise<void>
   refreshProviderStatus: () => Promise<void>
   selectedProject: ProjectPublic | null
@@ -97,6 +104,21 @@ function activePathname(fallbackPathname: string) {
   return typeof window === "undefined"
     ? fallbackPathname
     : window.location.pathname
+}
+
+// Keep the existing run query alive when navigation unmounts the import page.
+function ImportCompletion({
+  runId,
+  onFinish,
+}: {
+  runId: string
+  onFinish: (id: string) => void
+}) {
+  const { data, isError } = useRunDetailQuery(runId, true)
+  useEffect(() => {
+    if (isError || (data && !runDetailNeedsPolling(data))) onFinish(runId)
+  }, [data, isError, onFinish, runId])
+  return null
 }
 
 export function WorkbenchProvider({ children }: { children: ReactNode }) {
@@ -225,11 +247,42 @@ export function WorkbenchProvider({ children }: { children: ReactNode }) {
     })
   }, [queryClient])
 
+  const [pendingImports, setPendingImports] = useState<Record<string, string>>(
+    {},
+  )
+  const trackImport = useCallback((runId: string, projectId: string) => {
+    setPendingImports((current) => ({ ...current, [runId]: projectId }))
+  }, [])
+  const finishImport = useCallback(
+    (runId: string) => {
+      const projectId = pendingImports[runId]
+      if (!projectId) return
+      // The detail page already refreshes its project on terminal status.
+      if (location.pathname !== `/imports/runs/${runId}`) {
+        void invalidateProjectScopedWorkbenchQueries(queryClient, projectId)
+        void queryClient.invalidateQueries({
+          queryKey: workbenchQueryKeys.projects(),
+        })
+      }
+      setPendingImports((current) => {
+        const remaining = { ...current }
+        delete remaining[runId]
+        return remaining
+      })
+    },
+    [location.pathname, pendingImports, queryClient],
+  )
+  const importInProgress =
+    Object.values(pendingImports).includes(selectedProjectId)
+
   const value = useMemo<WorkbenchContextValue>(
     () => ({
       capabilities: capabilitiesQuery.data ?? null,
       capabilitiesError: capabilitiesQuery.isError
-        ? apiErrorMessage("Workbench capabilities unavailable", capabilitiesQuery.error)
+        ? apiErrorMessage(
+            "Workbench capabilities unavailable",
+            capabilitiesQuery.error,
+          )
         : "",
       capabilitiesLoading:
         capabilitiesQuery.isLoading || capabilitiesQuery.isFetching,
@@ -240,10 +293,15 @@ export function WorkbenchProvider({ children }: { children: ReactNode }) {
       projects,
       providerStatus: providerStatusQuery.data ?? null,
       providerStatusError: providerStatusQuery.isError
-        ? apiErrorMessage("Provider status unavailable", providerStatusQuery.error)
+        ? apiErrorMessage(
+            "Provider status unavailable",
+            providerStatusQuery.error,
+          )
         : "",
       providerStatusLoading:
         providerStatusQuery.isLoading || providerStatusQuery.isFetching,
+      trackImport,
+      importInProgress,
       refreshProjects,
       refreshProviderStatus,
       selectedProject:
@@ -270,6 +328,8 @@ export function WorkbenchProvider({ children }: { children: ReactNode }) {
       projectsQuery.isFetching,
       projectsQuery.isError,
       projectsQuery.isLoading,
+      trackImport,
+      importInProgress,
       refreshProjects,
       refreshProviderStatus,
       selectedProjectId,
@@ -282,6 +342,9 @@ export function WorkbenchProvider({ children }: { children: ReactNode }) {
 
   return (
     <WorkbenchContext.Provider value={value}>
+      {Object.keys(pendingImports).map((id) => (
+        <ImportCompletion key={id} runId={id} onFinish={finishImport} />
+      ))}
       {children}
     </WorkbenchContext.Provider>
   )
